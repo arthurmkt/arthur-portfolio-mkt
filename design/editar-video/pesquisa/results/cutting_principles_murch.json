@@ -1,0 +1,391 @@
+{
+  "item_name": "Cutting principles (Walter Murch): Rule of Six, the blink as cut point, cutting on (matching) action",
+  "summary": "Walter Murch's 'In the Blink of an Eye' is a practitioner framework for deciding when and where to cut. It is not a technical standard. The Rule of Six says an ideal cut satisfies six criteria at once, ranked and weighted: emotion 51%, story 23%, rhythm 10%, eye-trace 7%, the two-dimensional plane of the screen (planarity, the 180-degree/stage line) 5%, and the three-dimensional space of the action (spatial continuity) 4%. When a cut cannot satisfy all six, the editor gives them up from the bottom of the list. Emotion is weighted above the other five combined, because if the emotion is right the audience overlooks the lower deficiencies. The blink idea says a cut is a 'blink' that ends one idea and starts the next. Murch places the cut a frame or two before an in-character actor blinks, never on the blink frame itself, and only after the blink for a double-take or surprise stutter. Cutting on action, which Adobe calls the 'action match cut', is the standard continuity method for hiding a cut inside movement. Murch himself rejects it as an automatic default: he says it does not achieve the invisibility people credit it with, and it 'denies the flashbulb' moment of a strong cut. For a professional editor (and for an automated editing pipeline), these give a priority order for resolving conflicts between candidate cut points. Measurable proxies (cut times, cuts per minute, frame-accurate repeatability) can be checked with ffmpeg, but the top-weighted criteria (emotion, story) need human judgment.",
+  "primary_sources": [
+    {
+      "title": "Art of the Cut: Walter Murch, ACE, interviewed by Steve Hullfish with Blue Collar Post Collective questions (ProVideo Coalition) - full transcript read",
+      "url": "https://www.provideocoalition.com/aotc-murch-bcpc/",
+      "evidence_strength": "practitioner",
+      "date_or_version": "Interview recorded San Francisco 2019-12-10, published 2020-04-07; opened 2026-11-05"
+    },
+    {
+      "title": "Walter Murch - 'Never cut on the blink!' (Web of Stories, story 71, transcript read; story 72 'Why I prefer nodal editing to matching action' listed)",
+      "url": "https://www.webofstories.com/play/56385",
+      "evidence_strength": "practitioner",
+      "date_or_version": "Web of Stories video interview, recording date not shown on page [uncertain]; opened 2026-11-05"
+    },
+    {
+      "title": "RTF 318 wiki (University of Texas at Austin), 'Murch's Rule of Six' - quotes the book's six criteria and lists the weights",
+      "url": "https://wikis.utexas.edu/display/rtf318/Murch%27s+Rule+of+Six",
+      "evidence_strength": "practitioner",
+      "date_or_version": "Page updated 2012-05-09; opened 2026-11-05 (academic course wiki, secondary quotation of the book)"
+    },
+    {
+      "title": "Musicbed - 'Editing Secrets from Legendary Editor Walter Murch' (quotes the book on blinking, cut rates, and real-time cutting; cites the 2009 Radiolab interview)",
+      "url": "https://www.musicbed.com/articles/filmmaking/editing/editing-secrets-from-legendary-editor-walter-murch/",
+      "evidence_strength": "practitioner",
+      "date_or_version": "Undated article (page footer 2026); opened 2026-11-05"
+    },
+    {
+      "title": "Musicbed - 'The Rule of Six: What Legendary Editor Walter Murch Says About When and What to Cut'",
+      "url": "https://www.musicbed.com/articles/filmmaking/editing/rule-of-six/",
+      "evidence_strength": "practitioner",
+      "date_or_version": "Undated (site footer 2026); opened 2026-11-05"
+    },
+    {
+      "title": "No Film School - '6 Rules for Good Cutting According to Oscar-Winning Editor Walter Murch' (V Renee)",
+      "url": "https://nofilmschool.com/2016/11/6-rules-good-cutting-according-oscar-winning-editor-walter-murch",
+      "evidence_strength": "practitioner",
+      "date_or_version": "2016-12-01; opened 2026-11-05"
+    },
+    {
+      "title": "London Review of Books, John Lahr, 'Every Blink' - review of Murch, 'Suddenly Something Clicked: The Languages of Film Editing and Sound Design' (Faber, 2025); quotes the Huston lamp passage and the 'bring this idea to an end' passage from In the Blink of an Eye",
+      "url": "https://www.lrb.co.uk/the-paper/v47/n19/john-lahr/every-blink",
+      "evidence_strength": "practitioner",
+      "date_or_version": "LRB Vol. 47 No. 19, 2025-10-23; opened 2026-11-05"
+    },
+    {
+      "title": "PremiumBeat - 'Cutting on the Blink: Editing Tips from Walter Murch' (David Goodman)",
+      "url": "https://www.premiumbeat.com/blog/cutting-on-the-blink-editing-tips-from-walter-murch",
+      "evidence_strength": "practitioner",
+      "date_or_version": "2016-05-23, updated 2016-06-16; opened 2026-11-05"
+    },
+    {
+      "title": "Nakano, Yamamoto, Kitajo, Takahashi, Kitazawa - 'Synchronization of spontaneous eyeblinks while viewing video stories', Proc. R. Soc. B 276:3635-3644, doi:10.1098/rspb.2009.0828 (PMC full text)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2817301/",
+      "evidence_strength": "official_doc",
+      "date_or_version": "Published online 2009-07-29; peer-reviewed empirical study (n=14); opened 2026-11-05"
+    },
+    {
+      "title": "Adobe - 'What is a match cut' (Premiere; graphic, action and audio match cuts; 50% opacity + Slip tool alignment workflow)",
+      "url": "https://www.adobe.com/creativecloud/video/discover/match-cut.html",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "Undated, page footer (c) 2026 Adobe; opened 2026-11-05"
+    },
+    {
+      "title": "Adobe - 'How to trim video' (Premiere: ripple edit, rolling edit, Trim mode, Ctrl/Cmd-click to switch ripple/rolling)",
+      "url": "https://www.adobe.com/creativecloud/video/discover/how-to-trim-video.html",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "Undated, page footer (c) 2026 Adobe; opened 2026-11-05"
+    },
+    {
+      "title": "Wikipedia - 'Cutting on action'",
+      "url": "https://en.wikipedia.org/wiki/Cutting_on_action",
+      "evidence_strength": "practitioner",
+      "date_or_version": "Opened 2026-11-05 (encyclopedic summary, used for the standard definition only)"
+    },
+    {
+      "title": "FFmpeg Filters Documentation - scdet, select (scene), trim, metadata; cross-checked with local 'ffmpeg -h filter=scdet' and a synthetic two-shot test",
+      "url": "https://ffmpeg.org/ffmpeg-filters.html#scdet-1",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "Local build ffmpeg 8.1.2-full_build (gyan.dev), tested 2026-11-05"
+    }
+  ],
+  "applies_to_source_type": "All source types once they are on a timeline (iPhone HLG/SDR, Apple Log, camera log, stock, AI-generated video, screen recording). Blink-based cut points apply only to footage with an on-camera person who is 'in character' or speaking naturally (talking-head, UGC, testimonial, interview, dramatized ad). AI-generated faces often blink at unnatural rhythms and should not be used as blink cues [uncertain]. Eye-trace, planarity and 3D-space criteria apply to any multi-shot sequence. Screen recordings mainly use eye-trace (cursor/UI focus position) and rhythm.",
+  "pipeline_stage_and_order": "This is editorial (offline/assembly -> rough cut -> fine cut/trim), not a colour or encode step. It happens after ingest/conform and proxy creation and before colour (primaries/secondaries/look), graphics/text, captions, output transform and encode. The reason is that grading, captions and graphics are applied per shot, and their timing (caption in/out, text animation) depends on locked cut points. Changing a cut after grading forces re-matching shots and re-timing captions. Within the edit, the order of decisions follows the Rule of Six hierarchy. First choose the shot and the moment for emotion and story (selects, rough cut). Then set rhythm by trimming (ripple/rolling edits in Trim mode, judged in real time). Then refine eye-trace, planarity and spatial continuity, which are last because they are the cheapest to sacrifice.",
+  "rules": [
+    {
+      "rule": "An ideal cut satisfies six criteria at once, in priority order: (1) true to the emotion of the moment, (2) advances the story, (3) occurs at a rhythmically interesting and 'right' moment, (4) acknowledges eye-trace (the location and movement of the audience's focus of interest within the frame), (5) respects planarity (3D grammar transposed by photography to 2D: stage line / 180-degree rule, screen direction), (6) respects the three-dimensional continuity of the actual space (where people are in the room and in relation to each other).",
+      "numeric_values": "6 ranked criteria",
+      "source_title": "RTF 318 wiki (UT Austin), 'Murch's Rule of Six' quoting In the Blink of an Eye",
+      "source_url": "https://wikis.utexas.edu/display/rtf318/Murch%27s+Rule+of+Six",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "Paraphrase of the book's list as quoted on the course wiki; 'ideal cut ... satisfies all the following six criteria at once'"
+    },
+    {
+      "rule": "The weights are Emotion 51%, Story 23%, Rhythm 10%, Eye-trace 7%, Two-dimensional plane of the screen 5%, Three-dimensional space of action 4%. Emotion alone outweighs the other five combined.",
+      "numeric_values": "51 / 23 / 10 / 7 / 5 / 4 (sum 100)",
+      "source_title": "RTF 318 wiki (UT Austin); No Film School (2016); Musicbed 'The Rule of Six'",
+      "source_url": "https://wikis.utexas.edu/display/rtf318/Murch%27s+Rule+of+Six",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "Weights listed identically across all secondary sources opened; the book is the original source (not opened directly)"
+    },
+    {
+      "rule": "When not all criteria can be met, sacrifice from the bottom up. Never give up emotion before story, story before rhythm, rhythm before eye-trace, eye-trace before planarity, or planarity before spatial continuity. Satisfying a higher criterion tends to mask problems in lower ones, but not the reverse.",
+      "numeric_values": "Order 6 -> 1 for sacrifice",
+      "source_title": "No Film School (V Renee, 2016); RTF 318 wiki",
+      "source_url": "https://nofilmschool.com/2016/11/6-rules-good-cutting-according-oscar-winning-editor-walter-murch",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "\"don't ever give up emotion before story\""
+    },
+    {
+      "rule": "A cut is a 'blink': it separates and punctuates ideas. The decision to cut means ending one idea and starting a new one, so cut where a thought completes.",
+      "numeric_values": "none",
+      "source_title": "Musicbed 'Editing Secrets...' and LRB 'Every Blink', both quoting In the Blink of an Eye",
+      "source_url": "https://www.lrb.co.uk/the-paper/v47/n19/john-lahr/every-blink",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "\"I am going to bring this idea to an end and start something new.\""
+    },
+    {
+      "rule": "Cut just before the blink, and only if the actor is in character. The cut point is usually one to two frames before the actor actually blinks.",
+      "numeric_values": "1-2 frames before blink onset (at 24 fps about 42-83 ms; at 30 fps about 33-67 ms)",
+      "source_title": "Art of the Cut: Walter Murch (Hullfish, ProVideo Coalition, 2020)",
+      "source_url": "https://www.provideocoalition.com/aotc-murch-bcpc/",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "\"a frame or two before the actor actually blinks\""
+    },
+    {
+      "rule": "Never cut on the blink frame itself (mid-blink). It reads like getting dust in your eye.",
+      "numeric_values": "0 cuts landing inside a blink (closing/closed/opening frames)",
+      "source_title": "Web of Stories, Walter Murch 'Never cut on the blink!'; Hullfish interview",
+      "source_url": "https://www.webofstories.com/play/56385",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "Murch: cutting while someone is blinking is 'a terrible thing' (paraphrase of transcript)"
+    },
+    {
+      "rule": "Exception: cut right after a blink when you want a double-take or surprise. The post-blink cut creates a deliberate stutter.",
+      "numeric_values": "Cut placed after blink completes",
+      "source_title": "Art of the Cut: Walter Murch (Hullfish, 2020)",
+      "source_url": "https://www.provideocoalition.com/aotc-murch-bcpc/",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "Post-blink cut 'creates a little stutter which goes along with surprise' (paraphrase)"
+    },
+    {
+      "rule": "Blink cues are unreliable when the performer is not in character (distracted, nervous, interview subjects with very high blink rates). Override the blink rule when your own sense of the shot's rhythm says otherwise.",
+      "numeric_values": "Example cited: one interviewee measured at about 150 blinks/min (unusable as cues)",
+      "source_title": "Art of the Cut: Walter Murch (Hullfish, 2020)",
+      "source_url": "https://www.provideocoalition.com/aotc-murch-bcpc/",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "\"Override this blinking thing if it feels like the right thing to do.\""
+    },
+    {
+      "rule": "Find cut points in real time, not frame by frame. Repeat the cut on playback. If repeated attempts land on different frames, you have not yet found the scene's rhythm.",
+      "numeric_values": "Repeatability target: the same frame on repeated real-time passes",
+      "source_title": "Musicbed 'Editing Secrets from Legendary Editor Walter Murch'; Web of Stories (stop-button exercise just ahead of the blink)",
+      "source_url": "https://www.musicbed.com/articles/filmmaking/editing/editing-secrets-from-legendary-editor-walter-murch/",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "\"Murch cuts intuitively, in real time. He never goes frame by frame.\""
+    },
+    {
+      "rule": "Reference cutting rates from the book: a convincing action sequence is around 25 cuts per minute, and an American dialogue scene feels normal averaging about 6 cuts per minute. These are comparable to real-life blink rates.",
+      "numeric_values": "Action ~25 cuts/min (~2.4 s average shot); dialogue ~6 cuts/min (~10 s average shot)",
+      "source_title": "Musicbed 'Editing Secrets...' quoting In the Blink of an Eye",
+      "source_url": "https://www.musicbed.com/articles/filmmaking/editing/editing-secrets-from-legendary-editor-walter-murch/",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "Book quote via Musicbed: action 'around twenty-five cuts a minute', dialogue 'averaging six'"
+    },
+    {
+      "rule": "Cutting on action (action match cut): cut during a movement so that it begins in shot A and completes in shot B. The motion bridges the cut and hides it. Variant: the subject exits frame in A and enters in B with matching screen direction and motive rhythm.",
+      "numeric_values": "none specified by the sources",
+      "source_title": "Adobe 'What is a match cut'; Wikipedia 'Cutting on action'",
+      "source_url": "https://www.adobe.com/creativecloud/video/discover/match-cut.html",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "\"Action match cuts, or cutting on action, connect scenes by matching motion\""
+    },
+    {
+      "rule": "Premiere workflow for aligning a match cut: stack the incoming clip over the outgoing one, set the top clip to 50% opacity, use the Slip tool to adjust timing and Scale/Position to align the matching element, restore 100% opacity, and remove the overlap.",
+      "numeric_values": "50% opacity overlay during alignment",
+      "source_title": "Adobe 'What is a match cut'",
+      "source_url": "https://www.adobe.com/creativecloud/video/discover/match-cut.html",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "\"An impactful match cut calls for nearly perfect timing\""
+    },
+    {
+      "rule": "Refine cut points with a rolling edit, which moves the shared edit point and keeps the total duration. Use a ripple edit to change one side and shift everything downstream. In Premiere, Ctrl/Cmd-click an edit point switches between ripple and rolling in Trim mode.",
+      "numeric_values": "Rolling edit: net duration change 0 frames",
+      "source_title": "Adobe 'How to trim video' (Premiere)",
+      "source_url": "https://www.adobe.com/creativecloud/video/discover/how-to-trim-video.html",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Rolling edit 'keeps your whole project the same length'"
+    },
+    {
+      "rule": "Do not use matching action as an automatic formula. Murch argues that it 'pushes down the clutch' between images, works like a dissolve, and suppresses the memorable 'flashbulb' of a cut on a striking culminating image. Use it only when it fits the scene.",
+      "numeric_values": "none",
+      "source_title": "Art of the Cut: Walter Murch (Hullfish, 2020)",
+      "source_url": "https://www.provideocoalition.com/aotc-murch-bcpc/",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "\"It's like pushing down the clutch between one image and the other.\""
+    },
+    {
+      "rule": "Empirical support for the blink-as-punctuation idea: viewers' spontaneous blinks synchronize within and between subjects at implicit story breakpoints. Examples are the end of a character's action (about 24% of peaks) and moments without the protagonist on screen (64% of peaks showed no human character). Blinks are not simply tied to scene cuts.",
+      "numeric_values": "n=14; 10/14 subjects above chance within-subject; 17 synchronized peaks; 64% no-character, ~24% end-of-action",
+      "source_title": "Nakano et al. 2009, Proc. R. Soc. B",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2817301/",
+      "evidence_strength": "official_doc",
+      "quote_or_paraphrase": "Paraphrase of results section"
+    }
+  ],
+  "pass_fail_threshold": {
+    "hard_limits": "None. No legal, broadcast or platform standard rejects a deliverable for violating the Rule of Six, cutting on a blink, or not matching action. All rules in this item are aesthetic/perceptual guidance from a practitioner (Murch) and vendor tutorials (Adobe). The only 'hard' technical conditions are mechanical. A rolling/ripple trim needs handles (extra media beyond the in/out points); without them Premiere reports a trim media limit. Cut points must be frame-accurate, because a cut placed between frames during re-encoding can produce a 1-frame flash or duplicate frame (an implementation failure, not a Murch rule).",
+    "soft_targets": [
+      {
+        "target": "Blink cut placement: cut 1-2 frames before the blink onset of an in-character performer; 0 cuts inside a blink; post-blink cut only for intended double-take/surprise",
+        "source": "https://www.provideocoalition.com/aotc-murch-bcpc/ ; https://www.webofstories.com/play/56385"
+      },
+      {
+        "target": "Conflict resolution: if a candidate cut fixes continuity (4%) or screen direction (5%) but weakens emotion (51%) or story (23%), reject it",
+        "source": "https://wikis.utexas.edu/display/rtf318/Murch%27s+Rule+of+Six"
+      },
+      {
+        "target": "Rhythm sanity reference: action about 25 cuts/min; dialogue about 6 cuts/min (American feature-film norms from the book, not short-form social targets)",
+        "source": "https://www.musicbed.com/articles/filmmaking/editing/editing-secrets-from-legendary-editor-walter-murch/"
+      },
+      {
+        "target": "Repeatability: the same cut frame found on repeated real-time passes; if passes disagree, the rhythm is not yet found",
+        "source": "https://www.musicbed.com/articles/filmmaking/editing/editing-secrets-from-legendary-editor-walter-murch/"
+      }
+    ]
+  },
+  "platform_variance": "No platform-specific (Meta Feed/Reels/Stories, TikTok, YouTube Shorts) values for Murch's principles were found in any source opened (checked 2026-11-05). The book's cut-rate references (about 6 cuts/min dialogue, about 25 cuts/min action) describe American theatrical film, not vertical short-form. One Musicbed article says eye-trace 'matters even more in short-form content', with no numeric value. Platform pacing targets for short-form belong to a separate research item.",
+  "measurement": {
+    "scope": "Edit decision points (cut timestamps) in a finished or rough-cut timeline export, plus the face/eye state of on-camera talent near each cut.",
+    "metrics": [
+      {
+        "name": "Cut list and cuts per minute",
+        "how": "Detect hard cuts with ffmpeg scdet (or read the EDL/XML from the NLE). Cuts/min = number of cuts / (duration in s / 60). Average shot length (ASL) = duration / (cuts + 1).",
+        "target": "Compare against the book's references (dialogue ~6/min, action ~25/min) only as a sanity check, not pass/fail",
+        "tolerance": "No sourced tolerance [uncertain]"
+      },
+      {
+        "name": "Blink-to-cut offset",
+        "how": "For each cut on a shot with a visible face, find the nearest blink onset in the outgoing shot (eye-aspect-ratio drop via a face-landmark model, or manual frame stepping). Offset = blink_onset_frame - cut_frame.",
+        "target": "Offset +1 to +2 frames (cut precedes blink) for an in-character speaker; never a cut frame where the eyes are closing, closed or opening",
+        "tolerance": "+/-1 frame around the 1-2 frame target [uncertain - Murch gives 'a frame or two', no tolerance]"
+      },
+      {
+        "name": "Repeatability of the cut frame",
+        "how": "Play the region in real time and mark the cut by feel (e.g. the M key / JKL in Trim mode) on 3 passes; record the frame numbers.",
+        "target": "Same frame on all passes",
+        "tolerance": "0 frames per Murch's description; practical tolerance not sourced [uncertain]"
+      },
+      {
+        "name": "Eye-trace continuity across a cut",
+        "how": "Mark the centroid of the focus of interest (face/eyes, product, cursor) in the last frame of shot A and the first frame of shot B; compute the normalized distance (0-1 of frame diagonal).",
+        "target": "Small displacement for invisible cuts; large displacement is a deliberate jolt",
+        "tolerance": "No sourced numeric threshold [uncertain]"
+      },
+      {
+        "name": "Planarity / screen direction",
+        "how": "Manual check: for each cut between two angles of the same action, confirm the subject's facing/travel direction (screen-left vs screen-right) is preserved unless the line is crossed on purpose.",
+        "target": "No unmotivated direction flips",
+        "tolerance": "Binary human check"
+      }
+    ]
+  },
+  "verification_command": "1) List hard cuts with time and score (tested on ffmpeg 8.1.2): ffprobe -v error -f lavfi -i \"movie=INPUT.mp4,scdet=t=10\" -show_entries frame=pts_time:frame_tags=lavfi.scd.score,lavfi.scd.time -of csv=p=0 | awk -F, 'NF>2 && $3!=\"\"'  -> expected: one line per cut, e.g. '2.000000,18.870,2' (pts_time, score, cut time). For a synthetic 2-shot test file this returned exactly one cut at 2.000 s. 2) Same via log: ffmpeg -hide_banner -i INPUT.mp4 -vf \"scdet=t=10,metadata=print:key=lavfi.scd.time\" -an -f null - 2>&1 | grep lavfi.scd.time  -> one 'lavfi.scd.time=T' line per cut. 3) Cuts/min: count the lines and divide by (duration/60), with duration from: ffprobe -v error -show_entries format=duration -of csv=p=0 INPUT.mp4. 4) Inspect frames around a cut for blink placement (contact sheet of 5 frames before to 2 after a cut at T s, 30 fps): ffmpeg -ss (T-0.2) -i INPUT.mp4 -frames:v 7 -vf \"scale=320:-1,drawtext=text='%{n}':x=5:y=5:fontcolor=white:box=1,tile=7x1\" -update 1 cut_T.png  -> visually confirm the eyes are open on the last frame before the cut and no closed-eye frame sits on the cut. Blink detection itself is not an ffmpeg filter and needs a face-landmark model (e.g. MediaPipe Face Mesh EAR), which is not installed locally (checked 2026-11-05) [uncertain].",
+  "perceptual_vs_measured_note": "Only the lowest-weighted criteria (rhythm partly, eye-trace, planarity, 3D continuity; about 26% combined) have objective proxies, and even those are approximations. The 74% that matter most (emotion 51% + story 23%) cannot be measured by scdet, cut counts or landmark tracking and need a human watching in real time, the way Murch decides. Cuts/min is a descriptive statistic: the right rate depends on content, and Murch's numbers are feature-film norms. Blink detection can find blinks, but it cannot tell whether the performer is 'in character'. Murch says nervous interviewees' blinks are unusable as cues, and he explicitly allows overriding the blink rule. scdet can miss soft cuts (similar shots, match cuts designed to hide the edit), flag false cuts on flashes or whip pans, and it ignores dissolves. A well-executed action match cut is designed to be perceptually invisible, so a low scdet score at a known edit is not a defect. The Nakano 2009 data show viewers blink at implicit story breakpoints, not at cuts, so audience blink timing cannot be inferred from the cut list.",
+  "ffmpeg_implementation": {
+    "doc_url": "https://ffmpeg.org/ffmpeg-filters.html",
+    "build_notes": "Local ffmpeg 8.1.2-full_build (gyan.dev); scdet verified with 'ffmpeg -h filter=scdet' (options threshold/t 0-100 default 10, sc_pass/s). No ffmpeg filter detects blinks or emotion; those need external models or a human.",
+    "detect_existing_cuts": "scdet=t=10 (score 0-100; raise t to 15-20 to suppress false cuts from camera motion/flashes) or select='gt(scene,0.3)',showinfo for the older scene score (0-1). Threshold values are heuristic, not sourced [uncertain].",
+    "frame_accurate_cut_points": "Cut by frame number, not seconds, to honour 1-2 frame blink offsets: [0:v]trim=start_frame=S:end_frame=E,setpts=PTS-STARTPTS[a]; then concat=n=N:v=1:a=1 for the assembled shots. Re-encode (e.g. -c:v libx264) so cuts land on exact frames; stream copy (-c copy) can only cut on keyframes and will shift the cut point.",
+    "audio_with_cut": "Matching audio: atrim=start=S/fps:end=E/fps,asetpts=PTS-STARTPTS. Apply a 2-5 ms afade at each audio cut to avoid clicks (common practice, not from Murch) [uncertain]. J/L cuts (audio leading/trailing picture) are made by offsetting atrim relative to trim.",
+    "match_cut_alignment_preview": "Equivalent of Adobe's 50% opacity overlay: [a][b]blend=all_mode=average or [b]format=rgba,colorchannelmixer=aa=0.5[bo];[a][bo]overlay — used to check that the moving element aligns between the last frame of A and the first frame of B before committing the cut.",
+    "review_aids": "tile filter for a contact sheet around each cut; drawtext=text='%{n}' to burn frame numbers so blink offsets can be counted."
+  },
+  "failure_symptom_to_cause_map": [
+    {
+      "symptom": "Cut feels like a twitch or 'something in my eye'",
+      "likely_cause": "Cut lands during the actor's blink (eyes closing/closed on the outgoing or incoming frame)",
+      "fix": "Rolling-edit the cut 1-2 frames earlier, before blink onset, or after the blink if a double-take stutter is intended (Murch, Web of Stories; Hullfish 2020)"
+    },
+    {
+      "symptom": "Cut feels slightly late or 'sticky'; the thought has already landed before the shot changes",
+      "likely_cause": "Cut placed after the speaker's natural punctuation point (post-blink, post-breath) without dramatic intent",
+      "fix": "Move the cut to just before the blink/end of thought; re-check by repeated real-time passes"
+    },
+    {
+      "symptom": "Repeated real-time attempts mark different frames for the same cut",
+      "likely_cause": "Scene rhythm not internalised, or the footage has no clear thought boundary at that point",
+      "fix": "Re-watch the scene, choose a different take or cut point with a clearer completion of thought (Musicbed citing Murch)"
+    },
+    {
+      "symptom": "Technically seamless cut (continuity matches, action matched) but the scene feels flat or emotionally wrong",
+      "likely_cause": "Lower criteria (3D space 4%, planarity 5%) prioritised over emotion/story; often the 'cleaner' take was chosen over the better performance",
+      "fix": "Re-select the take with the better performance and accept the minor continuity error (Rule of Six give-up order)"
+    },
+    {
+      "symptom": "Viewer briefly 'loses' the subject after the cut and the eye searches the frame",
+      "likely_cause": "Eye-trace break: the focus of interest jumps across the frame (e.g. left third to right third)",
+      "fix": "Pick a shot or reframe (scale/position) so the incoming focus lands near the outgoing focus, or make the jump deliberate (Musicbed 'Rule of Six')"
+    },
+    {
+      "symptom": "Characters seem to swap sides or a moving subject reverses direction",
+      "likely_cause": "Planarity/180-degree line crossed without a motivating shot",
+      "fix": "Insert a neutral/on-axis shot or a shot showing the camera move across the line, or flip only if no text/logo is in frame (common practice) [uncertain]"
+    },
+    {
+      "symptom": "Action match cut shows a visible jump: the hand position repeats or skips",
+      "likely_cause": "Overlap or gap in the action between shot A out-point and shot B in-point (too many or too few frames of the movement)",
+      "fix": "Use Adobe's 50% opacity overlay + Slip tool to align the motion phase, or a rolling edit 1-3 frames to remove the repeated or missing motion (frame count is common practice) [uncertain]"
+    },
+    {
+      "symptom": "Edit looks smooth but nothing about the moment is memorable",
+      "likely_cause": "Habitual matching action at a neutral moment, suppressing the 'flashbulb' of a cut on a culminating image (Murch's critique)",
+      "fix": "Try cutting on the striking culminating image instead of mid-motion (Hullfish 2020)"
+    },
+    {
+      "symptom": "One-frame flash or duplicate frame at the cut after export",
+      "likely_cause": "Time-based (seconds) cuts that do not fall on frame boundaries, or a stream copy cutting on keyframes",
+      "fix": "Cut by frame number (trim=start_frame/end_frame) and re-encode; verify with scdet and a frame-numbered contact sheet"
+    }
+  ],
+  "common_errors": [
+    "Treating the Rule of Six as a checklist that every cut must pass, instead of a ranked trade-off tool. Murch says the ideal cut satisfies all six, but real cuts sacrifice the bottom items first.",
+    "Prioritising continuity (3D space, 4%) and the 180-degree line (5%) over performance/emotion (51%), e.g. rejecting the best take for a minor prop mismatch.",
+    "Cutting exactly on the blink frame because of a misreading of 'cut on the blink'. Murch says cut a frame or two before and 'never cut on the blink'. On a frame-numbered contact sheet, the closed-eye frame sits on the cut.",
+    "Using blinks from non-in-character performers (nervous interviewees, reading from a teleprompter, AI-generated faces) as cut cues.",
+    "Finding cut points by frame-stepping instead of real-time playback, then never re-checking at speed. The cut looks right in still frames but feels wrong in motion.",
+    "Cutting on action by reflex at a neutral moment (start of a hand movement), which Murch criticises as suppressing the cut's 'flashbulb' effect.",
+    "Action match cuts with overlapping or missing motion frames: the action visibly repeats (doubled) or skips. Visible when stepping across the cut on a contact sheet.",
+    "Applying feature-film cut rates (6/min dialogue) as a target for short-form social video, where no sourced platform value exists in this research.",
+    "Using a blind scdet threshold as truth: false positives on flashes and whip pans, and missed cuts on matched or similar shots."
+  ],
+  "common_practice_unsourced": [
+    "Cutting on action is often taught with a rule of thumb that the cut should come about one-third into the movement, or that 2-3 frames of the action should overlap/repeat on the incoming shot. No primary source was found in this research [uncertain].",
+    "Adding 2-5 ms audio fades at every hard cut to avoid clicks.",
+    "Using scdet thresholds of about 10-20 (or the scene>0.3 select expression) for hard-cut detection; these are heuristic defaults, not validated numbers.",
+    "Using face-landmark eye-aspect-ratio (EAR) thresholds of about 0.2 to detect blinks: common in computer vision tutorials, not tied to any editing source.",
+    "Short-form/social editing advice that cuts should be faster than every 2-3 seconds: widespread but not sourced here and outside Murch's framework.",
+    "Flipping a shot horizontally to repair a 180-degree violation (only safe when no text, logos or asymmetric recognisable features are visible)."
+  ],
+  "conflicts": [
+    {
+      "topic": "Cutting on matching action: invisible technique vs. overrated habit",
+      "side_a": "Adobe and Wikipedia present cutting on action as the standard way to hide a cut and maintain continuity; the UT course wiki even files it under the 3D-space criterion.",
+      "side_a_source": "https://www.adobe.com/creativecloud/video/discover/match-cut.html ; https://en.wikipedia.org/wiki/Cutting_on_action",
+      "side_b": "Murch says he uses it when appropriate but objects to it as a 'universal formula'. He says it does not achieve the invisibility attributed to it, acts like a dissolve, and suppresses the 'flashbulb' memorability of a cut. He notes editor Bill Hornbeck hated matching action. His Web of Stories series includes 'Why I prefer nodal editing to matching action'.",
+      "side_b_source": "https://www.provideocoalition.com/aotc-murch-bcpc/ ; https://www.webofstories.com/play/56385"
+    },
+    {
+      "topic": "'Cut on the blink' vs. 'never cut on the blink'",
+      "side_a": "Popular summaries (PremiumBeat, Musicbed 'Look for blinks when you're making cuts') phrase the takeaway as cutting on/at the blink.",
+      "side_a_source": "https://www.premiumbeat.com/blog/cutting-on-the-blink-editing-tips-from-walter-murch ; https://www.musicbed.com/articles/filmmaking/editing/editing-secrets-from-legendary-editor-walter-murch/",
+      "side_b": "Murch himself: cut a frame or two before the blink, never on the blink frame; after the blink only for double-takes. Some editors (Sarah Beth Shapiro, in the Hullfish Q&A) avoid blinks near edits altogether, and Murch tells editors to find their own approach.",
+      "side_b_source": "https://www.provideocoalition.com/aotc-murch-bcpc/ ; https://www.webofstories.com/play/56385"
+    },
+    {
+      "topic": "Audience blink synchronisation claim",
+      "side_a": "Musicbed says that when one viewer blinks, 'about 70 other people' blink with them (attributed to a Japanese study).",
+      "side_a_source": "https://www.musicbed.com/articles/filmmaking/editing/editing-secrets-from-legendary-editor-walter-murch/",
+      "side_b": "The likely underlying peer-reviewed study (Nakano et al. 2009, n=14) found modest synchrony (cross-subject peak 12.2% vs 9.6% shuffled) at implicit story breakpoints, not tied to scene cuts. No '70 people' figure appears there.",
+      "side_b_source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2817301/"
+    },
+    {
+      "topic": "Definition of criterion 5 (planarity)",
+      "side_a": "The book's phrasing (as quoted on the UT wiki) is 'the grammar of three dimensions transposed by photography to two'. Course and blog summaries reduce it to the 180-degree rule and screen direction.",
+      "side_a_source": "https://wikis.utexas.edu/display/rtf318/Murch%27s+Rule+of+Six",
+      "side_b": "Musicbed labels it 'Screen Direction' and some summaries call it '3D plane of screen'. Naming is inconsistent but the weights (5%) agree.",
+      "side_b_source": "https://www.musicbed.com/articles/filmmaking/editing/rule-of-six/"
+    },
+    {
+      "topic": "First publication year of In the Blink of an Eye",
+      "side_a": "LRB (2025) refers to 'his book from 1992'.",
+      "side_a_source": "https://www.lrb.co.uk/the-paper/v47/n19/john-lahr/every-blink",
+      "side_b": "Most listings give 1995 (Silman-James) with a revised 2nd edition in 2001; an earlier, shorter version may date from 1992 [uncertain].",
+      "side_b_source": "https://campusstore.miamioh.edu/blink-eye-perspective-film-editing-murch/bk/9781879505230"
+    }
+  ],
+  "source_currency": "The core framework is from In the Blink of an Eye (1st ed. 1995, revised 2nd ed. 2001; LRB dates an earlier version to 1992 [uncertain]). It is still current and has not been superseded. Murch restated the blink and matching-action positions in the 2019/2020 Hullfish interview, and his 2025 book 'Suddenly Something Clicked' (Faber) revisits the same theory per the LRB review of 2025-10-23. The book itself was not opened directly. Weights and criteria wording are confirmed only through consistent secondary quotations (UT wiki 2012, No Film School 2016, Musicbed 2026 footer). Adobe pages are current marketing/tutorial pages (footer 2026, undated content). Nakano et al. 2009 is peer-reviewed and current.",
+  "uncertain": [
+    "applies_to_source_type",
+    "primary_sources",
+    "measurement",
+    "verification_command",
+    "ffmpeg_implementation",
+    "failure_symptom_to_cause_map",
+    "common_practice_unsourced",
+    "conflicts",
+    "source_currency"
+  ]
+}

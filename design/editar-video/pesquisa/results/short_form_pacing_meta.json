@@ -1,0 +1,258 @@
+{
+  "item_name": "short_form_pacing_meta",
+  "summary": "Meta's official creative guidance for Reels, Stories and Feed video ads, as published in the Meta Ads Guide (facebook.com/business/ads-guide), checked on 2026-11-05. The official pages fix the technical frame: 9:16 at 1440x2560 for Instagram Reels and Stories; 4:5 at 1440x1800 for Facebook Feed. They also set H.264 with square pixels, a fixed frame rate and progressive scan, stereo AAC at 128 kbps or more, a 4 GB maximum and duration ranges per placement. For safe zones they say to keep roughly 14% of the top, 35% of the bottom and 6% of each side free of text, logos and key creative elements. Captions and sound are 'optional, but recommended' (sound is 'strongly recommended' on Instagram Reels). Licensed music should be avoided in favour of original audio or the Meta Sound Collection. The Ads Guide pages opened here give no hook timing, cut-pacing or ideal-length rule. The widely repeated 'hook in the first 3 seconds', '15-30 s length' and 'design for sound-off' advice turned up only in third-party guides during this pass, so it is kept under common_practice_unsourced. For a professional editor this sets the hard export and layout envelope: a reframe to 9:16, text and captions kept out of the UI overlay bands, and a file that will not be rejected or cropped. The creative pacing decisions themselves remain judgement calls.",
+  "primary_sources": [
+    {
+      "title": "Meta Ads Guide - Instagram Reels video ad specs (en_US locale)",
+      "url": "https://www.facebook.com/business/ads-guide/update/video/instagram-reels?locale=en_US",
+      "evidence_strength": "platform_official",
+      "date_or_version": "Live page, opened 2026-11-05 (no publication date shown)"
+    },
+    {
+      "title": "Meta Ads Guide - Instagram Reels video ad specs (pt_BR default locale, same page)",
+      "url": "https://www.facebook.com/business/ads-guide/update/video/instagram-reels",
+      "evidence_strength": "platform_official",
+      "date_or_version": "Live page, opened 2026-11-05; same figures as the en_US version"
+    },
+    {
+      "title": "Meta Ads Guide - Instagram Stories video ad specs",
+      "url": "https://www.facebook.com/business/ads-guide/update/video/instagram-story?locale=en_US",
+      "evidence_strength": "platform_official",
+      "date_or_version": "Live page, opened 2026-11-05"
+    },
+    {
+      "title": "Meta Ads Guide - Instagram Feed video ad specs",
+      "url": "https://www.facebook.com/business/ads-guide/update/video/instagram-feed?locale=en_US",
+      "evidence_strength": "platform_official",
+      "date_or_version": "Live page, opened 2026-11-05"
+    },
+    {
+      "title": "Meta Ads Guide - Facebook Feed video ad specs",
+      "url": "https://www.facebook.com/business/ads-guide/update/video/facebook-feed?locale=en_US",
+      "evidence_strength": "platform_official",
+      "date_or_version": "Live page, opened 2026-11-05"
+    }
+  ],
+  "applies_to_source_type": "All inputs delivered as Meta video ads or Reels: iPhone HLG (after the HDR-to-SDR conversion), iPhone SDR, Apple Log (after the transform), screen recordings, AI-generated video and stock. The rules govern the delivered master, not the camera input. 16:9 or 4:5 sources need a reframe or crop to 9:16 for Reels and Stories.",
+  "pipeline_stage_and_order": "1) Ingest/conform: decide the canvas first. Reframe to 9:16, 1080x1920 or 1440x2560, with square pixels (SAR 1:1) and a constant frame rate. The safe-zone percentages and every graphic position depend on the final canvas, so the canvas must be locked before graphics. 2) Edit/pacing: put the hook, the product or the message in the opening frames. This is a creative choice; Meta's Ads Guide gives no number for it. 3) Color (input transform -> primaries -> secondaries -> look) is unaffected by these rules. 4) Graphics/text: place every title, logo, price and CTA graphic inside the safe area (top 14%, bottom 35% and 6% each side excluded). 5) Captions: burn in or attach captions, also inside the safe area, above the bottom 35% band. Captions come after graphics so that they don't collide with them, and before the output transform so that they get the same color handling as other text. 6) Output transform/encode: H.264 with square pixels, fixed frame rate and progressive scan; stereo AAC at 128 kbps or more; MP4/MOV with no edit lists or special boxes; 4 GB or less; duration within the placement's range. Encoding comes last because these are container and stream properties that Meta checks on upload.",
+  "rules": [
+    {
+      "rule": "Instagram Reels ads: use a 9:16 aspect ratio at 1440x2560.",
+      "numeric_values": "9:16; 1440x2560 px recommended (1080x1920 is the same ratio)",
+      "source_title": "Meta Ads Guide - Instagram Reels video",
+      "source_url": "https://www.facebook.com/business/ads-guide/update/video/instagram-reels?locale=en_US",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "Paraphrase: Ratio 9:16; Resolution 1440 x 2560 pixels."
+    },
+    {
+      "rule": "Reels safe zone: keep text, logos and key creative elements out of the top 14%, bottom 35% and 6% on each side.",
+      "numeric_values": "Top 14%, bottom 35%, sides 6% each. At 1080x1920: top 269 px, bottom 672 px, sides 65 px (computed). At 1440x2560: top 358 px, bottom 896 px, sides 86 px (computed). The safe rectangle at 1080x1920 is x 65..1015, y 269..1248.",
+      "source_title": "Meta Ads Guide - Instagram Reels video",
+      "source_url": "https://www.facebook.com/business/ads-guide/update/video/instagram-reels?locale=en_US",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "\"leaving at least 14% of the top, 35% of the bottom, and 6% on each side\""
+    },
+    {
+      "rule": "Stories safe zone uses the same percentages, worded as 'roughly'.",
+      "numeric_values": "Roughly 14% top, 35% bottom, 6% each side",
+      "source_title": "Meta Ads Guide - Instagram Stories video",
+      "source_url": "https://www.facebook.com/business/ads-guide/update/video/instagram-story?locale=en_US",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "Paraphrase: leave roughly 14% top, 35% bottom, 6% each side free of text/logos."
+    },
+    {
+      "rule": "Video encode: H.264, square pixels, fixed frame rate, progressive scan; stereo AAC audio at 128 kbps or more.",
+      "numeric_values": "H.264; SAR 1:1; CFR; progressive; AAC stereo >=128 kbps",
+      "source_title": "Meta Ads Guide - Instagram Reels / Stories / Facebook Feed video",
+      "source_url": "https://www.facebook.com/business/ads-guide/update/video/instagram-reels?locale=en_US",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "\"H.264 compression, square pixels, fixed frame rate, progressive scan\""
+    },
+    {
+      "rule": "File container: MP4 or MOV (Stories, IG Feed and FB Feed also accept GIF). No edit lists or special boxes in the container.",
+      "numeric_values": "Max file size 4 GB",
+      "source_title": "Meta Ads Guide - Instagram Stories video",
+      "source_url": "https://www.facebook.com/business/ads-guide/update/video/instagram-story?locale=en_US",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "Paraphrase: videos should not contain edit lists or special boxes in file containers; max 4GB."
+    },
+    {
+      "rule": "Captions are optional but recommended in every placement checked.",
+      "numeric_values": "None specified (no font size, position or timing figures given)",
+      "source_title": "Meta Ads Guide - Instagram Reels / Stories / IG Feed / FB Feed video",
+      "source_url": "https://www.facebook.com/business/ads-guide/update/video/instagram-reels?locale=en_US",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "\"Optional, but recommended\" (Video Captions)"
+    },
+    {
+      "rule": "Sound: Instagram Reels calls audio 'strongly recommended'; Stories, IG Feed and FB Feed call it 'optional, but recommended'. The Ads Guide does not tell editors to design for sound-off.",
+      "numeric_values": "None",
+      "source_title": "Meta Ads Guide - Instagram Reels video",
+      "source_url": "https://www.facebook.com/business/ads-guide/update/video/instagram-reels?locale=en_US",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "\"Optional, but strongly recommended\" (Video Sound, Reels)"
+    },
+    {
+      "rule": "Reels ads should avoid licensed music and use original audio or royalty-free tracks, such as the Meta Sound Collection.",
+      "numeric_values": "None",
+      "source_title": "Meta Ads Guide - Instagram Reels video",
+      "source_url": "https://www.facebook.com/business/ads-guide/update/video/instagram-reels?locale=en_US",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "Paraphrase: avoid licensed music; use original audio or Meta Sound Collection."
+    },
+    {
+      "rule": "Reels duration and minimum width.",
+      "numeric_values": "Duration 0 s to 15 min. Minimum width 250 px for ads under 30 s and 500 px for ads of 30 s or more.",
+      "source_title": "Meta Ads Guide - Instagram Reels video",
+      "source_url": "https://www.facebook.com/business/ads-guide/update/video/instagram-reels?locale=en_US",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "\"0 seconds to 15 minutes\" (Video Duration)"
+    },
+    {
+      "rule": "Stories duration and card splitting: videos under 16 s play in full; videos of 16 s or more may be split into 1-3 Story cards.",
+      "numeric_values": "1 s to 60 min; split threshold 16 s; up to 3 cards. Aspect ratio tolerance 1%; minimum width 250 px.",
+      "source_title": "Meta Ads Guide - Instagram Stories video",
+      "source_url": "https://www.facebook.com/business/ads-guide/update/video/instagram-story?locale=en_US",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "Paraphrase: 16+ second videos may be split into one, two or three Stories cards."
+    },
+    {
+      "rule": "Facebook Feed video uses 4:5 at 1440x1800.",
+      "numeric_values": "4:5; 1440x1800; 1 s to 241 min; minimum 120x120 px; primary text 50-150 chars; headline 27 chars",
+      "source_title": "Meta Ads Guide - Facebook Feed video",
+      "source_url": "https://www.facebook.com/business/ads-guide/update/video/facebook-feed?locale=en_US",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "Paraphrase: Ratio 4:5; Resolution 1440 x 1800 pixels."
+    },
+    {
+      "rule": "Ad copy length that overlays or accompanies the video (affects how much of the bottom band the UI covers).",
+      "numeric_values": "Primary text: IG Reels 44 chars; IG Stories 125; IG Feed 125 (30 hashtags max); FB Feed 50-150",
+      "source_title": "Meta Ads Guide - Instagram Reels video",
+      "source_url": "https://www.facebook.com/business/ads-guide/update/video/instagram-reels?locale=en_US",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "\"Primary text: 44 characters\" (Reels)"
+    },
+    {
+      "rule": "The Instagram Reels ad placement excludes Reels published before 15 Oct 2021, media with faces or camera effects, GIFs, product tags, and files with edit lists or special boxes.",
+      "numeric_values": "Cutoff date 2021-10-15",
+      "source_title": "Meta Ads Guide - Instagram Reels video",
+      "source_url": "https://www.facebook.com/business/ads-guide/update/video/instagram-reels?locale=en_US",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "Paraphrase: exclusions list on the Reels spec page."
+    }
+  ],
+  "pass_fail_threshold": {
+    "hard_limits_platform_rejecting": [
+      {"limit": "File size <= 4 GB", "source": "https://www.facebook.com/business/ads-guide/update/video/instagram-reels?locale=en_US"},
+      {"limit": "Duration: IG Reels 0 s-15 min; IG Stories and IG Feed 1 s-60 min; FB Feed 1 s-241 min", "source": "Meta Ads Guide placement pages (Reels, Stories, IG Feed, FB Feed), checked 2026-11-05"},
+      {"limit": "Minimum width: IG Reels 250 px (<30 s) / 500 px (>=30 s); Stories and IG Feed 250 px; FB Feed 120x120 px", "source": "Meta Ads Guide placement pages"},
+      {"limit": "Aspect ratio tolerance 1% (stated on the Stories and IG Feed pages)", "source": "https://www.facebook.com/business/ads-guide/update/video/instagram-story?locale=en_US"},
+      {"limit": "Reels placement ineligible: GIF, product tags, edit lists or special boxes, media with faces/camera effects, Reels published before 2021-10-15", "source": "https://www.facebook.com/business/ads-guide/update/video/instagram-reels?locale=en_US"}
+    ],
+    "soft_targets_recommendations": [
+      {"target": "9:16 at 1440x2560 for Reels and Stories; 4:5 at 1440x1800 for FB Feed", "source": "Meta Ads Guide"},
+      {"target": "Safe zone 14% top / 35% bottom / 6% sides, worded as 'consider' (Reels) or 'roughly' (Stories), so it is a recommendation, not an upload rejection", "source": "https://www.facebook.com/business/ads-guide/update/video/instagram-reels?locale=en_US"},
+      {"target": "H.264, SAR 1:1, CFR, progressive, AAC stereo >=128 kbps (listed under design recommendations)", "source": "Meta Ads Guide"},
+      {"target": "Captions recommended; sound recommended or strongly recommended", "source": "Meta Ads Guide"},
+      {"target": "Avoid licensed music in Reels ads", "source": "https://www.facebook.com/business/ads-guide/update/video/instagram-reels?locale=en_US"}
+    ],
+    "no_official_threshold_found": "[uncertain] No Meta page opened in this pass gives a numeric hook deadline (e.g. 3 s), a cut rate, an ideal ad length, a caption font size or a loudness (LUFS) target."
+  },
+  "platform_variance": {
+    "date_checked": "2026-11-05",
+    "instagram_reels_ads": "9:16, 1440x2560, 0 s-15 min, min width 250/500 px, safe zone 14/35/6%, primary text 44 chars, sound strongly recommended, no licensed music",
+    "instagram_stories_ads": "9:16, 1440x2560, 1 s-60 min, split into up to 3 cards at >=16 s, safe zone roughly 14/35/6%, primary text 125 chars, 1% ratio tolerance",
+    "instagram_feed_ads": "[uncertain] The fetched page summary listed 9:16 at 1080x1920 as the recommendation (1 s-60 min, 125 chars, 30 hashtags max). This differs from the long-standing 4:5 feed guidance and may reflect a 2025-2026 change or an incomplete page extraction; re-check in Ads Manager.",
+    "facebook_feed_ads": "4:5, 1440x1800, 1 s-241 min, min 120x120 px, primary text 50-150 chars, headline 27 chars",
+    "facebook_reels_ads": "[uncertain] Ads Guide URL /video/facebook-reels returned 404 on 2026-11-05; not verified. Third-party guides assume the same 9:16 and 14/35/6 values as Instagram Reels.",
+    "tiktok_youtube_shorts": "Out of scope for this item (Meta only); not checked."
+  },
+  "measurement": {
+    "canvas": "ffprobe width x height must be 1080x1920 or 1440x2560 (ratio 0.5625, 1% tolerance means 0.557-0.568); SAR 1:1; field_order progressive.",
+    "frame_rate": "r_frame_rate must equal avg_frame_rate (CFR). A mismatch indicates a VFR source such as iPhone or screen recordings.",
+    "audio": "codec aac, channels 2, bit_rate >= 128000.",
+    "duration_and_size": "format duration within the placement range; format size <= 4294967296 bytes.",
+    "safe_zone": "Render a review copy with the excluded bands filled semi-transparent and check frame by frame (contact sheet) that no text, logo, price or caption pixel enters them. Target: zero key elements in the bands. Tolerance: none for text; decorative background may extend.",
+    "captions": "In the ASS/SRT style on a 1080x1920 PlayRes, bottom margin (MarginV) >= 672 px and side margins >= 65 px, so captions sit above y=1248. Captions must also stay below the top band (y >= 269).",
+    "hook": "[uncertain] There is no official numeric target. Practitioner convention: the product or message is visible and legible on mute within the first 1-3 s. Checked by a human on a 0-3 s contact sheet."
+  },
+  "verification_command": "Stream and container check: ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,sample_aspect_ratio,r_frame_rate,avg_frame_rate,field_order -show_entries format=duration,size -of json out.mp4. Expected: codec_name h264, 1080x1920 or 1440x2560, SAR 1:1, r_frame_rate == avg_frame_rate, field_order progressive, size <= 4294967296. Audio check: ffprobe -v error -select_streams a:0 -show_entries stream=codec_name,channels,bit_rate -of json out.mp4. Expected: aac, 2, >= 128000. Edit-list check: ffprobe -v trace out.mp4 2>&1 | grep -c \"type:'elst'\". Expected: 0. Safe-zone review overlay at 1080x1920: ffmpeg -i out.mp4 -vf \"drawbox=x=0:y=0:w=iw:h=ih*0.14:color=red@0.35:t=fill,drawbox=x=0:y=ih*0.65:w=iw:h=ih*0.35:color=red@0.35:t=fill,drawbox=x=0:y=0:w=iw*0.06:h=ih:color=red@0.35:t=fill,drawbox=x=iw*0.94:y=0:w=iw*0.06:h=ih:color=red@0.35:t=fill,fps=1,scale=360:-1,tile=6x4\" -frames:v 1 safezone_sheet.png. Expected: no text or logo inside the red bands. Hook sheet: ffmpeg -t 3 -i out.mp4 -vf \"fps=4,scale=270:-1,tile=6x2\" -frames:v 1 -an hook_0-3s.png. Review muted.",
+  "perceptual_vs_measured_note": "The 14/35/6 bands are a layout rule. Whether the hook works on mute, whether captions are readable at phone size, and whether a crop cut through the subject cannot be measured by ffprobe and need human review of the safe-zone and hook contact sheets on an actual phone. The real overlay varies with ad copy length, CTA, disclaimer or 'Sponsored' label, and app version. The 35% bottom band is a planning margin, not an exact pixel boundary: some UI states cover less, and long primary text expanded covers more. Loudness is not specified by Meta. A -14 LUFS integrated target is common practice; check it with ebur128 but do not treat it as a Meta rule.",
+  "ffmpeg_implementation": {
+    "reframe_to_9x16": "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1 for a fill crop, or scale=1080:-2 then pad=1080:1920:(ow-iw)/2:(oh-ih)/2 for a letterbox. Doc: https://ffmpeg.org/ffmpeg-filters.html#crop, #scale, #pad, #setsar",
+    "constant_frame_rate": "-vf fps=30 (or 25/60 to match the source cadence) plus -fps_mode cfr on output (ffmpeg >= 5.1 replaces -vsync). Doc: https://ffmpeg.org/ffmpeg-filters.html#fps, https://ffmpeg.org/ffmpeg.html",
+    "encode": "-c:v libx264 -profile:v high -pix_fmt yuv420p -preset slow -crf 18 -movflags +faststart -c:a aac -b:a 192k -ac 2 -ar 48000. Square pixels via setsar=1; progressive is the default for libx264 with progressive input. Doc: https://trac.ffmpeg.org/wiki/Encode/H.264",
+    "no_edit_lists": "Muxer option -use_editlist 0 (mov/mp4 muxer). Avoid -ss on stream copy, which can create edit lists; re-encode trims or trim with the trim/atrim filters. Doc: https://ffmpeg.org/ffmpeg-formats.html#mov_002c-mp4_002c-ismv",
+    "captions_in_safe_zone": "subtitles=caps.ass (libass), with the ASS header set to PlayResX 1080, PlayResY 1920 and the style using Alignment 2, MarginV >= 700 and MarginL/MarginR >= 80 (a small buffer beyond the 672/65 px minimum). Alternatively use force_style='MarginV=700,MarginL=80,MarginR=80' with an SRT. Doc: https://ffmpeg.org/ffmpeg-filters.html#subtitles-1",
+    "auto_captions": "The local build includes whisper: -af \"whisper=model=ggml-base.bin:language=pt:destination=caps.srt:format=srt\" (ffmpeg 8.x whisper filter) to draft captions, then human-correct and burn with subtitles. Doc: https://ffmpeg.org/ffmpeg-filters.html#whisper-1",
+    "graphics_text": "drawtext with y between h*0.14 and h*0.65-text_h and x between w*0.06 and w*0.94-text_w, e.g. drawtext=text='...':x=(w-text_w)/2:y=h*0.20. Doc: https://ffmpeg.org/ffmpeg-filters.html#drawtext-1",
+    "build_note": "Local ffmpeg 8.1.2 full build includes libass (subtitles), whisper and libx264. The drawbox and tile review overlays need no external library."
+  },
+  "failure_symptom_to_cause_map": [
+    {"symptom": "Caption or CTA text hidden behind the username, ad copy or CTA button in the Reels preview", "cause": "Text placed in the bottom 35% band (y > 1248 at 1080x1920)", "fix": "Raise the caption MarginV to >= 672 px plus a buffer; move graphics into the y 269-1248 window"},
+    {"symptom": "Headline at the top is covered by the 'Sponsored' label, account name or progress bar", "cause": "Text inside the top 14% (y < 269)", "fix": "Move it down to y >= 269 at 1080x1920"},
+    {"symptom": "Letters at the edges are clipped or touch the like/comment/share icon column", "cause": "Text inside the 6% side margins; the right-side action column sits over the right edge", "fix": "Keep x within 65-1015 px; keep a wider right margin for long words"},
+    {"symptom": "Upload rejected or placement unavailable for Reels", "cause": "Edit list in the container, GIF, product tags, file > 4 GB or width below the minimum", "fix": "Re-encode with -use_editlist 0; check size and width with ffprobe"},
+    {"symptom": "Audio-video drift or a stutter after upload", "cause": "VFR source (iPhone or screen recording) delivered without a CFR conform", "fix": "Apply fps=30 and -fps_mode cfr; confirm r_frame_rate == avg_frame_rate"},
+    {"symptom": "Video appears squashed or stretched in the feed", "cause": "Non-square SAR from an anamorphic or DV source", "fix": "Add setsar=1 after scale"},
+    {"symptom": "Ad muted or rejected for music", "cause": "Licensed commercial track", "fix": "Replace it with original audio or a Meta Sound Collection track"},
+    {"symptom": "Stories ad shows as 2-3 cards with awkward cuts", "cause": "Video of 16 s or more in the Stories placement is split into cards", "fix": "Keep Stories cuts under 16 s, or design the cut points at the card boundaries"}
+  ],
+  "common_errors": [
+    "Mixing up the 1080x1920 and 1440x2560 pixel conversions of the 14/35/6% bands (269/672/65 vs 358/896/86 px). Hard-coding pixel values from one canvas onto the other moves text into the overlay. On a contact sheet with the red-band overlay, text crosses the band edge.",
+    "Assuming the 35% bottom band is an exact UI measurement. It is a planning margin, and long ad copy or a disclaimer can extend the overlay further.",
+    "Burning captions at the default libass bottom margin (MarginV around 10-20 px). The captions land in the bottom ~1% of the frame, fully under the CTA and copy.",
+    "Delivering a 4:5 FB Feed master into Reels. It gets letterboxed or cropped, and the side safe zone no longer lines up with the graphics.",
+    "Trimming with -ss and -c copy, which leaves an edit list. Meta's spec pages say containers should not contain edit lists.",
+    "Treating the safe zone as covering only text and leaving logos or the product hero in the bands. Meta's wording covers text, logos and other key creative elements."
+  ],
+  "common_practice_unsourced": [
+    "[uncertain] 'Hook in the first 3 seconds' / 'put the hook in the first frame': repeated by third-party guides (coinis.com, cinerads.com, quickframe help center, vidpros.com, adstellar.ai) seen only in search snippets. No Meta page was opened that states it.",
+    "[uncertain] 'Design for sound-off' plus statistics such as '85% of Facebook videos watched without sound' and '65% who watch 3 s watch 10 s': attributed to Meta in third-party posts without a working primary link. Not verified. Note that the Reels Ads Guide calls sound 'strongly recommended', which leans the other way for Reels.",
+    "[uncertain] Ideal ad length of 15-30 s for direct response and 6-15 s for awareness: third-party only.",
+    "[uncertain] Captions should lead the spoken word by 0.3-0.5 s: from a Quickframe-linked guide, unsourced.",
+    "[uncertain] Bottom band '20-35%' as a range, or 'bottom 40% clear when the ad has a disclaimer': third-party safe-zone tools (adnova.ai, billo.app). Not found on the Meta pages opened.",
+    "-14 LUFS integrated loudness for social delivery: widespread practice; Meta publishes no loudness target on the Ads Guide pages opened.",
+    "30 fps as the default frame rate: common; Meta only requires a 'fixed frame rate'."
+  ],
+  "conflicts": [
+    {
+      "topic": "Safe-zone figures: 14/35/6% vs 220/420 px",
+      "side_a": "Meta Ads Guide (Instagram Reels, checked 2026-11-05): leave at least 14% top, 35% bottom and 6% each side free. At 1080x1920 that is 269 px top and 672 px bottom.",
+      "side_b": "[uncertain] A 220 px top / 420 px bottom figure circulates for 1080x1920 Reels. That is 11.5% top and 21.9% bottom, a much looser bottom band. Its origin could not be confirmed because web search hit a rate limit during this pass. It most likely comes from older or organic-Reels UI guidance, or from a third-party template, rather than the current Ads Guide.",
+      "resolution": "For ads, follow the current official 14/35/6%. It is stricter, so content that passes it also passes 220/420. Use 220/420 only for organic Reels, at your own risk, and only after a preview check."
+    },
+    {
+      "topic": "Bottom band size among third parties",
+      "side_a": "Meta: 35%.",
+      "side_b": "Third-party tools: '20-35%', or '40% with disclaimers' (search snippets only).",
+      "resolution": "Use 35%; add a buffer when the ad has a disclaimer or long primary text."
+    },
+    {
+      "topic": "Reels ad duration",
+      "side_a": "Meta Ads Guide: 0 s to 15 min (Instagram Reels).",
+      "side_b": "Third-party spec lists: 60 s or 90 s max; 15-90 s (outdated or organic-Reels limits).",
+      "resolution": "Use the current Ads Guide for hard limits. Length is a creative choice."
+    },
+    {
+      "topic": "Recommended resolution",
+      "side_a": "Meta Ads Guide: 1440x2560 for Reels and Stories.",
+      "side_b": "Most third-party guides: 1080x1920.",
+      "resolution": "Both are 9:16, so both are valid. 1440x2560 is Meta's current recommendation; 1080x1920 is the common delivery size. The safe-zone percentages apply to either."
+    },
+    {
+      "topic": "Sound-off design vs sound recommended",
+      "side_a": "Third-party: design for sound-off, captions carry the message.",
+      "side_b": "Meta Reels Ads Guide: sound 'strongly recommended'; captions 'optional, but recommended'.",
+      "resolution": "Make the master work on mute (captions and on-screen text) and still ship good audio. The two pieces of advice don't exclude each other."
+    }
+  ],
+  "source_currency": "All Meta Ads Guide pages are live pages with no visible publication date. They were opened on 2026-11-05 and treated as current. The Facebook Reels Ads Guide URL returned 404 on 2026-11-05, so that placement is unverified. A Meta Business Help Center article (ID 980593475366490) was attempted but not retrieved because of a rate limit. Third-party figures came from search snippets only, were not opened, and are not used as rules.",
+  "uncertain": [
+    "pass_fail_threshold",
+    "platform_variance",
+    "measurement",
+    "common_practice_unsourced",
+    "conflicts"
+  ]
+}

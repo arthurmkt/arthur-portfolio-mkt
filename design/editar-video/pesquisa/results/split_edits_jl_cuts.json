@@ -1,0 +1,522 @@
+{
+  "item_name": "Split edits (J-cut, L-cut), audio leading picture, room tone fill and audio crossfades",
+  "summary": "A split edit cuts the picture and the sound at different moments. In a J-cut the incoming shot's audio starts before its picture. In an L-cut the outgoing shot's audio carries on under the next picture. Adobe and Frame.io both describe these as the standard way to make dialogue and talking-head cuts flow, show more in less time (voice over b-roll), and hide picture edits. On the sound side, every dialogue edit has to be smoothed. Constant-power (equal-power) crossfades are used between unrelated material and constant-gain (equal-gain) crossfades between phase-coherent material. Gaps are filled with room tone so the background does not drop to digital silence or jump at each cut. For short-form social video (Reels/TikTok/Shorts) assembled by script, this is the difference between a choppy jump-cut edit and one that sounds continuous. A split edit is a deliberate editorial offset. It must not be confused with an A/V sync error: on-camera lip sync must stay inside ITU-R BT.1359 tolerances, and only the off-camera audio is allowed to lead or trail.",
+  "primary_sources": [
+    {
+      "title": "Adobe Premiere help: Perform J cuts and L cuts",
+      "url": "https://helpx.adobe.com/premiere/desktop/edit-projects/trim-clips/perform-j-cuts-and-l-cuts.html",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "Last updated Aug 22, 2025 (opened 2026-11-05)"
+    },
+    {
+      "title": "Adobe Premiere help: Audio crossfade transitions (Constant Gain, Constant Power, Exponential Fade)",
+      "url": "https://helpx.adobe.com/premiere/desktop/add-audio-effects/apply-audio-transitions/audio-crossfade-transitions.html",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "Last updated Jan 7, 2026 (opened 2026-11-05)"
+    },
+    {
+      "title": "Adobe Premiere help: Specify default audio transitions",
+      "url": "https://helpx.adobe.com/premiere/desktop/add-audio-effects/apply-audio-transitions/specify-default-audio-transitions.html",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "Last updated Jan 7, 2026"
+    },
+    {
+      "title": "Adobe Premiere help: Crossfade between audio clips (visual fade handles)",
+      "url": "https://helpx.adobe.com/premiere/desktop/add-audio-effects/apply-audio-transitions/crossfade-between-audio-clips.html",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "Last updated Jan 7, 2026"
+    },
+    {
+      "title": "Adobe Premiere help: Fade in or fade out clip audio",
+      "url": "https://helpx.adobe.com/premiere/desktop/add-audio-effects/apply-audio-transitions/fade-in-or-fade-out-clip-audio.html",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "Last updated Jan 7, 2026"
+    },
+    {
+      "title": "Adobe Premiere help: Clip handles settings (Insufficient Media, repeated frames)",
+      "url": "https://helpx.adobe.com/premiere/desktop/add-video-effects/apply-video-transitions/clip-handles-settings.html",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "Last updated Jan 7, 2026"
+    },
+    {
+      "title": "Adobe Premiere help: Timeline preferences (Audio Transition Default Duration, frames or seconds)",
+      "url": "https://helpx.adobe.com/premiere/desktop/get-started/preferences-and-settings/timeline-preferences.html",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "Last updated Jun 17, 2026"
+    },
+    {
+      "title": "Adobe Premiere help: Link audio and video clips",
+      "url": "https://helpx.adobe.com/premiere/desktop/add-audio-effects/basic-audio-editing/link-audio-and-video-clips.html",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "Last updated Jan 7, 2026"
+    },
+    {
+      "title": "Adobe Creative Cloud 'Discover': J cut and L cut (creative usage)",
+      "url": "https://www.adobe.com/creativecloud/video/discover/j-cut-and-l-cut.html",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "No page date; footer (c) 2026"
+    },
+    {
+      "title": "Frame.io Video Post-Production Workflow Guide: Roomtone",
+      "url": "https://workflow.frame.io/guide/roomtone",
+      "evidence_strength": "practitioner",
+      "date_or_version": "(c) 2021 Adobe; partly paywalled; free section read 2026-11-05"
+    },
+    {
+      "title": "Frame.io Workflow Guide: Frankenbites (where to cut dialogue)",
+      "url": "https://workflow.frame.io/guide/frankenbites",
+      "evidence_strength": "practitioner",
+      "date_or_version": "(c) 2021 Adobe"
+    },
+    {
+      "title": "Frame.io Workflow Guide: Choose dialog recording (same mic for a scene)",
+      "url": "https://workflow.frame.io/guide/choose-dialog-recording",
+      "evidence_strength": "practitioner",
+      "date_or_version": "(c) 2021 Adobe"
+    },
+    {
+      "title": "Frame.io Insider: How to Keep Your Sound Editor Happy (Jeff Hinton)",
+      "url": "https://blog.frame.io/2017/04/10/how-to-keep-your-sound-editor-happy/",
+      "evidence_strength": "practitioner",
+      "date_or_version": "Published 2017-04-10, updated 2023-12-19"
+    },
+    {
+      "title": "Frame.io Insider: Prepping Horizontal, Square and Vertical Video for Social Media (Joe Hood)",
+      "url": "https://blog.frame.io/2017/10/09/prepping-social-media-video/",
+      "evidence_strength": "practitioner",
+      "date_or_version": "Published 2017-10-09, updated 2023-12-19"
+    },
+    {
+      "title": "Avid Pro Tools First Help: Fades Dialog, Link Settings (Equal Power vs Equal Gain)",
+      "url": "https://apps.avid.com/proToolsFirstHelp/version12.3/enu/Pro%20Tools%20First%20Help/ed5.fades.27.09.html",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "Pro Tools First 12.3 help (old, about 2015-2016), but crossfade law is unchanged"
+    },
+    {
+      "title": "Recommendation ITU-R BT.1359-1: Relative timing of sound and vision for broadcasting (PDF text extracted)",
+      "url": "https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.1359-1-199811-I!!PDF-E.pdf",
+      "evidence_strength": "official_standard",
+      "date_or_version": "BT.1359-1 (11/1998); no later revision was confirmed [uncertain]"
+    },
+    {
+      "title": "FFmpeg Filters Documentation: acrossfade, afade, adelay; cross-checked with local 'ffmpeg -h filter=acrossfade/afade'",
+      "url": "https://ffmpeg.org/ffmpeg-filters.html",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "Fetched 2026-11-05; local ffmpeg 8.1.2 full build"
+    },
+    {
+      "title": "Fink, Holters, Zoelzer (DAFx 2016): Signal-matched power-complementary cross-fading (search-result abstract only; PDF not opened)",
+      "url": "https://www.hsu-hh.de/ant/wp-content/uploads/sites/699/2017/10/Fink-Holters-Z%C3%B6lzer-2016-Signal-matched-power-complementary-cross-fading-and-dry-wet-mixing.pdf",
+      "evidence_strength": "practitioner",
+      "date_or_version": "2016 [uncertain: only the search snippet was read]"
+    },
+    {
+      "title": "Filmdaft: Crossfades in Premiere Pro explained (secondary; claims a 1 s default citing Adobe)",
+      "url": "https://filmdaft.com/crossfades-in-premiere-pro-explained/",
+      "evidence_strength": "practitioner",
+      "date_or_version": "Published 2021-08-10, updated 2026-10-28 (search snippet only)"
+    },
+    {
+      "title": "Lowepost site search for dialogue editing, room tone, J-cut, split edit, crossfade (no matching article found)",
+      "url": "https://lowepost.com/search/?q=dialogue%20editing&quick=1",
+      "evidence_strength": "forum_anecdote",
+      "date_or_version": "Searched 2026-11-05. Only Fairlight and Resolve course lesson lists surfaced (Fundamentals about 2019, Advanced 2021); none has a public split-edit or room-tone lesson"
+    }
+  ],
+  "applies_to_source_type": "Mostly material with sync sound or voice: iPhone SDR/HLG talking heads, interviews, screen recordings with narration, and stock or AI-generated b-roll laid under voice. Room tone and crossfade rules apply to any audio cut. AI-generated video and most stock have no usable production sound, so the voice track (VO or interview) carries continuity and needs its own room-tone or ambience bed. Camera log vs Rec.709 does not matter here; these are audio and editorial-timing rules.",
+  "pipeline_stage_and_order": "Editorial stage, after ingest/conform and sync, and before the color and graphics chain. Audio finishing (denoise, EQ, loudness) is applied to the finished split-edit timeline. Order: (1) Sync and conform the A/V pair, and confirm sync on camera first so later offsets are deliberate. (2) Make the straight-cut assembly (story order). (3) Trim into split edits: unlink or disable Linked Selection and roll the audio or video edit point (Adobe J/L page). (4) At every audio edit, add a short crossfade, or a fade on each side, from real handles. (5) Lay or patch room tone into gaps and under the edit points. (6) Then dialogue cleanup and denoise, so room tone and dialogue are processed together and the noise bed stays matched. (7) Mix, music ducking and loudness normalisation. (8) Captions are timed to the audio, not the picture, so on a J-cut the caption may appear before the speaker is on screen. (9) Encode, then final sync QC. Why this order: crossfades need handles, which exist only before render or flatten. Denoise before fills makes the room tone and the cleaned dialogue mismatch. Loudness measured before fills and fades is not representative.",
+  "rules": [
+    {
+      "rule": "J-cut: the incoming shot's audio starts before its picture. L-cut: the outgoing shot's audio continues over the next picture. Both are split edits.",
+      "numeric_values": "No duration given by Adobe",
+      "source_title": "Adobe Premiere help: Perform J cuts and L cuts",
+      "source_url": "https://helpx.adobe.com/premiere/desktop/edit-projects/trim-clips/perform-j-cuts-and-l-cuts.html",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase: audio and visuals shift at different times; named for timeline shapes."
+    },
+    {
+      "rule": "To build split edits, disable Linked Selection (or unlink), close gaps with the Ripple Edit tool, then extend one stream past the other's edit point.",
+      "numeric_values": "n/a",
+      "source_title": "Adobe Premiere help: Perform J cuts and L cuts",
+      "source_url": "https://helpx.adobe.com/premiere/desktop/edit-projects/trim-clips/perform-j-cuts-and-l-cuts.html",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase: disable Linked Selection to select audio or video independently."
+    },
+    {
+      "rule": "Use the J-cut for anticipation (introduce a new character or location by sound first). Use the L-cut for continuity and reactions.",
+      "numeric_values": "n/a",
+      "source_title": "Adobe help (J/L page) and Adobe Discover J cut and L cut",
+      "source_url": "https://www.adobe.com/creativecloud/video/discover/j-cut-and-l-cut.html",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase: J for anticipation and urgency; L for lingering, reaction shots and narration over images."
+    },
+    {
+      "rule": "For talking heads on social, cut away from the speaker mid-speech and keep the voice running under b-roll, to show more in less time. Prefer striking visuals over a static talking head.",
+      "numeric_values": "n/a",
+      "source_title": "Frame.io Insider: Prepping video for social media",
+      "source_url": "https://blog.frame.io/2017/10/09/prepping-social-media-video/",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "Paraphrase: keep subject audio going under another shot."
+    },
+    {
+      "rule": "Use a Constant Power crossfade between unrelated clips. Constant Gain changes level linearly and can dip at the midpoint. Exponential Fade sounds like Constant Power but is more gradual.",
+      "numeric_values": "Constant Gain midpoint dip: about -3 dB on uncorrelated material (measured locally: -21.07 dBFS to -24.03 dBFS RMS at the midpoint with ffmpeg tri; qsin held -21.07 dBFS)",
+      "source_title": "Adobe Premiere help: Audio crossfade transitions",
+      "source_url": "https://helpx.adobe.com/premiere/desktop/add-audio-effects/apply-audio-transitions/audio-crossfade-transitions.html",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase: Constant Gain can cause a noticeable midpoint volume dip."
+    },
+    {
+      "rule": "Use Equal Power for material that is not phase-coherent (different sources) to avoid a level drop. Use Equal Gain for phase-coherent or near-coherent material (same take, same continuous room tone, a repeated loop) to avoid a level bump or clipping.",
+      "numeric_values": "Rule of thumb: equal power about -3 dB per side at the midpoint; linear about -6 dB per side (sum 0 dB for correlated signals)",
+      "source_title": "Avid Pro Tools help: Fades Dialog, Link Settings; Fink et al. DAFx 2016",
+      "source_url": "https://apps.avid.com/proToolsFirstHelp/version12.3/enu/Pro%20Tools%20First%20Help/ed5.fades.27.09.html",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase: Equal Power for non-coherent material; Equal Gain for coherent material."
+    },
+    {
+      "rule": "Set the default audio transition (Constant Gain or Constant Power) with 'Set Selected As Default Transition', and set its length in Preferences > Timeline > Audio Transition Default Duration (frames or seconds). For custom fade rates, use volume keyframes or the fade handles.",
+      "numeric_values": "Duration unit: frames or seconds. Factory default not stated by Adobe (1 s per a secondary source) [uncertain]",
+      "source_title": "Adobe Premiere help: Specify default audio transitions; Timeline preferences",
+      "source_url": "https://helpx.adobe.com/premiere/desktop/add-audio-effects/apply-audio-transitions/specify-default-audio-transitions.html",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase: enter a value for Audio Transition Default Duration."
+    },
+    {
+      "rule": "A crossfade needs real media (handles) beyond both edit points. Without handles Premiere warns 'Insufficient Media' and pads with repeated or frozen frames. Ripple-trim or roll the edit to restore handles, or use a transition that starts or ends at the cut.",
+      "numeric_values": "Example in the Adobe doc: a 1:00 (1 s) centred transition needs handles on both sides",
+      "source_title": "Adobe Premiere help: Clip handles settings",
+      "source_url": "https://helpx.adobe.com/premiere/desktop/add-video-effects/apply-video-transitions/clip-handles-settings.html",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase: insufficient handles mean repeated frames; ripple-trim to fix."
+    },
+    {
+      "rule": "Fill gaps between dialogue bites with clean room tone so the background noise does not pop in and out with each line. Use room tone to fade gently into and out of noisy backgrounds, and to replace breaths or rustles (mainly when the speaker is off camera).",
+      "numeric_values": "Room tone clips under about 10 frames are problematic; looping a 5-frame bite over a 3-second gap is audible or tedious",
+      "source_title": "Frame.io Workflow Guide: Roomtone",
+      "source_url": "https://workflow.frame.io/guide/roomtone",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "Paraphrase: fill gaps so the noise bed is consistent."
+    },
+    {
+      "rule": "Source room tone in this order: production room tone, then clip handles (pull the edge back to clean ambience), then splice several clean fragments.",
+      "numeric_values": "n/a",
+      "source_title": "Frame.io Workflow Guide: Roomtone",
+      "source_url": "https://workflow.frame.io/guide/roomtone",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "Paraphrase: production tone, then handles, then splicing."
+    },
+    {
+      "rule": "Clean room tone contains only the space's ambience: no cloth rustle, horns or breaths.",
+      "numeric_values": "n/a",
+      "source_title": "Frame.io Workflow Guide: Roomtone",
+      "source_url": "https://workflow.frame.io/guide/roomtone",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "Paraphrase: ambient sound of the recording space and nothing else."
+    },
+    {
+      "rule": "When cutting inside dialogue (frankenbites), put the edit on consonants (s, th, k, t), not vowels, and join bites with matching tone, pitch and pace.",
+      "numeric_values": "n/a",
+      "source_title": "Frame.io Workflow Guide: Frankenbites",
+      "source_url": "https://workflow.frame.io/guide/frankenbites",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "\"create edit points on consonant sounds rather than tonal, vowel sounds\" (Frame.io)"
+    },
+    {
+      "rule": "Use the same microphone recording for a whole scene. Swap mics only for a single problem line.",
+      "numeric_values": "n/a",
+      "source_title": "Frame.io Workflow Guide: Choose dialog recording",
+      "source_url": "https://workflow.frame.io/guide/choose-dialog-recording",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "Paraphrase: same mic for the entirety of a scene."
+    },
+    {
+      "rule": "Make fades with the dissolve or fade tool, not volume keyframes, which can click or pop. Do not mute regions; lower their volume. Keep dialogue, SFX, music and VO on separate tracks. When handing off, export at 48 kHz/24-bit with long handles.",
+      "numeric_values": "AAF handles at least 10 seconds; 48 kHz / 24-bit",
+      "source_title": "Frame.io Insider: How to Keep Your Sound Editor Happy",
+      "source_url": "https://blog.frame.io/2017/04/10/how-to-keep-your-sound-editor-happy/",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "Paraphrase: use fade tools, not keyframes; at least 10-second handles."
+    },
+    {
+      "rule": "A split edit must not shift sync of on-camera speech. While the speaker's lips are visible, the sound/picture offset must stay inside the BT.1359 window. Sound leading is less tolerated than sound lagging.",
+      "numeric_values": "Detectability about +45 ms (sound early) to -125 ms (sound late); acceptability about +90 ms to -185 ms; producer-controllable zone +25 ms to -100 ms",
+      "source_title": "Recommendation ITU-R BT.1359-1",
+      "source_url": "https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.1359-1-199811-I!!PDF-E.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "Paraphrase: positive value means sound advanced with respect to vision."
+    }
+  ],
+  "pass_fail_threshold": {
+    "hard_limits": [
+      {
+        "limit": "On-camera lip sync after the split edit: overall A/V offset within +90 ms (sound early) and -185 ms (sound late). Detection starts at +45/-125 ms.",
+        "source": "ITU-R BT.1359-1",
+        "url": "https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.1359-1-199811-I!!PDF-E.pdf"
+      },
+      {
+        "limit": "No crossfade over missing media: an 'Insufficient Media' transition (repeated or frozen frames, or audio padded with silence) fails QC.",
+        "source": "Adobe Premiere help: Clip handles settings",
+        "url": "https://helpx.adobe.com/premiere/desktop/add-video-effects/apply-video-transitions/clip-handles-settings.html"
+      },
+      {
+        "limit": "No digital-silence holes inside a dialogue scene: the background must be continuous (filled with room tone).",
+        "source": "Frame.io Workflow Guide: Roomtone (practitioner rule, not a platform rejection)",
+        "url": "https://workflow.frame.io/guide/roomtone"
+      }
+    ],
+    "soft_targets": [
+      {
+        "target": "No audible level dip or bump across a crossfade: within about 1 dB short-term RMS of the surrounding material (choose equal power vs equal gain by coherence).",
+        "source": "Adobe crossfade types; Avid Link settings; 1 dB tolerance is this research's working value, not from a source [uncertain]",
+        "url": "https://helpx.adobe.com/premiere/desktop/add-audio-effects/apply-audio-transitions/audio-crossfade-transitions.html"
+      },
+      {
+        "target": "Audio lead or trail length for J/L cuts: no source opened gives a number. Common tutorial values are a few frames to about 1 s for dialogue, longer for scene transitions.",
+        "source": "Unsourced (see common_practice_unsourced)",
+        "url": "https://helpx.adobe.com/premiere/desktop/edit-projects/trim-clips/perform-j-cuts-and-l-cuts.html"
+      },
+      {
+        "target": "Room tone patches longer than about 10 frames; avoid short loops.",
+        "source": "Frame.io Workflow Guide: Roomtone",
+        "url": "https://workflow.frame.io/guide/roomtone"
+      }
+    ]
+  },
+  "platform_variance": "No platform (Meta Feed/Reels/Stories, TikTok, YouTube Shorts) publishes split-edit, crossfade or room-tone rules (checked 2026-11-05; none found). The relevant platform-independent fact is that social viewers often start muted (Frame.io Insider social article, updated 2023-12-19), so a J-cut whose payoff is audio-only may be missed in the first seconds. Burned-in or SRT captions time to the audio, so on a J-cut the caption leads the picture. A/V sync tolerance (BT.1359) applies to all platforms; platform transcodes can add their own offset [uncertain].",
+  "measurement": {
+    "scope": "Every audio edit point and every split-edit boundary in the timeline (an edit list or EDL of cut times), plus on-camera dialogue segments for sync.",
+    "checks": [
+      {
+        "check": "Crossfade level continuity",
+        "method": "Short-window RMS (about 50 ms windows) from 0.5 s before to 0.5 s after each audio edit",
+        "target": "No dip or bump greater than about 1 dB relative to the mean of the 0.5 s windows on each side (excluding intentional dynamics)",
+        "tolerance": "+/-1 dB [uncertain: working value, not from a source]"
+      },
+      {
+        "check": "Background continuity (room tone)",
+        "method": "silencedetect at a floor below any real room tone, inside dialogue scenes",
+        "target": "Zero detections inside a scene (digital silence = hole). Room-tone floor typically -60 to -45 dBFS; measure actual",
+        "tolerance": "0 holes of 20 ms or longer"
+      },
+      {
+        "check": "Click/pop at edits",
+        "method": "Peak and DC check in a 10 ms window around each edit point (astats Peak_level, Max_difference) compared with neighbouring windows",
+        "target": "No isolated peak or sample-difference spike at the edit sample",
+        "tolerance": "Max_difference at the edit no larger than about 2x the neighbourhood [uncertain]"
+      },
+      {
+        "check": "Sync of on-camera speech",
+        "method": "Clap/plosive vs mouth closure frame, or a sync test pattern, measured in ms",
+        "target": "Inside +45/-125 ms (undetectable); never outside +90/-185 ms",
+        "tolerance": "Per ITU-R BT.1359-1"
+      },
+      {
+        "check": "Stream alignment",
+        "method": "ffprobe stream start_time and duration of the audio vs video streams",
+        "target": "Audio and video streams start together and differ in duration by less than 1 video frame",
+        "tolerance": "<= 1 frame (33.3 ms at 30 fps) [uncertain: working value]"
+      }
+    ]
+  },
+  "verification_command": [
+    {
+      "purpose": "Find digital-silence holes (missing room tone) in the mixed output",
+      "command": "ffmpeg -hide_banner -i out.mp4 -af silencedetect=noise=-70dB:d=0.02 -f null - 2>&1 | grep silence_",
+      "expected_output": "No 'silence_start' lines inside dialogue scenes (outside intentional fades to or from black). Set noise= about 10 dB below the measured room-tone level."
+    },
+    {
+      "purpose": "RMS continuity across a crossfade centred at time T (example T=3.5 s, 50 ms windows at 48 kHz)",
+      "command": "ffmpeg -hide_banner -loglevel error -i out.mp4 -af \"atrim=3.0:4.0,asetnsamples=n=2400,astats=metadata=1:reset=1,ametadata=print:key=lavfi.astats.Overall.RMS_level:file=-\" -f null -",
+      "expected_output": "RMS values stay within about 1 dB across the fade. Verified locally on synthetic tones: qsin (equal power) held -21.07 dBFS throughout. tri (linear) dipped to -24.03 dBFS at the midpoint (-3 dB)."
+    },
+    {
+      "purpose": "Confirm where the incoming audio actually starts (J-cut lead) by band-filtering the incoming source's signature",
+      "command": "ffmpeg -hide_banner -loglevel error -i out.mp4 -af \"atrim=3.2:3.9,bandpass=f=660:w=50,asetnsamples=n=2400,astats=metadata=1:reset=1,ametadata=print:key=lavfi.astats.Overall.RMS_level:file=-\" -f null -",
+      "expected_output": "RMS jumps (about 30 dB in the synthetic test) at video_cut_time minus the planned lead. Local test: rise at 3.45-3.55 s for a 0.5 s lead before a 4.0 s picture cut with a 0.1 s crossfade."
+    },
+    {
+      "purpose": "Stream start and duration alignment",
+      "command": "ffprobe -v error -show_entries stream=codec_type,start_time,duration -of csv=p=0 out.mp4",
+      "expected_output": "video and audio start_time equal (usually 0.000000) and durations within 1 frame. Local J-cut test gave video,8.000000 and audio,8.000000."
+    },
+    {
+      "purpose": "Click check around an edit at T",
+      "command": "ffmpeg -hide_banner -i out.mp4 -af \"atrim=T-0.05:T+0.05,astats=metadata=1:reset=480,ametadata=print:key=lavfi.astats.Overall.Max_difference:file=-\" -f null -",
+      "expected_output": "No window at the edit with Max_difference far above its neighbours (an isolated spike = discontinuity or click). Replace T with seconds."
+    }
+  ],
+  "perceptual_vs_measured_note": "1) The midpoint dip of a linear (constant-gain) crossfade is -3 dB only for uncorrelated signals. On the same continuous room tone or the same take it measures about 0 dB, and equal power there bumps up to about +3 dB. RMS meters show this, but whether it is audible depends on the material, so listen. 2) silencedetect cannot tell a correct room-tone fill from the wrong room tone (different mic or position). A background-character change at a cut is a timbre problem; check by ear or by comparing spectra. 3) Where a J/L cut should start is an editorial choice (breath, consonant, reaction). No meter measures it, and practitioners judge it on playback. 4) Sync perception is asymmetric: early sound is noticed sooner than late sound (BT.1359), so an L-cut that leaves audio slightly late is safer than a J-cut that leaves on-camera lips slightly early. 5) On muted-autoplay platforms the audio lead of a J-cut may simply not be heard. Captions carry it.",
+  "ffmpeg_implementation": {
+    "doc_url": "https://ffmpeg.org/ffmpeg-filters.html",
+    "build_notes": "acrossfade, afade, atrim, adelay, amix, apad, silencedetect and astats are native libavfilter. Verified on local ffmpeg 8.1.2 full build. Both acrossfade and afade default to curve 'tri' (linear = constant gain). Set qsin explicitly for equal power. Curves available: nofade, tri, qsin, esin, hsin, log, ipar, qua, cub, squ, cbr, par, exp, iqsin, ihsin, dese, desi, losi, sinc, isinc, quat, quatr, qsin2, hsin2.",
+    "filters": [
+      {
+        "filter": "trim/atrim + setpts/asetpts + concat (video) with acrossfade (audio)",
+        "use": "Build a J-cut. Video: A[a_in,a_out] then B[b_in,b_out] via concat. Audio: A trimmed to a_out - L + D/2, B starting at b_in - L - D/2, joined with acrossfade d=D. Total audio length equals total video length. For an L-cut, swap: A audio to a_out + L + D/2 and B audio from b_in + L - D/2.",
+        "params": "acrossfade=d=D:c1=qsin:c2=qsin (equal power, different sources) or c1=tri:c2=tri (equal gain, same continuous source). Example tested: L=0.5, D=0.1."
+      },
+      {
+        "filter": "acrossfade overlap",
+        "use": "overlap=1 (default) overlaps the end of the first stream with the start of the second, so the output is D shorter than the sum. overlap=0 fades out then fades in with no overlap (a dip through silence; do not use for dialogue).",
+        "params": "o=1 (default)"
+      },
+      {
+        "filter": "afade",
+        "use": "Short edge fades on each side of a hard audio edit (anti-click), or long fades to and from room tone.",
+        "params": "afade=t=in:st=0:d=0.01:curve=qsin / afade=t=out:st=END-0.01:d=0.01. The 'silence' and 'unity' options set the fade floor and ceiling (default 0 and 1). Use silence=0.3 or similar to dip a bed instead of muting it."
+      },
+      {
+        "filter": "amix / amerge with a room-tone bed",
+        "use": "Lay continuous room tone under the dialogue track to fill gaps.",
+        "params": "[tone]aloop=loop=-1:size=N,atrim=0:DUR[bed]; [dlg][bed]amix=inputs=2:normalize=0:duration=first. Loop only a long clean segment (more than 10 frames, ideally seconds) to avoid audible repetition."
+      },
+      {
+        "filter": "adelay",
+        "use": "Offset a whole audio stream (for example a VO or music cue entering early) without re-trimming.",
+        "params": "adelay=500|500 (ms per channel) or adelay=delays=24000S:all=1 (samples)"
+      },
+      {
+        "filter": "silencedetect / astats",
+        "use": "QC (see verification_command).",
+        "params": "silencedetect=noise=-70dB:d=0.02; astats=metadata=1:reset=N"
+      }
+    ],
+    "tested_example": "ffmpeg -i A.mov -i B.mov -filter_complex \"[0:v]trim=2:6,setpts=PTS-STARTPTS[va];[1:v]trim=2:6,setpts=PTS-STARTPTS[vb];[va][vb]concat=n=2:v=1:a=0[v];[0:a]atrim=2:5.55,asetpts=PTS-STARTPTS[aa];[1:a]atrim=1.45:6,asetpts=PTS-STARTPTS[ab];[aa][ab]acrossfade=d=0.1:c1=qsin:c2=qsin[a]\" -map \"[v]\" -map \"[a]\" J.mov  -> video 8.000 s, audio 8.000 s; incoming audio centred 0.5 s before the picture cut."
+  },
+  "failure_symptom_to_cause_map": [
+    {
+      "symptom": "Background hiss or air-con sound switches on and off with each line",
+      "cause": "Gaps between bites left as digital silence, or each clip has a different noise bed",
+      "fix": "Fill with room tone from production or handles; crossfade fills into dialogue; denoise after the fills, not before"
+    },
+    {
+      "symptom": "Audible dip in level halfway through an audio transition",
+      "cause": "Constant Gain (linear, ffmpeg default tri) on uncorrelated material",
+      "fix": "Use Constant Power / acrossfade c1=qsin:c2=qsin"
+    },
+    {
+      "symptom": "Bump or swell (up to about +3 dB), or clipping, in the middle of a crossfade",
+      "cause": "Equal-power fade between phase-coherent material (same continuous take or room tone, re-joined)",
+      "fix": "Use Equal Gain (tri) for coherent material"
+    },
+    {
+      "symptom": "Click or pop at an audio cut",
+      "cause": "Hard cut off a zero-crossing, a fade built with volume keyframes, or a waveform discontinuity",
+      "fix": "Add a few-ms fade or crossfade with the transition tool; avoid keyframed fades (Frame.io)"
+    },
+    {
+      "symptom": "Transition shows diagonal warning bars; frozen frame or repeated sound inside a fade",
+      "cause": "Insufficient handles (no media beyond the edit)",
+      "fix": "Ripple-trim or roll the edit, or use a transition that ends or starts at the cut (Adobe clip handles)"
+    },
+    {
+      "symptom": "Lips out of sync after making J/L cuts",
+      "cause": "Linked Selection was off and the video or audio was slipped rather than rolled, or one stream was trimmed without ripple",
+      "fix": "Re-sync to the source timecode or a sync marker; make split edits with roll edits only; verify against BT.1359"
+    },
+    {
+      "symptom": "Voice tone changes abruptly at a cut within one speaker",
+      "cause": "Different mic (lav vs boom) or a vowel-located frankenbite",
+      "fix": "Keep one mic per scene; move the edit to a consonant; match pitch and pace (Frame.io)"
+    },
+    {
+      "symptom": "Room tone sounds like a repeating pulse or loop",
+      "cause": "Short room-tone snippet (under about 10 frames) looped",
+      "fix": "Splice several longer clean fragments; pull from handles (Frame.io)"
+    },
+    {
+      "symptom": "Audio ends earlier or later than the picture in the export",
+      "cause": "acrossfade overlap shortens audio by D without compensation",
+      "fix": "Extend the trims by D/2 on each side (see the tested example); verify with ffprobe durations"
+    }
+  ],
+  "common_errors": [
+    "Leaving the ffmpeg default curve (tri) on every acrossfade: a -3 dB dip at each dialogue join between different takes (seen as a V-shaped notch in short-window RMS).",
+    "Treating a split edit as a sync error, or the reverse: slipping on-camera audio to 'make a J-cut', which breaks lip sync (visible as mouth movement off the waveform onsets by more than 45 ms early or 125 ms late).",
+    "Cutting dialogue on vowels, which gives audible tonal jumps even when levels match.",
+    "Muting or deleting gaps instead of filling with room tone, so silencedetect reports holes and the noise floor on the meter drops to -inf between lines.",
+    "Using volume keyframes to fake fades, which can click (Frame.io sound-editor article).",
+    "Crossfading with no handles: Premiere's 'Insufficient Media' repeats frames; in ffmpeg the atrim runs past the source end and the output audio is shorter than the video.",
+    "Running denoise per clip before the fills, so the cleaned dialogue and the raw room tone have different noise floors.",
+    "Making a J-cut whose only payoff is sound in the first 1-2 s of a muted-autoplay social video."
+  ],
+  "common_practice_unsourced": [
+    "J/L lead or trail lengths of 6-12 frames for quick dialogue (cited by CapCut and similar tutorials; no primary source).",
+    "Default audio crossfade of 1 s in Premiere (Filmdaft says Adobe's page states it; the current Adobe pages opened do not give the number).",
+    "Very short anti-click fades of about 2-10 ms on every dialogue edit (widespread DAW practice; no opened primary source gives a number).",
+    "Recording 30-60 s of room tone per setup (common production advice, e.g. Tillyboard and BlackRooster blogs; Frame.io's opened section gives only the more-than-10-frames floor).",
+    "Laying a continuous room-tone bed under the whole dialogue track (common; one search result warns it can make speech noisier than the pauses).",
+    "Placing split edits at breaths or natural pauses (widespread tutorial advice; Frame.io only specifies consonants for frankenbites)."
+  ],
+  "conflicts": [
+    {
+      "topic": "Which crossfade law to use for dialogue",
+      "side_a": "Adobe presents Constant Power as the smooth, dissolve-like option and notes Constant Gain can dip, implying power for general use.",
+      "side_b": "Avid recommends Equal Gain for phase-coherent material (same continuous source), where equal power bumps or clips. A DAFx 2016 paper says both rules of thumb are imperfect and the right law depends on signal correlation.",
+      "sources": "Adobe audio crossfade transitions; Avid Pro Tools Fades Dialog Link Settings; Fink et al. 2016",
+      "resolution": "Not a contradiction: choose by coherence (different takes = power; same continuous take or tone = gain)."
+    },
+    {
+      "topic": "Premiere default audio transition duration",
+      "side_a": "1 second (Filmdaft, citing Adobe)",
+      "side_b": "Adobe's current Timeline preferences page gives no factory value. Adobe community users report the preference not taking effect in some versions.",
+      "sources": "Filmdaft; Adobe Timeline preferences; Adobe community bug thread (search snippet)",
+      "resolution": "Unresolved [uncertain]"
+    },
+    {
+      "topic": "How to make a J-cut in Premiere",
+      "side_a": "Adobe: drag the preceding clip so the next clip's audio overlaps the footage, and stretch the next clip's video for an L-cut.",
+      "side_b": "Third-party tutorials describe moving the next clip's video left for an L-cut, or rolling the audio edit. The result is the same shape; only the mechanics differ.",
+      "sources": "Adobe J/L page; Filmora/Soundstripe tutorials (search snippets)",
+      "resolution": "Equivalent; a roll edit on one stream is the safest for sync"
+    },
+    {
+      "topic": "Lowepost as a source",
+      "side_a": "The task named Lowepost as a source.",
+      "side_b": "Lowepost site search (2026-11-05) returned no public article on J/L cuts, split edits, room tone or audio crossfades. Its Fairlight and Resolve editing courses list no such lesson titles, and a course commenter asked for more dialogue-editing content.",
+      "sources": "Lowepost search results; Fairlight Fundamentals and Editing in DaVinci Resolve course pages",
+      "resolution": "No Lowepost rule is included [uncertain]"
+    }
+  ],
+  "source_currency": [
+    {
+      "source": "Adobe Premiere help pages (J/L cuts, crossfade types, defaults, handles, linking)",
+      "status": "current; last updated Aug 22, 2025 (J/L) and Jan 7, 2026 (audio pages); Timeline prefs Jun 17, 2026"
+    },
+    {
+      "source": "Frame.io Workflow Guide (Roomtone, Frankenbites, Choose dialog recording)",
+      "status": "(c) 2021; still online; partly paywalled; content is technique and not version-bound"
+    },
+    {
+      "source": "Frame.io Insider articles (sound editor 2017, social video 2017)",
+      "status": "updated Dec 19, 2023; current as practice"
+    },
+    {
+      "source": "Avid Pro Tools First 12.3 help",
+      "status": "old product help (about 2015-2016); crossfade law definitions unchanged in later Pro Tools [uncertain]"
+    },
+    {
+      "source": "ITU-R BT.1359-1",
+      "status": "1998 revision; widely cited as in force; a newer revision was not confirmed [uncertain]"
+    },
+    {
+      "source": "FFmpeg filter docs",
+      "status": "current (fetched 2026-11-05), matches local 8.1.2 build"
+    },
+    {
+      "source": "Lowepost",
+      "status": "no relevant content found (searched 2026-11-05)"
+    }
+  ],
+  "uncertain": [
+    "primary_sources",
+    "rules",
+    "pass_fail_threshold",
+    "platform_variance",
+    "measurement",
+    "verification_command",
+    "conflicts",
+    "source_currency"
+  ]
+}

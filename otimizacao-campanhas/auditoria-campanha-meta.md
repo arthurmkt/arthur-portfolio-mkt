@@ -175,6 +175,17 @@ Para cada anúncio com gasto relevante (90 e 30 dias): idade, idade × gênero, 
 - **Pixel e API de Conversões:** eventos dos últimos 90 dias, navegador × servidor, último evento recebido, EMQ (7 ou mais é a régua do P.R.E.V.E.R.), regras sobrepostas.
 - Cruze com o destino real. Sem acesso, diga.
 
+## E5.5 — As conversas do WhatsApp: a venda na prática
+
+As conversas do **número de WhatsApp que recebe o tráfego** são o único lugar onde se vê o que o tráfego virou na venda real: o que o lead perguntou, se recebeu preço, quanto a recepção ou o comercial demorou para responder, onde a conversa morreu e por quê, se agendou, se fechou e quanto tempo levou até fechar. O painel para na conversa iniciada ou no lead. Leia pela ferramenta que guarda essas conversas (exportação do WhatsApp Business, ferramenta de análise de conversas ou histórico do CRM).
+
+- **Quando: em toda rodada e em toda auditoria.** São cinco contextos, sempre: histórico das rodadas, reunião com o cliente, conversas do WhatsApp de tráfego, grupo com o cliente (leitura leve, para humor e sugestões soltas) e os dados da plataforma. Leia as conversas desde a última leitura registrada e responda: o gargalo é tráfego, atendimento ou o lead que sumiu?
+- **Meça** a primeira resposta e cada espera depois dela.
+- **O que citar:** uma linha por canal com conversas, % que recebeu preço, % que agendou ou fechou, tempo médio de resposta e a principal causa de perda. Separe Google × Meta pelo código da mensagem ou pela mensagem inicial.
+- **Peso:** custo por conversa barato com conversa que morre (o lead descobre que é longe, por exemplo) perde para um canal mais caro que vende. A venda que aparece na conversa vence o número do painel, como a reunião vence o histórico.
+- **Sem acesso, ou cliente sem a ferramenta conectada:** declare "conversas do WhatsApp não lidas" e o motivo. Nunca infira qualidade de lead sem elas.
+- Não confunda com o seu próprio WhatsApp de trabalho, que tem grupos e privados, mas não a conversa entre o lead e o cliente.
+
 ## E6 — Histórico de alterações
 
 Puxe 90 dias: verba, status, público, posicionamento, criativo, otimização, quem mudou e quando. Cruze cada mudança com a curva das janelas: o custo mudou depois dela? Mudança grande de verba (mais de 20%) ou de público reinicia o aprendizado. Entregue a linha do tempo das alterações relevantes.

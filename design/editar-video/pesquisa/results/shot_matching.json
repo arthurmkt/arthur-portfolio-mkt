@@ -1,0 +1,646 @@
+{
+  "item_name": "Shot matching / scene balancing (exposure, contrast, colour balance and saturation continuity across cuts using scopes, reference stills and split screen)",
+  "summary": "Shot matching (also called scene balancing or scene-to-scene correction) means adjusting every clip in a scene so they look shot at the same time and place. Unintended shot-to-shot variation draws attention to the edit and pulls the viewer out of the programme. The Resolve manual's finish line is colour that flows unnoticeably from one clip to the next. The accepted method has four steps. Normalise all sources to one colour space first. Pick and grade a representative 'hero' shot. Match the other shots to it with a reference still or wipe and side-by-side scopes, working in the order brightness/contrast, then colour balance, then saturation. Then put the creative look on top as a shared layer. For a short-form editor mixing iPhone SDR, iPhone HLG, screen recordings, stock and AI-generated clips, this is the step that makes a cut feel like one piece instead of a playlist. It has to be judged by playing across the cut, not just by aligning scope traces, because sources agree that exact numeric identity is neither possible nor the goal.",
+  "primary_sources": [
+    {
+      "title": "DaVinci Resolve 20 Reference Manual (Blackmagic Design): ch.125 'Balancing Scenes', ch.127 'Saving and Wiping Stills in the Gallery and Timeline' and 'Using Split Screen Modes', ch.129 'Shot Match' / 'Shot Match Guidelines', ch.4 Preferences 'Use Legacy Shot Match' (full PDF text extracted and read)",
+      "url": "https://documents.blackmagicdesign.com/UserManuals/DaVinci_Resolve_20_Reference_Manual.pdf",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "July 2025, DaVinci Resolve 20 (downloaded and read 2026-11-05)"
+    },
+    {
+      "title": "DaVinci Resolve 12 Reference Manual mirror: ch.24 'Using the Color Page' (stills, wipes, split screen, parade description), ch.25 'Color Page Basics' (Auto Color, Shot Match), ch.28 'The Gallery and Grade Management' (Group Pre-Clip / Clip / Post-Clip scene balancing)",
+      "url": "https://ltbits.github.io/davinci-resolve-manuals/DR12/DR12-RM-24.pdf",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "Resolve 12 (2015), third-party mirror of the official manual; superseded by Resolve 20 manual, used to confirm wording is unchanged"
+    },
+    {
+      "title": "Frame.io Video Post-Production Workflow Guide - Color: Shot Matching and Primary Color Correction",
+      "url": "https://workflow.frame.io/guide/primary-color-correction",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "undated page, footer (c) 2021 Adobe; opened 2026-11-05"
+    },
+    {
+      "title": "Frame.io Insider - How to Match a Film Look with Basic Color Correction Tools (Ron Dawson)",
+      "url": "https://blog.frame.io/2017/05/30/emulate-any-film-look-with-basic-color-correction/",
+      "evidence_strength": "practitioner",
+      "date_or_version": "2017-05-30, updated 2023-12-19"
+    },
+    {
+      "title": "Frame.io Insider - The number 1 skill you can learn to become a great compositor: color matching (Mark Christiansen)",
+      "url": "https://blog.frame.io/2016/08/25/first-essential-vfx-compositing-matching/",
+      "evidence_strength": "practitioner",
+      "date_or_version": "2016-08-25, updated 2023-12-20"
+    },
+    {
+      "title": "Mixing Light - An Introduction into Shot Matching (Dan Moran, ML 0431; public summary only, video members-only)",
+      "url": "https://mixinglight.com/color-tutorial/shot-matching-introduction-to-shot-matching/",
+      "evidence_strength": "practitioner",
+      "date_or_version": "2016-02-09"
+    },
+    {
+      "title": "Mixing Light - Shot Matching Basics: Matching Multiple Cameras (Dan Moran, ML 0217; public summary only)",
+      "url": "https://mixinglight.com/color-tutorial/shot-matching-basic-camera-matching",
+      "evidence_strength": "practitioner",
+      "date_or_version": "2014-09-16"
+    },
+    {
+      "title": "Mixing Light - Color Grading 101: Shot Matching & Working With Multiple Nodes (Patrick Inhofer, ML 1289; public summary/intro only)",
+      "url": "https://mixinglight.com/color-grading-tutorials/color-grading-101-shot-matching-multiple-nodes/",
+      "evidence_strength": "practitioner",
+      "date_or_version": "2024-02-12"
+    },
+    {
+      "title": "Lowepost forum - Color Grading Two Cameras To Match (thread with colorist replies)",
+      "url": "https://lowepost.com/forums/topic/675-color-grading-two-cameras-to-match",
+      "evidence_strength": "forum_anecdote",
+      "date_or_version": "October 2017"
+    },
+    {
+      "title": "PremiumBeat - Why a Full Screen Still Store Is Better Than a Split Screen (Aaron Williams)",
+      "url": "https://www.premiumbeat.com/blog/why-a-full-screen-still-store-is-better-than-a-split-screen",
+      "evidence_strength": "practitioner",
+      "date_or_version": "2013-06-18, updated 2016-09-13"
+    },
+    {
+      "title": "ProVideo Coalition - Together or Apart? Organizing the Fusion of Style and Balance (Alexis Van Hurkman)",
+      "url": "https://www.provideocoalition.com/together-or-apart-organizing-the-fusion-of-style-and-balance/",
+      "evidence_strength": "practitioner",
+      "date_or_version": "2013-06-03"
+    },
+    {
+      "title": "DaVinci Resolve Club - DaVinci Resolve Shot Matching (Jason Miller; third-party guide)",
+      "url": "https://davinciresolveclub.com/davinci-resolve-shot-matching/",
+      "evidence_strength": "practitioner",
+      "date_or_version": "updated 2026-10-21 (claims Resolve 21.1 feature list)"
+    },
+    {
+      "title": "SMPTE Motion Imaging Journal 135(1) - Towards Automated Perceptual Shot Matching in Motion Pictures (Tschannerl, Siragusano; peer-reviewed, abstract page only)",
+      "url": "https://journal.smpte.org/periodicals/SMPTE%20Motion%20Imaging%20Journal/135/1/10/",
+      "evidence_strength": "practitioner",
+      "date_or_version": "January 2026, DOI 10.5594/JMI.2026/AAZW6907"
+    },
+    {
+      "title": "FFmpeg Filters Documentation - signalstats, waveform, blend, hstack/xstack, colorchannelmixer, colorbalance, colortemperature, colorcorrect, grayworld, eq, exposure, lutyuv, lut3d (cross-checked with local 'ffmpeg -h filter=...')",
+      "url": "https://ffmpeg.org/ffmpeg-filters.html",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "fetched 2026-11-05; local ffmpeg 8.1.2-full_build (gyan.dev); all commands below executed locally on test clips"
+    }
+  ],
+  "applies_to_source_type": "All sources, but only after they share one working space (Rec.709 / gamma 2.4 SDR for social delivery). iPhone HLG: tone-map to SDR first (see hlg_bt2100_to_sdr item). Matching an un-transformed HLG clip to an SDR clip is the 'normalised vs un-normalised' case the Resolve manual says Shot Match cannot handle. Apple Log / camera log: apply the input transform/LUT first. Two different log encodings must never be matched raw. iPhone SDR: matches directly, but expect auto-white-balance and auto-exposure drift between takes and even within one clip. Screen recordings: usually full range (pc) and sometimes sRGB/Display P3 tagged. Fix the range/primaries tag before comparing, or the levels will look mismatched when they are not. Usually only levels and graphics continuity matter, not skin or neutral balance. Stock: varies per vendor. Check whether it is already graded (match to it) or log/flat (normalise first). AI-generated video: each generation has its own exposure, white point and saturation, often with drift inside a clip. Treat each generation as a separate 'camera'. Matching inside a clip may need keyframes [uncertain: no primary source found specifically on AI-clip matching].",
+  "pipeline_stage_and_order": "Order: ingest/conform (fix range and colour tags) -> input transform / normalisation (log or HLG to the Rec.709 working space) -> denoise -> PRIMARIES: (1) grade the hero shot, (2) SHOT MATCHING / scene balancing of every other clip to the hero, done per clip -> secondaries (skin, specific objects that still differ) -> look (shared across the scene: group post-clip node, adjustment layer or one LUT) -> graphics/text -> captions -> output transform -> encode. Why this order: (a) Resolve says Shot Match 'works best with normalized clips' and is tuned for Rec.709 at gamma 2.4, and different log encodings cannot be matched directly. So normalisation must come first. (b) Frame.io's guide balances the hero first and then matches the others to it. Within each match it works luma first, then chroma balance, then saturation. Inhofer's rule is 'Brightness Before Color'. (c) Matching sits under the look so that a single look change ripples to every matched clip. In Resolve this is Group Pre-Clip -> Clip (matching) -> Group Post-Clip (style). Frame.io uses an adjustment layer, node or nested sequence for the same purpose. (d) Van Hurkman warns that a pre-balanced scene can drift when contrast or colour is pushed in the look, so re-check the cuts after the look is applied. For automated Shot Match, Resolve says the matched clips should be ungraded and the reference should carry only simple Lift/Gamma/Gain. The Resolve 20 manual also says the neural Shot Match is designed to run after Auto Color (A button) on each clip (see conflicts).",
+  "rules": [
+    {
+      "rule": "Normalise every clip into one colour space before matching. Never match un-normalised log clips of different encodings (e.g. LogC vs RedLogCine), and never match normalised against un-normalised clips.",
+      "numeric_values": "Neural Shot Match is tuned for Rec.709 at gamma 2.4",
+      "source_title": "DaVinci Resolve 20 Reference Manual, ch.129 Shot Match Guidelines",
+      "source_url": "https://documents.blackmagicdesign.com/UserManuals/DaVinci_Resolve_20_Reference_Manual.pdf",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase: Shot Match works best with normalized clips. Log encodings act like RGB curves, so mixed log cannot be matched."
+    },
+    {
+      "rule": "Normalise first, then balance contrast, then neutralise colour, comparing the shots with a wipe.",
+      "numeric_values": "none",
+      "source_title": "Mixing Light - An Introduction into Shot Matching (Dan Moran)",
+      "source_url": "https://mixinglight.com/color-tutorial/shot-matching-introduction-to-shot-matching/",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "Paraphrase of the published step list: normalise colour space -> balance contrast -> neutralise colour using the wipe."
+    },
+    {
+      "rule": "Choose a hero (reference) shot that represents the scene's colour and exposure, is technically sound (no massive overexposure or strong cast) and is most similar to as many other shots as possible. It is often the wide shot.",
+      "numeric_values": "none",
+      "source_title": "Frame.io Workflow Guide - Shot Matching and Primary Color Correction",
+      "source_url": "https://workflow.frame.io/guide/primary-color-correction",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase: hero = representative, technically sound, similar to most other shots."
+    },
+    {
+      "rule": "Balance the hero first. Then match the other shots in a comparison view that shows both images and their scopes side by side. Then move to the next scene.",
+      "numeric_values": "none",
+      "source_title": "Frame.io Workflow Guide - Shot Matching and Primary Color Correction",
+      "source_url": "https://workflow.frame.io/guide/primary-color-correction",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "\"put two images and their scopes next to one another\""
+    },
+    {
+      "rule": "Within each correction, work luma (exposure/contrast via the three tonal ranges) first, then chroma (white balance / cast), then saturation (skin and recognisable colours such as foliage).",
+      "numeric_values": "Order: 1 luma, 2 chroma balance, 3 saturation",
+      "source_title": "Frame.io Workflow Guide - Shot Matching and Primary Color Correction",
+      "source_url": "https://workflow.frame.io/guide/primary-color-correction",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase of the three-step primary sequence on the page."
+    },
+    {
+      "rule": "Brightness before colour: the first one or two matching moves are luminance moves, read from the waveform traces.",
+      "numeric_values": "none",
+      "source_title": "Mixing Light - Color Grading 101: Shot Matching & Working With Multiple Nodes (Patrick Inhofer)",
+      "source_url": "https://mixinglight.com/color-grading-tutorials/color-grading-101-shot-matching-multiple-nodes/",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "\"Brightness Before Color\""
+    },
+    {
+      "rule": "Read the RGB parade at highlights (tops), midtones (middles) and shadows (bottoms) to compare channel balance between shots. Treat the bottoms as the black point and the tops as the white point. The top-to-bottom distance is the contrast ratio, so match it as well as the channel alignment.",
+      "numeric_values": "Tall parade = wide contrast ratio; short parade = narrow contrast ratio",
+      "source_title": "DaVinci Resolve 12 Reference Manual ch.24 (Parade scope description; same text in Resolve 20 ch.127)",
+      "source_url": "https://ltbits.github.io/davinci-resolve-manuals/DR12/DR12-RM-24.pdf",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase: parade compares R, G, B heights for scene-by-scene correction."
+    },
+    {
+      "rule": "Compare against the reference using Gallery stills (Grab Still, then Image Wipe / Play Still) or Wipe Timeline Clip without saving a still. Use Split Screen > Selected Clips to see up to 16 selected clips at once.",
+      "numeric_values": "Grab Still: Option-Command-G; Play Still: Command-W; Invert Wipe: Option-W; Selected Clips grid: up to 16 clips",
+      "source_title": "DaVinci Resolve 20 Reference Manual, ch.127 Saving and Wiping Stills / Using Split Screen Modes",
+      "source_url": "https://documents.blackmagicdesign.com/UserManuals/DaVinci_Resolve_20_Reference_Manual.pdf",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase of the listed procedures and shortcuts."
+    },
+    {
+      "rule": "Use stills both split and whole: flip full-frame between the clip and the still as well as using the split wipe.",
+      "numeric_values": "none",
+      "source_title": "DaVinci Resolve 20 Reference Manual, ch.125 Balancing Scenes",
+      "source_url": "https://documents.blackmagicdesign.com/UserManuals/DaVinci_Resolve_20_Reference_Manual.pdf",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase: play stills 'either split or whole (flipping back and forth)'."
+    },
+    {
+      "rule": "Prefer the full-screen still flip over split screen for most matching. Viewers see shots one after another, never side by side. Reserve split screen for tricky shots that need close detail comparison.",
+      "numeric_values": "none",
+      "source_title": "PremiumBeat - Why a Full Screen Still Store Is Better Than a Split Screen (Aaron Williams)",
+      "source_url": "https://www.premiumbeat.com/blog/why-a-full-screen-still-store-is-better-than-a-split-screen",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "Split screen is \"a crutch most of the time\""
+    },
+    {
+      "rule": "Use the special wipe styles for diagnosis. Difference shows only changed pixels. Venetian Blind checks top-to-bottom uniformity. Checkerboard checks uniformity across width and height. Box gives picture-in-picture.",
+      "numeric_values": "Wipe styles: Horizontal, Vertical, Diagonal, Mix, Alpha, Difference, Box, Venetian Blind, Checkerboard",
+      "source_title": "DaVinci Resolve 20 Reference Manual, ch.127 wipe customization modes",
+      "source_url": "https://documents.blackmagicdesign.com/UserManuals/DaVinci_Resolve_20_Reference_Manual.pdf",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase of the wipe mode list."
+    },
+    {
+      "rule": "A scene is finished when colour flows unnoticeably from one clip to the next. Continuity on playback is the acceptance criterion.",
+      "numeric_values": "none (perceptual criterion)",
+      "source_title": "DaVinci Resolve 20 Reference Manual, ch.125 Balancing Scenes",
+      "source_url": "https://documents.blackmagicdesign.com/UserManuals/DaVinci_Resolve_20_Reference_Manual.pdf",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "\"the color in the scene flows unnoticeably from one clip to the next\""
+    },
+    {
+      "rule": "Shots do not have to match exactly on the scopes. Judge the feeling and flow across the cut.",
+      "numeric_values": "none",
+      "source_title": "Mixing Light - An Introduction into Shot Matching (Dan Moran)",
+      "source_url": "https://mixinglight.com/color-tutorial/shot-matching-introduction-to-shot-matching/",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "\"more about the feeling and natural flow between the footage\""
+    },
+    {
+      "rule": "Expect parades not to match exactly even after a good match, because each shot's colour distribution differs. Match the shape and placement of comparable regions, not the whole trace.",
+      "numeric_values": "none",
+      "source_title": "Frame.io Insider - How to Match a Film Look with Basic Color Correction Tools (Ron Dawson)",
+      "source_url": "https://blog.frame.io/2017/05/30/emulate-any-film-look-with-basic-color-correction/",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "Paraphrase: the two parades won't match exactly because colour distribution differs."
+    },
+    {
+      "rule": "Compare like-for-like elements present in both shots (wardrobe, set pieces). Neutralise each angle with Offset against the parade. Push and pull angles toward each other ('meet in the middle') instead of forcing all of them onto one.",
+      "numeric_values": "none",
+      "source_title": "Mixing Light - Shot Matching Basics: Matching Multiple Cameras (Dan Moran)",
+      "source_url": "https://mixinglight.com/color-tutorial/shot-matching-basic-camera-matching",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "Paraphrase of the published step list."
+    },
+    {
+      "rule": "Match contrast and balance first to see how far apart the shots really are. Then compare hue and luminance with a gallery wipe plus scopes, and fix residual hue issues (e.g. reds) with hue-vs-sat / hue-vs-hue curves.",
+      "numeric_values": "none",
+      "source_title": "Lowepost forum - Color Grading Two Cameras To Match",
+      "source_url": "https://lowepost.com/forums/topic/675-color-grading-two-cameras-to-match",
+      "evidence_strength": "forum_anecdote",
+      "quote_or_paraphrase": "Paraphrase of colorist replies (Nicolas Hanson, Virgil Edward)."
+    },
+    {
+      "rule": "Shot Match reference clip: only simple Lift/Gamma/Gain. Clips being matched must be completely ungraded. Do not run it on shots that already share lighting, because it may make them match less well.",
+      "numeric_values": "none",
+      "source_title": "DaVinci Resolve 20 Reference Manual, ch.129 Shot Match Guidelines / Suggestions",
+      "source_url": "https://documents.blackmagicdesign.com/UserManuals/DaVinci_Resolve_20_Reference_Manual.pdf",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase: think of Shot Match as a tool for matching clips that look different."
+    },
+    {
+      "rule": "Run Shot Match one angle at a time, testing one clip first. Avoid relying on it when backgrounds have large areas of colour not present in the other angles (e.g. a purple wall vs a back yard). Each clip has its own undo stack, so a multi-clip match cannot be undone in one step.",
+      "numeric_values": "none",
+      "source_title": "DaVinci Resolve 20 Reference Manual, ch.129 Suggestions for Using Shot Match",
+      "source_url": "https://documents.blackmagicdesign.com/UserManuals/DaVinci_Resolve_20_Reference_Manual.pdf",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase."
+    },
+    {
+      "rule": "Shot Match does no harm: for very different exposures it 'splits the difference' rather than stretching the weak clip until it breaks. Treat its result as a starting point and finish by hand.",
+      "numeric_values": "none",
+      "source_title": "DaVinci Resolve 20 Reference Manual, ch.129 Shot Match Guidelines",
+      "source_url": "https://documents.blackmagicdesign.com/UserManuals/DaVinci_Resolve_20_Reference_Manual.pdf",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase: aims for 'less jarring', not identical."
+    },
+    {
+      "rule": "Separate matching from style. Do the shared base in Group Pre-Clip, per-shot matching in Clip, and the look in Group Post-Clip, so a style change ripples to all clips without re-matching.",
+      "numeric_values": "3 levels: Pre-Clip / Clip / Post-Clip",
+      "source_title": "DaVinci Resolve 12 Reference Manual ch.28 (same section in Resolve 20 Gallery/grade management chapter)",
+      "source_url": "https://ltbits.github.io/davinci-resolve-manuals/DR12/DR12-RM-28.pdf",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase."
+    },
+    {
+      "rule": "After the scene shares a baseline, change its look globally via an adjustment layer, node or nested sequence.",
+      "numeric_values": "none",
+      "source_title": "Frame.io Workflow Guide - Shot Matching and Primary Color Correction",
+      "source_url": "https://workflow.frame.io/guide/primary-color-correction",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase."
+    },
+    {
+      "rule": "Pre-balanced shots can drift out of balance when contrast or colour is pushed later. Re-check the cuts after the look. When sampling neutrals, remember that grain and noise vary pixel to pixel, so sample an area rather than one pixel.",
+      "numeric_values": "none",
+      "source_title": "ProVideo Coalition - Together or Apart? (Alexis Van Hurkman)",
+      "source_url": "https://www.provideocoalition.com/together-or-apart-organizing-the-fusion-of-style-and-balance/",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "Paraphrase."
+    },
+    {
+      "rule": "The eye is more sensitive to contrast than to colour. Get contrast/values right first when matching elements.",
+      "numeric_values": "none",
+      "source_title": "Frame.io Insider - color matching (Mark Christiansen)",
+      "source_url": "https://blog.frame.io/2016/08/25/first-essential-vfx-compositing-matching/",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "Paraphrase."
+    },
+    {
+      "rule": "Automated perceptual matching (faces, objects, colour mood, temporal consistency -> one RGB balance plus black offset per shot) reached about 70% of colorist match quality and a human-comparable match about 20% faster. Automation is a pre-match, not a finish.",
+      "numeric_values": "~70% of colorist quality; ~20% faster; 5 professional colorists in the study",
+      "source_title": "SMPTE MIJ 135(1), Towards Automated Perceptual Shot Matching in Motion Pictures",
+      "source_url": "https://journal.smpte.org/periodicals/SMPTE%20Motion%20Imaging%20Journal/135/1/10/",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "Paraphrase of the abstract."
+    },
+    {
+      "rule": "ffmpeg grayworld auto white balance assumes linear light. Linearise before it and re-encode the transfer after it.",
+      "numeric_values": "zscale=transfer=linear,grayworld,zscale=transfer=bt709",
+      "source_title": "FFmpeg Filters Documentation - grayworld",
+      "source_url": "https://ffmpeg.org/ffmpeg-filters.html",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "\"The algorithm uses linear light\""
+    }
+  ],
+  "pass_fail_threshold": {
+    "hard_limits": [
+      {
+        "limit": "No hard (legal/platform-rejecting) limit exists for shot-to-shot match itself. The only hard limits are the delivery levels every matched clip must still respect after matching (Rec.709 legal range for broadcast; see bt709_legal_levels item).",
+        "source": "Frame.io Workflow Guide (keep luma/chroma within Rec.709 legal limits for broadcast)",
+        "url": "https://workflow.frame.io/guide/primary-color-correction"
+      },
+      {
+        "limit": "Matching must not push a weak clip until it 'falls apart' (visible banding, noise, clipped channels). Resolve's own Shot Match refuses to. Treat visible artefacts introduced by matching as a fail.",
+        "source": "DaVinci Resolve 20 Reference Manual ch.129",
+        "url": "https://documents.blackmagicdesign.com/UserManuals/DaVinci_Resolve_20_Reference_Manual.pdf"
+      }
+    ],
+    "soft_targets": [
+      {
+        "target": "Perceptual: colour and exposure flow unnoticeably across every cut on real-time playback (no jump in brightness, warmth or saturation).",
+        "source": "DaVinci Resolve 20 Reference Manual ch.125; Mixing Light (Moran 2016)",
+        "url": "https://documents.blackmagicdesign.com/UserManuals/DaVinci_Resolve_20_Reference_Manual.pdf"
+      },
+      {
+        "target": "Same-content neutral (grey/white object present in both shots): R, G, B patch means equal within each shot and equal between shots, working tolerance about +/-3 8-bit code values [uncertain: tolerance is this research's working value, not from a source]",
+        "source": "Method from Resolve parade description and Moran (neutralise with offset against parade); numeric tolerance unsourced",
+        "url": "https://documents.blackmagicdesign.com/UserManuals/DaVinci_Resolve_20_Reference_Manual.pdf"
+      },
+      {
+        "target": "Black point / white point: signalstats YLOW (10th percentile) and YHIGH (90th percentile) of comparable framings within about +/-4 8-bit code values of the hero [uncertain: unsourced working value; only valid when framings have similar content]",
+        "source": "FFmpeg signalstats definitions; tolerance unsourced",
+        "url": "https://ffmpeg.org/ffmpeg-filters.html"
+      },
+      {
+        "target": "Skin: same hue angle on the vectorscope (skin-tone line) between shots of the same person; median hue of a skin crop within about +/-3 degrees [uncertain: unsourced working value]",
+        "source": "Resolve Club (vectorscope skin direction); Lowepost forum (compare hue); tolerance unsourced",
+        "url": "https://davinciresolveclub.com/davinci-resolve-shot-matching/"
+      }
+    ]
+  },
+  "platform_variance": "Not platform-dependent. No platform (Meta Feed/Reels/Stories, TikTok, YouTube Shorts) publishes shot-continuity requirements (checked 2026-11-05). Indirect effect: platforms re-encode and phones tone-map/auto-brighten, which can magnify small exposure jumps on cuts. Do the final continuity check on a phone at the delivery encode [uncertain: practical advice, no platform source].",
+  "measurement": {
+    "method": "Measure the hero and each matched shot on comparable frames near the cut (last ~1 s of the outgoing shot vs first ~1 s of the incoming shot), after the input transform and before the shared look.",
+    "metrics": [
+      {
+        "metric": "Black point / contrast",
+        "scope": "Luma waveform side by side, or signalstats YLOW (10th pct), YAVG, YHIGH (90th pct), YMIN/YMAX",
+        "target": "Bottoms and tops of the traces of comparable regions at the same heights as the hero",
+        "tolerance": "about +/-4 8-bit codes on YLOW/YHIGH for similar framings [uncertain]"
+      },
+      {
+        "metric": "Colour balance",
+        "scope": "RGB parade side by side; RGB mean of a cropped neutral patch present in both shots",
+        "target": "Neutral patch R=G=B in both shots, same level",
+        "tolerance": "about +/-3 8-bit codes per channel [uncertain]"
+      },
+      {
+        "metric": "Saturation",
+        "scope": "Vectorscope trace size; signalstats SATAVG",
+        "target": "Similar trace extent along the same hue vectors; SATAVG ratio near 1 for similar content",
+        "tolerance": "about +/-5% SATAVG [uncertain]"
+      },
+      {
+        "metric": "Skin hue",
+        "scope": "Vectorscope with skin-tone line on a skin crop; signalstats HUEMED of that crop",
+        "target": "Same angle as the hero's skin",
+        "tolerance": "about +/-3 degrees [uncertain]"
+      },
+      {
+        "metric": "Cut continuity",
+        "scope": "Per-frame YAVG/UAVG/VAVG/SATAVG trace across the edit point",
+        "target": "No step at the cut beyond what the content change explains",
+        "tolerance": "visual judgment; numbers only flag candidates"
+      },
+      {
+        "metric": "Overall similarity (same-framing only, e.g. multicam or a re-generated AI clip)",
+        "scope": "ffmpeg ssim between reference and matched frame",
+        "target": "SSIM rises after matching",
+        "tolerance": "relative improvement only; not meaningful for different framings"
+      }
+    ],
+    "important_caveat": "Whole-frame averages compare content as well as grade. A test clip with a strong warm cast and lowered contrast kept YAVG within 1 code (125.3 vs 126.2) while UAVG/VAVG/SATAVG and YLOW/YHIGH moved a lot. Use percentiles plus a cropped neutral or skin patch, never YAVG alone."
+  },
+  "verification_command": [
+    {
+      "purpose": "Per-shot level/colour summary (mean over 1 s): YLOW YAVG YHIGH UAVG VAVG SATAVG HUEMED",
+      "command": "ffprobe -v error -f lavfi -i \"movie=shot.mp4,trim=start=1:duration=1,signalstats\" -show_entries frame_tags=lavfi.signalstats.YLOW,lavfi.signalstats.YAVG,lavfi.signalstats.YHIGH,lavfi.signalstats.UAVG,lavfi.signalstats.VAVG,lavfi.signalstats.SATAVG,lavfi.signalstats.HUEMED -of csv=p=0 | awk -F, '{for(i=1;i<=NF;i++)s[i]+=$i;c++}END{for(i=1;i<=NF;i++)printf \" %.1f\",s[i]/c;print \"\"}'",
+      "expected_output": "Seven numbers per shot. Tested: reference '41.0 125.3 210.0 127.6 125.4 112.1 181.9' vs mismatched '60.0 126.4 192.0 118.4 134.8 96.6 162.1'. Matched shot should approach the reference on YLOW/YHIGH and SATAVG."
+    },
+    {
+      "purpose": "RGB mean of a neutral patch (crop W:H:X:Y chosen on the same grey/white object in each shot)",
+      "command": "ffmpeg -hide_banner -loglevel error -ss 1 -i shot.mp4 -vf \"crop=40:40:300:20,scale=1:1:flags=area,format=rgb24\" -frames:v 1 -f rawvideo - | od -An -tu1",
+      "expected_output": "Three 8-bit values R G B. Tested: reference '128 128 128', warm-cast shot '143 124 110', after match '125 124 125'. Pass = channels within about +/-3 of each other and of the reference [uncertain tolerance]."
+    },
+    {
+      "purpose": "Side-by-side RGB parade of reference (left) and target (right) on one image",
+      "command": "ffmpeg -i ref.mp4 -i tgt.mp4 -filter_complex \"[0]trim=start=1,setpts=PTS-STARTPTS,format=gbrp,waveform=display=parade:components=7:graticule=green:flags=numbers+dots[a];[1]trim=start=1,setpts=PTS-STARTPTS,format=gbrp,waveform=display=parade:components=7:graticule=green:flags=numbers+dots[b];[a][b]hstack\" -frames:v 1 parade_AB.png",
+      "expected_output": "PNG with two parades. Bottoms, tops and the R/G/B relative heights of comparable regions should line up after matching."
+    },
+    {
+      "purpose": "Split-screen still (left half reference, right half target) for an eye check",
+      "command": "ffmpeg -ss 1 -i ref.mp4 -ss 1 -i tgt.mp4 -filter_complex \"[0]crop=iw/2:ih:0:0[l];[1]crop=iw/2:ih:iw/2:0[r];[l][r]hstack\" -frames:v 1 split.png",
+      "expected_output": "PNG. Inputs must have the same resolution. Then also view each full frame alternately (full-screen flip), per Resolve manual / PremiumBeat."
+    },
+    {
+      "purpose": "Cut-continuity trace across an edit point at T seconds (here T=3)",
+      "command": "ffprobe -v error -f lavfi -i \"movie=edit.mp4,trim=start=2.8:end=3.2,signalstats\" -show_entries frame=pts_time:frame_tags=lavfi.signalstats.YAVG,lavfi.signalstats.UAVG,lavfi.signalstats.VAVG,lavfi.signalstats.SATAVG -of csv=p=0",
+      "expected_output": "One row per frame. Tested on an unmatched cut: UAVG 127.2 -> 118.3, VAVG 124.9 -> 134.5, SATAVG 112.7 -> 97.4 at 3.000 s (a step = visible jump). A matched cut shows no step beyond content change."
+    },
+    {
+      "purpose": "Same-framing similarity (multicam angle or re-generated AI clip)",
+      "command": "ffmpeg -i ref.mp4 -i matched.mp4 -lavfi \"[0][1]ssim\" -f null - 2>&1 | grep -o \"All:[0-9.]*\"",
+      "expected_output": "Tested: SSIM All 0.9618 before match -> 0.9798 after match on the same framing."
+    }
+  ],
+  "perceptual_vs_measured_note": "1) Scope identity is not the goal. Moran and Dawson both note traces will not and need not match exactly, because content differs. The test is playback across the cut. 2) Average luma can hide a mismatch: in the test, YAVG moved 1 code while the cast and contrast change was obvious. 3) Split screen can make two shots look matched (or not) differently than in sequence. PremiumBeat argues for full-screen flipping because viewers see shots in time, not side by side. Resolve recommends both. 4) Shot size changes perception: a close-up is not supposed to feel like the wide, and a tight face shot reads warmer/brighter than the same skin in a wide. Match the skin, not the frame average. 5) Eye adaptation: after staring at a warm shot, the next looks cool. A short gap or a still flip resets the comparison [uncertain: general perception knowledge, not from the opened sources]. 6) Automated matching gets about 70% of the way (SMPTE 2026), so a human pass is always needed.",
+  "ffmpeg_implementation": {
+    "doc_url": "https://ffmpeg.org/ffmpeg-filters.html",
+    "build_notes": "All filters are native libavfilter and present in local ffmpeg 8.1.2-full_build (verified with 'ffmpeg -filters'). zscale (zimg) is needed for linearisation before grayworld. There is no built-in histogram-matching or 'shot match to reference' filter in ffmpeg. Matching is done by measuring (signalstats/crop patch) and applying computed corrections.",
+    "recommended_chain_order": "[input transform: zscale/lut3d] -> format=gbrp -> colorchannelmixer (neutral-patch RGB gains = balance) -> back to yuv -> lutyuv/colorlevels/curves (map target YLOW/YHIGH to hero = contrast/levels) -> eq=saturation (match SATAVG) -> [shared look: lut3d/haldclut] -> format/encode. This ffmpeg order puts balance before levels because RGB gains alter luma. It differs from the human GUI order, where you judge brightness first (see conflicts). Re-measure after each step.",
+    "filters": [
+      {
+        "filter": "signalstats",
+        "use": "Measure YLOW (10th pct), YAVG, YHIGH (90th pct), UAVG, VAVG, SATAVG, HUEMED per frame",
+        "params": "stat=brng optional; values in native bit depth (0-255 for 8-bit)"
+      },
+      {
+        "filter": "crop + scale=1:1:flags=area + format=rgb24",
+        "use": "Area-averaged RGB of a neutral or skin patch (avoids single-pixel noise, per Van Hurkman's sampling caution)",
+        "params": "crop=W:H:X:Y"
+      },
+      {
+        "filter": "waveform",
+        "use": "RGB parade or luma waveform per shot, hstack to compare",
+        "params": "display=parade components=7 (or components=1 for luma) graticule=green flags=numbers+dots"
+      },
+      {
+        "filter": "vectorscope",
+        "use": "Saturation extent and skin hue comparison",
+        "params": "mode=color3 graticule=color (see video_scopes_reading item)"
+      },
+      {
+        "filter": "hstack / xstack / crop",
+        "use": "Split screen or N-up grid (Resolve 'Selected Clips' equivalent)",
+        "params": "inputs must share height (hstack) / layout string for xstack"
+      },
+      {
+        "filter": "blend",
+        "use": "Difference wipe equivalent for same-framing comparison",
+        "params": "all_mode=difference (or difference128 for signed view)"
+      },
+      {
+        "filter": "colorchannelmixer",
+        "use": "Balance: per-channel gains computed from neutral patch, gain_c = ref_patch_c / tgt_patch_c",
+        "params": "e.g. rr=0.8951:gg=1.0323:bb=1.1636 (tested: patch 143/124/110 -> 125/124/125). Gains in gamma-encoded RGB are an approximation."
+      },
+      {
+        "filter": "colorbalance",
+        "use": "Shadow/mid/highlight cast correction when the cast differs by tonal range (parade bottoms vs tops)",
+        "params": "rs gs bs rm gm bm rh gh bh in -1..1; pl=1 preserves lightness"
+      },
+      {
+        "filter": "colortemperature",
+        "use": "Coarse warm/cool match",
+        "params": "temperature=1000..40000 (default 6500), mix, pl"
+      },
+      {
+        "filter": "colorcorrect",
+        "use": "Shadow/highlight white-balance spots; analyze=average|minmax|median gives an automatic neutralisation (auto-WB, not a reference match)",
+        "params": "rl bl rh bh saturation analyze"
+      },
+      {
+        "filter": "grayworld",
+        "use": "Automatic grey-world white balance before matching (needs linear light)",
+        "params": "zscale=transfer=linear,grayworld,zscale=transfer=bt709"
+      },
+      {
+        "filter": "lutyuv / colorlevels / curves",
+        "use": "Levels/contrast match: map target YLOW/YHIGH onto hero YLOW/YHIGH",
+        "params": "tested: lutyuv=y='clip((val-60)*169/132+41,16,235)' moved YLOW/YHIGH 60/192 -> 43/203 toward 41/210"
+      },
+      {
+        "filter": "exposure",
+        "use": "Overall exposure offset in stops plus black level",
+        "params": "exposure=-3..3, black=-1..1"
+      },
+      {
+        "filter": "eq",
+        "use": "Saturation match (ratio of SATAVG ref/target), gamma/contrast fine trim",
+        "params": "saturation=0..3 (e.g. 112.1/95.6 = 1.17)"
+      },
+      {
+        "filter": "lut3d / haldclut",
+        "use": "Apply a per-shot match LUT exported from Resolve, or the shared look after matching",
+        "params": "lut3d=file.cube:interp=tetrahedral"
+      },
+      {
+        "filter": "ssim / psnr",
+        "use": "Quantify improvement only for identical framing",
+        "params": "[0][1]ssim"
+      }
+    ]
+  },
+  "failure_symptom_to_cause_map": [
+    {
+      "symptom": "Visible 'flash' warmer/cooler at a cut while each shot looks fine alone",
+      "cause": "Cast mismatch in midtones/highlights (parade tops misaligned) or different camera auto-white-balance",
+      "fix": "Neutral-patch gains or colorbalance on the incoming shot; recheck by playing across the cut"
+    },
+    {
+      "symptom": "One shot looks milky / flat next to the hero",
+      "cause": "Black point higher (YLOW / parade bottoms raised), often an un-transformed log/HLG clip or a full-range file read as limited",
+      "fix": "Fix the range tag / input transform first, then lower lift/black to the hero's floor"
+    },
+    {
+      "symptom": "Matched still looks right but the shot jumps in motion",
+      "cause": "Matched on one frame of a clip with auto-exposure / AWB drift (iPhone, AI-generated)",
+      "fix": "Match at the frames adjacent to the cut. Keyframe or split the clip if the drift is inside it"
+    },
+    {
+      "symptom": "Shot Match made it worse",
+      "cause": "Target already graded; reference has curves/secondaries; shots already matched; large coloured background unlike the other angle; mixed log encodings",
+      "fix": "Reset the node; normalise; match an ungraded clip to a simple-LGG reference; match one angle at a time; finish manually (Resolve manual)"
+    },
+    {
+      "symptom": "Skin differs between close-up and wide though the parades look aligned",
+      "cause": "Frame-level traces dominated by background; skin hue/saturation differ",
+      "fix": "Compare a skin crop on the vectorscope / HUEMED; use a skin qualifier or hue-vs-hue/sat curves"
+    },
+    {
+      "symptom": "Matched scene drifts apart after the look is applied",
+      "cause": "The look pushes contrast/colour non-linearly, so small differences grow (Van Hurkman)",
+      "fix": "Keep the look as a shared post-clip layer and re-check every cut after it"
+    },
+    {
+      "symptom": "Banding, noise or clipped channels in the matched shot",
+      "cause": "Weak/underexposed clip stretched to meet a bright hero",
+      "fix": "Meet in the middle: bring the hero partway toward the weak shot (Moran; Resolve 'split the difference')"
+    },
+    {
+      "symptom": "Whole scene matches but looks wrong",
+      "cause": "Bad hero choice (overexposed or strong cast)",
+      "fix": "Pick a technically sound, representative hero and rebalance it first (Frame.io guide)"
+    }
+  ],
+  "common_errors": [
+    "Matching before normalisation: comparing log or HLG clips to SDR clips on the same waveform. Shows as raised bottoms and squashed tops on the log/HLG shot's waveform.",
+    "Matching whole-frame averages (YAVG) instead of black point, white point and a neutral/skin patch. Shows as matched averages with misaligned parade bottoms or tops.",
+    "Trying to make the scopes identical. Over-correcting content differences produces wrong colours, e.g. neutralising a genuinely blue wall.",
+    "Judging only in split screen and never playing across the cut.",
+    "Applying the look per clip instead of as a shared layer. Every look change then forces a re-match.",
+    "Running Shot Match on clips that already have node grades, or on shots that already match.",
+    "Choosing the prettiest or most stylised shot as hero instead of the most representative, technically sound one.",
+    "Sampling a single pixel for the neutral. Grain makes readings jump; use an averaged area.",
+    "Fixing colour before brightness. A later exposure change shifts perceived saturation and hue, so the colour work has to be redone.",
+    "Forgetting the range tag on screen recordings (full range). Shows as false black/white mismatch versus camera footage."
+  ],
+  "common_practice_unsourced": [
+    "Numeric match tolerances (neutral patch within +/-3 codes, YLOW/YHIGH within +/-4 codes, skin hue within +/-3 degrees, SATAVG within 5%) are working values proposed in this research. No opened source states numeric shot-matching tolerances.",
+    "Using CIEDE2000 delta-E < ~2 between matched patches as a 'just noticeable' target is common colour-science practice, but no shot-matching source opened here specifies it.",
+    "Matching the outgoing and incoming frames adjacent to the cut rather than mid-clip frames (implied by 'play across the cut' advice, not stated as a rule).",
+    "Grading the wide shot first and matching coverage to it. Frame.io says the hero is 'often' a wide, but many tutorials state it as a rule.",
+    "Treating each AI-generated clip as a separate camera and matching it like multicam footage.",
+    "Using a vectorscope skin-tone line as a matching target across different people (skin varies by person, so the line is a guide, not a target).",
+    "Mark Todd Osborne matching without any viewer wipes (seen only as a Lowepost search snippet, page not opened)."
+  ],
+  "conflicts": [
+    {
+      "topic": "Split screen vs full-screen flipping",
+      "side_a": "Split screen / Selected Clips grid / image wipe are the standard comparison tools (Resolve manual ch.127/129; Resolve Club; Frame.io 'two images and their scopes next to one another')",
+      "side_b": "Split screen is 'a crutch most of the time'. Flip full screen because viewers never see shots side by side (PremiumBeat, Williams). Resolve ch.125 itself recommends 'split or whole'.",
+      "sources": "https://documents.blackmagicdesign.com/UserManuals/DaVinci_Resolve_20_Reference_Manual.pdf ; https://davinciresolveclub.com/davinci-resolve-shot-matching/ ; https://workflow.frame.io/guide/primary-color-correction ; https://www.premiumbeat.com/blog/why-a-full-screen-still-store-is-better-than-a-split-screen"
+    },
+    {
+      "topic": "How much to trust scopes",
+      "side_a": "Scopes are vital in every phase, especially primaries (Frame.io guide). Inhofer reads the first moves from the traces.",
+      "side_b": "Match by feeling and flow, not by what the scopes say (Moran). Parades won't match exactly (Dawson).",
+      "sources": "https://workflow.frame.io/guide/primary-color-correction ; https://mixinglight.com/color-grading-tutorials/color-grading-101-shot-matching-multiple-nodes/ ; https://mixinglight.com/color-tutorial/shot-matching-introduction-to-shot-matching/ ; https://blog.frame.io/2017/05/30/emulate-any-film-look-with-basic-color-correction/"
+    },
+    {
+      "topic": "Shot Match prerequisites inside the Resolve 20 manual",
+      "side_a": "Clips being matched 'should be completely ungraded'; reference only simple Lift/Gamma/Gain (ch.129 Guidelines)",
+      "side_b": "The updated (neural) Shot Match 'has been designed to be used after you've used the A button on each clip', on both reference and targets (ch.129 Shot Match section). Resolve Club also calls this a contradiction.",
+      "sources": "https://documents.blackmagicdesign.com/UserManuals/DaVinci_Resolve_20_Reference_Manual.pdf ; https://davinciresolveclub.com/davinci-resolve-shot-matching/"
+    },
+    {
+      "topic": "Two-pass (balance then style) vs one combined grade",
+      "side_a": "Balance neutrally first, then add style on top. Resolve's Pre-Clip/Clip/Post-Clip structure and Frame.io adjustment layer support this.",
+      "side_b": "Van Hurkman: two passes cost time; a subtle look is often just a balance change made inside the primary.",
+      "sources": "https://www.provideocoalition.com/together-or-apart-organizing-the-fusion-of-style-and-balance/ ; https://ltbits.github.io/davinci-resolve-manuals/DR12/DR12-RM-28.pdf ; https://workflow.frame.io/guide/primary-color-correction"
+    },
+    {
+      "topic": "Match to the hero vs meet in the middle",
+      "side_a": "Match every shot to one hero (Frame.io guide; Resolve angle-C example)",
+      "side_b": "Push and pull angles toward each other (Moran, multicam). Shot Match itself 'splits the difference' for extreme gaps.",
+      "sources": "https://workflow.frame.io/guide/primary-color-correction ; https://mixinglight.com/color-tutorial/shot-matching-basic-camera-matching ; https://documents.blackmagicdesign.com/UserManuals/DaVinci_Resolve_20_Reference_Manual.pdf"
+    },
+    {
+      "topic": "Order of operations in ffmpeg vs in a GUI",
+      "side_a": "Human workflow: brightness/contrast first, then colour balance, then saturation (Frame.io, Inhofer, Lowepost)",
+      "side_b": "In a scripted ffmpeg chain, per-channel RGB gains change luma, so this research applies balance gains before the levels map and re-measures. This is an implementation choice, not a sourced rule [uncertain].",
+      "sources": "https://workflow.frame.io/guide/primary-color-correction ; https://mixinglight.com/color-grading-tutorials/color-grading-101-shot-matching-multiple-nodes/ ; local ffmpeg tests 2026-11-05"
+    }
+  ],
+  "source_currency": [
+    {
+      "source": "DaVinci Resolve 20 Reference Manual",
+      "status": "current (July 2025). Resolve 21 manual not checked; Resolve Club claims 21.1 keeps Shot Match [uncertain]. The Shot Match text is unchanged since Resolve 12 apart from the neural-engine paragraphs added in 16."
+    },
+    {
+      "source": "DaVinci Resolve 12 manual mirror (ltbits.github.io)",
+      "status": "superseded (2015); used only to confirm wording continuity"
+    },
+    {
+      "source": "Frame.io Workflow Guide",
+      "status": "undated, (c) 2021 Adobe; still online; tool-agnostic so still valid"
+    },
+    {
+      "source": "Frame.io Insider (Dawson 2017, Christiansen 2016)",
+      "status": "both updated December 2023; technique-level, still valid"
+    },
+    {
+      "source": "Mixing Light (Moran 2014/2016, Inhofer 2024)",
+      "status": "public summaries only; the pages state Mixing Light has suspended operations and no longer sells memberships (seen 2026-11-05)"
+    },
+    {
+      "source": "Lowepost forum thread",
+      "status": "2017 forum anecdote; no Lowepost editorial article on shot matching was found"
+    },
+    {
+      "source": "PremiumBeat (2013/2016), ProVideo Coalition Van Hurkman (2013)",
+      "status": "old but principle-level, not tool-specific"
+    },
+    {
+      "source": "SMPTE MIJ 2026 (Tschannerl, Siragusano)",
+      "status": "current, peer-reviewed; abstract only read"
+    },
+    {
+      "source": "FFmpeg filters doc",
+      "status": "current (fetched 2026-11-05), verified against local 8.1.2"
+    },
+    {
+      "source": "Not opened (blocked): Adobe Premiere 'Color match / Comparison view' helpx page (403), O'Reilly Van Hurkman Color Correction Handbook ch.8 'Shot Matching and Scene Balancing' (403), Peachpit excerpt (redirect loop)",
+      "status": "not used as evidence"
+    }
+  ],
+  "uncertain": [
+    "applies_to_source_type",
+    "pass_fail_threshold",
+    "platform_variance",
+    "measurement",
+    "verification_command",
+    "perceptual_vs_measured_note",
+    "conflicts",
+    "source_currency"
+  ]
+}

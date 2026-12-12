@@ -29,6 +29,7 @@ user-invocable: true
 | `referencias/corte.md` | Murch (regra de seis, piscar), corte na ação, J/L cut, emendas de áudio, sincronia |
 | `referencias/plataformas.md` | Meta e TikTok: formato, área segura, duração, o que é oficial e o que não é |
 | `referencias/receitas-ffmpeg.md` | as 38 receitas por grupo (entrada, diagnóstico, cor, look, corte, camadas, movimento, acabamento, áudio, entrega) |
+| `pesquisa/` | pesquisa de base: 13 itens em JSON (`results/`) com regra, número, fonte e citação, mais o roteiro (`outline.yaml`, `fields.yaml`) e `scripts/r103check.py` (checagem de gamut EBU R103) |
 
 Pasta de trabalho: uma pasta por peça (ex.: `editar-video/<projeto>/<peça>/`): bruto, plano, prévias, folhas e final juntos.
 

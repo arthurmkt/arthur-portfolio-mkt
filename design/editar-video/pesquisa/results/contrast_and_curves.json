@@ -1,0 +1,461 @@
+{
+  "item_name": "contrast_and_curves",
+  "summary": "Contrast work sets the black point, white point and how midtones are distributed between them. Every later color decision depends on it: Van Hurkman says to make dramatic contrast adjustments before color, because the three-way color zones are defined by luma. The professional controls are Lift/Gamma/Gain (overlapping tonal zones, black/white-point oriented), Offset (one value added to the whole signal), Contrast + Pivot (stretch or squeeze about a chosen tonal center, with an optional S-curve so the ends do not clip) and custom curves (point-by-point input-to-output remapping, ganged YRGB or per channel). Protecting highlights and shadows means the curve keeps its end points pinned or rolls off with a soft knee (Resolve Soft Clip, Lumetri Highlights/Shadows/Whites/Blacks) instead of hard-clipping. For an ffmpeg pipeline this becomes a short list of tested recipes: curves (RGB, pchip, pinned 0/0 and 1/1), lutyuv/lutrgb for a pivot contrast at 10-bit, colorlevels for black/white points, and signalstats to prove that YMIN/YMAX stay inside 64-940 (10-bit) while the YLOW-YHIGH spread widened.",
+  "primary_sources": [
+    {
+      "title": "DaVinci Resolve 18 Reference Manual - Color chapters (Ch.129 Primaries Palette, Ch.130 HDR Palette, Ch.132 Curves, Ch.141 Order of Operations), Blackmagic Design PDF mirrored chapter-split at ltbits.github.io",
+      "url": "https://ltbits.github.io/davinci-resolve-manuals/DR18/DR18-RM10-Color.pdf",
+      "evidence_strength": "official_doc",
+      "date_or_version": "DaVinci Resolve 18 (manual pages 2881-2940, 3126-3128); full official PDF for current v20 at https://documents.blackmagicdesign.com/UserManuals/DaVinci_Resolve_20_Reference_Manual.pdf (209 MB, not parsed)"
+    },
+    {
+      "title": "Adobe Premiere - Basic color correction options (Lumetri Tone: Exposure, Contrast, Highlights, Shadows, Whites, Blacks, Auto)",
+      "url": "https://helpx.adobe.com/premiere/desktop/correct-color/color-correction-fundamentals/basic-color-correction-options.html",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "Last updated Jan 7, 2026"
+    },
+    {
+      "title": "Adobe Premiere - Correct color using RGB curves",
+      "url": "https://helpx.adobe.com/premiere/desktop/correct-color/add-color-effects/correct-color-using-rgb-curves.html",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "Last updated Aug 22, 2025"
+    },
+    {
+      "title": "Adobe Premiere - Default Adjust Operation (Color mode: Contrast with 2D pivot, Exposure with Black, zones)",
+      "url": "https://helpx.adobe.com/premiere/desktop/correct-color/color-mode-fundamentals/default-adjust-operation.html",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "Last updated Aug 18, 2026 (Premiere Color mode)"
+    },
+    {
+      "title": "Alexis Van Hurkman - Color Correction Handbook, 2nd ed. (Peachpit) - publisher sample pages (TOC + Chapter 4 Primary Color Adjustments, incl. color balance overlap, Offset, log contrast workflow)",
+      "url": "https://www.informit.com/content/images/9780321929662/samplepages/0321929667.pdf",
+      "evidence_strength": "practitioner",
+      "date_or_version": "2nd edition, Nov 2013 (copyright 2014)"
+    },
+    {
+      "title": "Van Hurkman - Color Correction Handbook 2nd ed., Chapter 3 Primary Contrast Adjustments (O'Reilly preview: section list + opening paragraph only)",
+      "url": "https://www.oreilly.com/library/view/color-correction-handbook/9780133435566/ch03.html",
+      "evidence_strength": "practitioner",
+      "date_or_version": "2nd edition, Nov 2013"
+    },
+    {
+      "title": "FFmpeg Filters Documentation (curves 11.50, eq 11.82, colorlevels 11.36, lut/lutrgb/lutyuv 11.158, signalstats 11.239)",
+      "url": "https://ffmpeg.org/ffmpeg-filters.html",
+      "evidence_strength": "official_doc",
+      "date_or_version": "fetched 2026-11-05 (git master docs); local build ffmpeg 8.1.2-full_build-www.gyan.dev"
+    },
+    {
+      "title": "FFmpeg source libavfilter/vf_curves.c (preset point tables, RGB-only formats, point validation)",
+      "url": "https://raw.githubusercontent.com/FFmpeg/FFmpeg/master/libavfilter/vf_curves.c",
+      "evidence_strength": "official_doc",
+      "date_or_version": "master, fetched 2026-11-05"
+    },
+    {
+      "title": "FFmpeg source libavfilter/vf_eq.c (contrast pivot 0.5, 8-bit-only pixel formats, clamps)",
+      "url": "https://raw.githubusercontent.com/FFmpeg/FFmpeg/master/libavfilter/vf_eq.c",
+      "evidence_strength": "official_doc",
+      "date_or_version": "master, fetched 2026-11-05"
+    },
+    {
+      "title": "FFmpeg source libavfilter/vf_lut.c (lutyuv minval/maxval = 16/235 luma, 16/240 chroma scaled by bit depth)",
+      "url": "https://raw.githubusercontent.com/FFmpeg/FFmpeg/master/libavfilter/vf_lut.c",
+      "evidence_strength": "official_doc",
+      "date_or_version": "master, fetched 2026-11-05"
+    },
+    {
+      "title": "Local verification runs on ffmpeg 8.1.2 (format negotiation, signalstats bit depth, lutyuv clip() parsing, S-curve and pivot contrast measured)",
+      "url": "local: scratchpad/t",
+      "evidence_strength": "practitioner",
+      "date_or_version": "2026-11-05, ffmpeg 8.1.2 gyan.dev full build"
+    },
+    {
+      "title": "EBU R 103 v3.0 - Video Signal Tolerance in Digital Television Systems",
+      "url": "https://tech.ebu.ch/docs/r/r103.pdf",
+      "evidence_strength": "official_standard",
+      "date_or_version": "v3.0, May 2020 (current per https://tech.ebu.ch/publications/r103)"
+    },
+    {
+      "title": "Autodesk Flame 2023 - Color Corrector Contrast/Pivot, Lift/Gamma/Gain/Offset per video/log/scene-linear mode",
+      "url": "https://help.autodesk.com/cloudhelp/2023/ENU/Flame-EffectsandToolsReference/files/GUID-3A5D8228-E8BC-48CB-8737-B71C6F0934BA.htm",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "Flame 2023"
+    },
+    {
+      "title": "OpenColorIO docs - CDLTransform (ASC CDL slope/offset/power) and GradingPrimary/GradingRGBCurve",
+      "url": "https://opencolorio.readthedocs.io/en/latest/api/grading_transforms.html",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "OCIO latest docs, fetched 2026-11-05 (CDL formula from https://opencolorio.readthedocs.io/en/latest/api/transforms.html)"
+    },
+    {
+      "title": "Cullen Kelly - Creative-Coding-with-DCTL: S-Curve Contrast.dctl",
+      "url": "https://gitfront.io/r/cullenkelly/84389b781a76750f4b49a84ae16a03ceb2d228cc/Creative-Coding-with-DCTL/blob/S-Curve%20Contrast.dctl",
+      "evidence_strength": "practitioner",
+      "date_or_version": "undated repo snapshot; default contrast 1.0, pivot 0.435"
+    },
+    {
+      "title": "Mixing Light (Patrick Inhofer) - Mastering the Multiple Personalities of Resolve's Contrast-Pivot Controls",
+      "url": "https://mixinglight.com/color-grading-tutorials/mastering-the-multiple-personalities-of-resolves-contrast-pivot-controls",
+      "evidence_strength": "practitioner",
+      "date_or_version": "Jan 16, 2023 (members-only body; only summary readable)"
+    },
+    {
+      "title": "Apple Color 1.5 User Manual - Expanding and reducing image contrast / contrast ratio of a shot",
+      "url": "https://www.manualsdir.com/manuals/548114/apple-color-15.html?page=219",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "Apple Color 1.5 (c. 2009), product discontinued; superseded but conceptually valid"
+    }
+  ],
+  "applies_to_source_type": "All inputs once they are in a display-referred Rec.709/BT.1886 working space: iPhone SDR directly; iPhone HLG and AI-generated/stock HDR only after the HLG->SDR input transform; screen recordings (usually full-range RGB/sRGB, so check range first); stock. For camera log (Apple Log, S-Log3, LogC), Resolve and Van Hurkman put Offset + Contrast/Pivot (and Log wheels) before the normalizing LUT/transform; Lift/Gamma/Gain and custom curves go after normalization. AI-generated video is usually already contrasty with crushed ends, so it mostly needs protection and little expansion.",
+  "pipeline_stage_and_order": "ingest/conform -> input transform (HLG->SDR, log->709, range fix) -> denoise -> PRIMARIES: here, in order: (1) black point/white point and global contrast (Offset/Lift/Gain or Contrast+Pivot, or Exposure+Contrast in Premiere Color mode), (2) midtone distribution (Gamma or a pinned S-curve), (3) only then color balance -> secondaries -> look (creative S-curve/film-style curve with soft roll-off) -> graphics/text -> captions -> output transform -> encode. Why: (a) Van Hurkman says to make dramatic contrast adjustments first, since the color zones depend on luma; (b) Adobe Color mode says to start with global Contrast & Exposure before zones, calling it one of the few hard rules; (c) Resolve: in log workflows the Offset/Contrast/Pivot adjustments must happen before the normalizing LUT/curve, and inside a node the Lift/Gamma/Gain operations run before the Log-mode operations (use separate nodes to force another order); (d) a hard clip (Resolve High/Low Soft Clip point lowered) throws data away for every later node, so any clip or legalizer goes at the end. EBU R103 also advises not to legalise until all processing is done.",
+  "rules": [
+    {
+      "rule": "Set contrast before color balance. The three-way color zones are defined by luma, so luma changes alter what the color wheels affect.",
+      "numeric_values": "n/a (ordering rule)",
+      "source_title": "Van Hurkman, Color Correction Handbook 2nd ed., Ch.4 (sample pages)",
+      "source_url": "https://www.informit.com/content/images/9780321929662/samplepages/0321929667.pdf",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "Paraphrase: make dramatic contrast adjustments first, before moving on to color."
+    },
+    {
+      "rule": "Start every correction with global contrast and exposure, and only then use zone/targeted controls. Targeted controls are designed for an image that is already largely good.",
+      "numeric_values": "n/a",
+      "source_title": "Adobe Premiere - Default Adjust Operation (Color mode)",
+      "source_url": "https://helpx.adobe.com/premiere/desktop/correct-color/color-mode-fundamentals/default-adjust-operation.html",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase: global Color & Contrast first; Adobe calls this one of the few hard rules."
+    },
+    {
+      "rule": "Lift sets the black point, Gain the white point and Gamma the midtone distribution. They interact: a large Gamma move can push the black or white points out, so iterate between the three controls.",
+      "numeric_values": "Resolve Camera Raw Lift/Gain/Contrast range -100..+100, 0 = unity",
+      "source_title": "DaVinci Resolve 18 Reference Manual, Ch.129 Primaries Palette - 3-Way Master Wheel Adjustments",
+      "source_url": "https://ltbits.github.io/davinci-resolve-manuals/DR18/DR18-RM10-Color.pdf",
+      "evidence_strength": "official_doc",
+      "quote_or_paraphrase": "Paraphrase: Lift/Gamma/Gain are not limited by one another; large Gamma moves shift black/white."
+    },
+    {
+      "rule": "Offset adds the same amount to all RGB channels across the whole tonal range (setup). Use it to place the black point, especially on log material before normalization.",
+      "numeric_values": "n/a",
+      "source_title": "DaVinci Resolve 18 Reference Manual, Ch.129 - Offset Color and Master Controls; Log Wheels workflow",
+      "source_url": "https://ltbits.github.io/davinci-resolve-manuals/DR18/DR18-RM10-Color.pdf",
+      "evidence_strength": "official_doc",
+      "quote_or_paraphrase": "Paraphrase: use Offset master to set black point, Contrast/Pivot to stretch the tonal range."
+    },
+    {
+      "rule": "Contrast pushes bright and dark parts apart about the Pivot. Lower the pivot on dark images so the shadows are not crushed; raise it on bright images to add shadow density.",
+      "numeric_values": "Pivot default commonly cited as 0.435 (Resolve UI / Cullen Kelly DCTL); Rec.709 18% gray encodes to about 0.409 signal = 10-bit code 422, 8-bit code 106 (computed from the BT.709 OETF)",
+      "source_title": "DaVinci Resolve 18 Reference Manual, Ch.129 - Shared Adjustment Controls (Contrast, Pivot)",
+      "source_url": "https://ltbits.github.io/davinci-resolve-manuals/DR18/DR18-RM10-Color.pdf",
+      "evidence_strength": "official_doc",
+      "quote_or_paraphrase": "\"Darker images may require a lower Pivot value\""
+    },
+    {
+      "rule": "Keep the project option 'Use S-curve for contrast' on (the default) so that Contrast rolls off at the ends instead of clipping. With it off, contrast is linear and clips at the signal boundaries. The HDR palette Contrast ignores this setting and keeps perceived saturation constant.",
+      "numeric_values": "Default: ON (Project Settings > General Options)",
+      "source_title": "DaVinci Resolve 18 Reference Manual, Ch.129 and Ch.130 HDR Palette",
+      "source_url": "https://ltbits.github.io/davinci-resolve-manuals/DR18/DR18-RM10-Color.pdf",
+      "evidence_strength": "official_doc",
+      "quote_or_paraphrase": "Paraphrase: S-curve contrast means shadows and highlights are not clipped when contrast is raised."
+    },
+    {
+      "rule": "Ganged YRGB contrast (master wheels / ganged custom curves) raises saturation as contrast rises. Y-only contrast (luma curve, Y Lift/Gamma/Gain) perceptually lowers saturation; use it for muted or gritty looks.",
+      "numeric_values": "Resolve Lum Mix default 100 (YRGB and Y-only contributions equal); 0 disables Y-only contrast",
+      "source_title": "DaVinci Resolve 18 Reference Manual, Ch.129 (Bars mode, Lum Mix) and Ch.132 (Ganging Custom Curves)",
+      "source_url": "https://ltbits.github.io/davinci-resolve-manuals/DR18/DR18-RM10-Color.pdf",
+      "evidence_strength": "official_doc",
+      "quote_or_paraphrase": "Paraphrase: increasing ganged curve contrast also increases image saturation."
+    },
+    {
+      "rule": "Avoid sharp curve bends and control points placed too close together; they cause contouring, flattening or solarization.",
+      "numeric_values": "n/a (qualitative)",
+      "source_title": "DaVinci Resolve 18 Reference Manual, Ch.132 Curves - Editable Splines note",
+      "source_url": "https://ltbits.github.io/davinci-resolve-manuals/DR18/DR18-RM10-Color.pdf",
+      "evidence_strength": "official_doc",
+      "quote_or_paraphrase": "Paraphrase: too-sharp curves or close points introduce contouring and solarization."
+    },
+    {
+      "rule": "Protect highlights and shadows with a soft knee (High Soft / Low Soft) instead of a hard clip. Lowering the High Clip point discards all data above it for every downstream node.",
+      "numeric_values": "Resolve High Clip default = 1023 (internal scope scale); Low Clip default = 0; High/Low Soft at unity = no soft clip",
+      "source_title": "DaVinci Resolve 18 Reference Manual, Ch.132 - Soft Clip",
+      "source_url": "https://ltbits.github.io/davinci-resolve-manuals/DR18/DR18-RM10-Color.pdf",
+      "evidence_strength": "official_doc",
+      "quote_or_paraphrase": "Paraphrase: clipped data cannot be brought back by subsequent nodes."
+    },
+    {
+      "rule": "Use Soft Clip ganged on all three channels. Per-channel soft clip can tint highlights or shadows.",
+      "numeric_values": "n/a",
+      "source_title": "DaVinci Resolve 18 Reference Manual, Ch.132 - Ganging and Unganging Soft Clip Controls",
+      "source_url": "https://ltbits.github.io/davinci-resolve-manuals/DR18/DR18-RM10-Color.pdf",
+      "evidence_strength": "official_doc",
+      "quote_or_paraphrase": "Paraphrase: too much per-channel soft clipping adds an unwanted tint."
+    },
+    {
+      "rule": "Use a gentle S-curve on the master/RGB curve to raise apparent contrast without extending or compressing overall brightness. Moving a point up or down lightens or darkens that zone; moving it left or right changes contrast.",
+      "numeric_values": "n/a",
+      "source_title": "Adobe Premiere - Correct color using RGB curves",
+      "source_url": "https://helpx.adobe.com/premiere/desktop/correct-color/add-color-effects/correct-color-using-rgb-curves.html",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase: an S curve enhances contrast; drag points left/right to change contrast."
+    },
+    {
+      "rule": "Lumetri tone controls: Highlights/Shadows adjust bright and dark areas while minimizing clipping; Whites/Blacks control clipping directly; Contrast mostly affects midtones; Auto maximizes the tonal scale while minimizing clipping.",
+      "numeric_values": "n/a (slider semantics)",
+      "source_title": "Adobe Premiere - Basic color correction options",
+      "source_url": "https://helpx.adobe.com/premiere/desktop/correct-color/color-correction-fundamentals/basic-color-correction-options.html",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase: Whites adjusts white clipping; Blacks adjusts black clipping."
+    },
+    {
+      "rule": "When raising contrast, move the pivot so that the highlights rise more than the shadows fall. This avoids crushing the shadows to reach the desired highlights, and often removes the need for an Exposure change. Watch the HUD so nothing clips past MIN/MAX.",
+      "numeric_values": "n/a",
+      "source_title": "Adobe Premiere - Default Adjust Operation (Color mode)",
+      "source_url": "https://helpx.adobe.com/premiere/desktop/correct-color/color-mode-fundamentals/default-adjust-operation.html",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase: raise or lower the pivot while adjusting contrast to protect shadows or highlights."
+    },
+    {
+      "rule": "The right white point depends on the image. Specular highlights and light sources may sit at 100%, but raising faces in a subdued interior to 100% looks wrong.",
+      "numeric_values": "100% luma reserved for speculars/light sources (qualitative)",
+      "source_title": "Apple Color 1.5 User Manual - Expanding and reducing image contrast",
+      "source_url": "https://www.manualsdir.com/manuals/548114/apple-color-15.html?page=219",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "\"The suitable white point for your particular image is highly subjective.\""
+    },
+    {
+      "rule": "Graded deliverables should stay inside the nominal range. Out-of-gamut means outside the Preferred range and is flagged only when it exceeds 1% of the image. Apply legalisers last, because they can create worse artefacts than the errors they fix.",
+      "numeric_values": "Nominal 8-bit 16-235, 10-bit 64-940; Preferred 8-bit 5-246, 10-bit 20-984; Total 8-bit 1-254, 10-bit 4-1019; flag threshold >1% of image area",
+      "source_title": "EBU R 103 v3.0 (2020), Table 1",
+      "source_url": "https://tech.ebu.ch/docs/r/r103.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "Paraphrase: for colour graded material, follow nominal limits closely."
+    },
+    {
+      "rule": "ffmpeg eq only accepts 8-bit planar YUV/GRAY8 and pivots contrast at 0.5 of the full 0-255 code range. In a 10-bit pipeline it forces conversion to 8-bit yuv420p (banding risk). Do not use eq for contrast on 10-bit HLG/log material.",
+      "numeric_values": "eq contrast -1000..1000 (default 1), brightness -1..1, gamma 0.1..10, gamma_weight 0..1; formula v = contrast*(v-0.5)+0.5+brightness",
+      "source_title": "FFmpeg vf_eq.c + local test (auto_scale yuv420p10le -> yuv420p)",
+      "source_url": "https://raw.githubusercontent.com/FFmpeg/FFmpeg/master/libavfilter/vf_eq.c",
+      "evidence_strength": "official_doc",
+      "quote_or_paraphrase": "Paraphrase: eq supports only 8-bit YUV formats; contrast scales distance from mid-gray."
+    },
+    {
+      "rule": "ffmpeg curves works on RGB only: YUV input is auto-converted (yuv420p10le -> gbrp10le, full range) and back. Points must be strictly increasing in x and lie in [0,1]. Use interp=pchip for a curve that is guaranteed monotonic.",
+      "numeric_values": "default interp=natural; preset increase_contrast = '0/0 0.149/0.066 0.831/0.905 0.905/0.98 1/1'; medium_contrast = '0/0 0.286/0.219 0.639/0.643 1/1'; strong_contrast = '0/0 0.301/0.196 0.592/0.6 0.686/0.737 1/1'; linear_contrast = '0/0 0.305/0.286 0.694/0.713 1/1'",
+      "source_title": "FFmpeg Filters Documentation 11.50 curves + vf_curves.c",
+      "source_url": "https://ffmpeg.org/ffmpeg-filters.html#curves",
+      "evidence_strength": "official_doc",
+      "quote_or_paraphrase": "\"the monotonic (pchip) spline guarantees the transitions between the specified points to be monotonic\""
+    },
+    {
+      "rule": "lutyuv limits are always 16-235 for luma and 16-240 for chroma, scaled by bit depth (64-940 at 10-bit), even for yuvj/full-range formats. Write the clamp as the built-in 3-argument clip(x,minval,maxval). The documented 1-argument clip(val) fails to parse on ffmpeg 8.1.2.",
+      "numeric_values": "10-bit luma minval=64, maxval=940; chroma 64..960",
+      "source_title": "FFmpeg vf_lut.c lines 267-274 + local test on 8.1.2",
+      "source_url": "https://raw.githubusercontent.com/FFmpeg/FFmpeg/master/libavfilter/vf_lut.c",
+      "evidence_strength": "official_doc",
+      "quote_or_paraphrase": "Paraphrase: min[Y]=16*(1<<(depth-8)), max[Y]=235*(1<<(depth-8)) for YUV formats."
+    }
+  ],
+  "pass_fail_threshold": {
+    "hard_limits": [
+      {
+        "limit": "Luma and RGB must stay within the Preferred range: 10-bit 20-984, 8-bit 5-246. Out-of-gamut counts only when more than 1% of the image is outside it. Signals must never exceed the Total range (10-bit 4-1019).",
+        "source": "EBU R 103 v3.0 Table 1 - https://tech.ebu.ch/docs/r/r103.pdf",
+        "note": "A broadcast QC rule. Social platforms (Meta/TikTok/YouTube) do not publish a rejection rule on luma levels; for them it is a quality target, not a rejection gate."
+      },
+      {
+        "limit": "No new clipping introduced by the grade: the share of pixels at or above 10-bit 935 (or at or below 69) must not grow versus the source, beyond deliberate speculars.",
+        "source": "Derived from Resolve Soft Clip guidance (clipped data is unrecoverable) - https://ltbits.github.io/davinci-resolve-manuals/DR18/DR18-RM10-Color.pdf",
+        "note": "The thresholds 935/69 are an operational choice [uncertain], not a published number."
+      }
+    ],
+    "soft_targets": [
+      {
+        "target": "Graded SDR material stays inside the nominal range: 10-bit YMIN >= 64 and YMAX <= 940 (8-bit 16/235).",
+        "source": "EBU R 103 v3.0 - 'for pre-produced and colour graded material, the nominal limits ... should be followed closely'"
+      },
+      {
+        "target": "Contrast increase is visible as a wider YLOW (10th percentile) to YHIGH (90th percentile) spread with YMIN/YMAX unchanged or still inside the nominal range. Tested on a 10-bit gradient, the pinned pchip S-curve '0/0 0.25/0.21 0.5/0.5 0.75/0.79 1/1' moved YLOW 150->128 and YHIGH 854->876 while YMIN/YMAX stayed 64/940.",
+        "source": "Local test ffmpeg 8.1.2 (2026-11-05)"
+      },
+      {
+        "target": "Contrast placed about a deliberate pivot: mid-gray reference near 10-bit code 422 (18% gray via the Rec.709 OETF) or the Resolve-style 0.435 normalized value; lower it for dark scenes and raise it for bright ones.",
+        "source": "Resolve 18 manual (pivot guidance); 0.435 from Cullen Kelly DCTL default and forum reports [uncertain]"
+      },
+      {
+        "target": "White point is a creative choice: speculars and light sources may reach 100% (10-bit 940); skin and diffuse whites usually sit lower, depending on the lighting.",
+        "source": "Apple Color 1.5 manual - https://www.manualsdir.com/manuals/548114/apple-color-15.html?page=219"
+      }
+    ]
+  },
+  "platform_variance": "No platform-specific contrast or level rules were found in the sources consulted (checked 2026-11-05). Meta, TikTok and YouTube Shorts transcode uploads and publish no luma-range rejection rule; EBU R103 is a broadcast recommendation. In practice, deliver Rec.709 limited range (tv) correctly tagged, per the bt709_legal_levels item. Mobile viewing in bright surroundings is a reason sometimes given for slightly higher contrast in short-form, but no primary source supports it (see common_practice_unsourced).",
+  "measurement": {
+    "scope": "Luma (Y') distribution per frame across the whole clip, plus per-channel RGB clipping when RGB curves are used. Compare graded output against the source on the same frames.",
+    "metrics": [
+      "YMIN / YMAX (signalstats): black and white points. Target 10-bit 64..940 (8-bit 16..235). Tolerance: Preferred range 20..984 with <=1% of the image outside (EBU R103).",
+      "YLOW / YHIGH (signalstats 10th/90th percentile): contrast spread. Target: spread grows when contrast is raised; record the before/after delta.",
+      "YAVG: overall exposure shift. With a pivot-centered contrast it should move little (for example <3% of range) unless brightening was intended.",
+      "Clip fraction: share of pixels at >=935 or <=69 (10-bit) after the grade versus the source. Tolerance: no increase beyond deliberate speculars.",
+      "BRNG (signalstats=stat=brng): fraction of pixels outside broadcast range. Target about 0; EBU flag threshold 0.01 (1%)."
+    ],
+    "notes": "signalstats reports values at the stream's native bit depth: a 10-bit gradient measured YMIN=64, YMAX=940 even though the doc says [0-255]. Do the threshold math in the matching bit depth. Measure on the encoded output, since encoding can add over/undershoot near edges, and compare against the source's own YMIN/YMAX: a testsrc2 source already had YMIN=0 before any grade."
+  },
+  "verification_command": "1) Per-frame luma stats, aggregated (10-bit output):\nffprobe -v error -f lavfi \"movie=out.mp4,signalstats\" -show_entries frame_tags=lavfi.signalstats.YMIN,lavfi.signalstats.YLOW,lavfi.signalstats.YAVG,lavfi.signalstats.YHIGH,lavfi.signalstats.YMAX -of csv=p=0 > stats.csv\nExpected: min(YMIN) >= 64 and max(YMAX) <= 940, or no worse than the same command run on the source; median(YHIGH)-median(YLOW) larger than the source when contrast was raised.\n\n2) Clip fraction at the top (10-bit), mean over frames:\nffprobe -v error -f lavfi \"movie=out.mp4,lutyuv=y='if(gte(val\\,935)\\,1023\\,0)',signalstats\" -show_entries frame_tags=lavfi.signalstats.YAVG -of csv=p=0\nFraction = YAVG/1023. Expected: <= the source value (run the same command on the source). Validated: a pivot contrast k=1.2 on a gradient gave YAVG 106.9 -> 10.4% clipped.\n\n3) Out-of-range fraction:\nffprobe -v error -f lavfi \"movie=out.mp4,signalstats=stat=brng\" -show_entries frame_tags=lavfi.signalstats.BRNG -of csv=p=0\nExpected: <= 0.01 per frame (EBU R103 1% rule). Validated: an unclamped lutyuv contrast k=1.2 gave BRNG 0.166.\n\n4) Visual waveform for human check:\nffmpeg -i out.mp4 -vf \"waveform=mode=column:display=overlay:graticule=green:scale=ire:flags=numbers\" -frames:v 1 -update 1 wf.png\n\n5) Tags preserved:\nffprobe -v error -show_entries stream=pix_fmt,color_range,color_space,color_transfer,color_primaries -of csv=p=0 out.mp4\nExpected: yuv420p10le,tv,bt709,bt709,bt709.",
+  "perceptual_vs_measured_note": "1) Saturation: the Resolve manual says ganged RGB contrast increases saturation and Y-only contrast perceptually decreases it. signalstats SATAVG does not track that perception. On testsrc2, a pinned RGB S-curve lowered SATAVG (461.6 -> 449.6, because chroma near the ends gets compressed) and a Y-only lutyuv contrast left it unchanged (460.7), yet the Y-only result looks less saturated. Judge saturation by eye or by vectorscope relative to the brighter image. 2) White point: 100% is not a target. Apple Color and Van Hurkman treat the white point as image-dependent, so a measured YMAX of 800 can be correct for a moody interior. 3) Pivot placement and crushed shadows: percentile numbers do not show whether shadow texture (hair, dark clothing) survived; inspect a zoomed frame. 4) Gentle versus harsh S-curves can give the same YLOW/YHIGH spread with very different midtone separation; look at skin and faces. 5) Contouring/banding from steep curve segments, or from 8-bit eq processing, appears as stepped bands in gradients (sky, walls) that the summary stats do not catch.",
+  "ffmpeg_implementation": {
+    "doc_url": "https://ffmpeg.org/ffmpeg-filters.html",
+    "build_notes": "Verified on ffmpeg 8.1.2-full_build-www.gyan.dev. curves, lutrgb, lutyuv, colorlevels, colorbalance, signalstats and waveform are all built-in (no external library needed).",
+    "working_space": "Start the chain with setparams so that every auto-inserted conversion uses BT.709 and tags reach the encoder: setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709. Tested: without it, the trc and primaries tags came out as 'unknown'; with it, the output carried tv/bt709/bt709/bt709. For untagged input the auto-scaler converts with csp 'unknown' (swscale default matrix) [uncertain whether that is BT.601].",
+    "recipes": [
+      {
+        "name": "Pinned gentle S-curve (contrast without clipping)",
+        "filter": "curves=m='0/0 0.25/0.21 0.5/0.5 0.75/0.79 1/1':interp=pchip",
+        "notes": "Runs in R'G'B' (auto gbrp10le for 10-bit input). Pinned 0/0 and 1/1 means no new clipping. Tested on a 10-bit gradient: YLOW 150->128, YHIGH 854->876, YMIN/YMAX 64/940 unchanged. A stronger version is '0/0 0.25/0.18 0.5/0.5 0.75/0.82 1/1'. Ganged RGB means saturation rises too."
+      },
+      {
+        "name": "Highlight shoulder / soft roll-off (protect highlights)",
+        "filter": "curves=m='0/0 0.7/0.7 1/0.94':interp=pchip",
+        "notes": "Linear up to 70%, then compresses the top 30% into 70-94%. This is the ffmpeg analogue of Resolve High Soft or Lumetri Highlights. Combined with the S-curve in the end-to-end test, YMAX was 915 on 10-bit. For shadows, mirror it: '0/0.04 0.3/0.3 1/1' (lifts and compresses the toe)."
+      },
+      {
+        "name": "Contrast + Pivot, Y-only (luma-only, lowers perceived saturation)",
+        "filter": "lutyuv=y='clip(422+(val-422)*1.15\\,minval\\,maxval)'",
+        "notes": "422 is the 10-bit code for 18% gray (Rec.709 OETF 0.409). Use 106 for 8-bit, or 445 for the Resolve-style 0.435 pivot (64+0.435*876). This is linear contrast with a hard clamp at 64/940: check the clip fraction afterwards. A k=1.2 setting on a full gradient clipped 10.4% of pixels at the top."
+      },
+      {
+        "name": "Contrast + Pivot, RGB (ganged)",
+        "filter": "lutrgb=r='clip(445+(val-445)*1.15\\,0\\,maxval)':g='clip(445+(val-445)*1.15\\,0\\,maxval)':b='clip(445+(val-445)*1.15\\,0\\,maxval)'",
+        "notes": "Runs on gbrp10le (full range 0-1023), so the pivot is in full-range RGB codes: 0.435*1023 = 445. Linear, so pair it with the shoulder curve or prefer the S-curve."
+      },
+      {
+        "name": "Lift / Gain / black-white point (levels)",
+        "filter": "colorlevels=rimin=0.02:gimin=0.02:bimin=0.02:rimax=0.96:gimax=0.96:bimax=0.96",
+        "notes": "Input black/white points stretch the signal: a gain-like and lift-down-like expansion. Output points (romin/romax...) compress instead, for a milky black or lowered white. Ranges: input -1..1, output 0..1. preserve=lum keeps color while changing levels."
+      },
+      {
+        "name": "ASC CDL style slope/offset/power (Offset + Gain + Gamma, filmic and linear-ish)",
+        "filter": "lutrgb=r='pow(clip(val/maxval*1.1-0.03\\,0\\,1)\\,0.95)*maxval':g='pow(clip(val/maxval*1.1-0.03\\,0\\,1)\\,0.95)*maxval':b='pow(clip(val/maxval*1.1-0.03\\,0\\,1)\\,0.95)*maxval'",
+        "notes": "CDL formula out = clamp(in*slope+offset)^power (OCIO CDLTransform). Tested on 10-bit: output YMIN 64, YMAX 940."
+      },
+      {
+        "name": "Gamma only (midtones) at 10-bit",
+        "filter": "lutrgb=r='pow(val/maxval\\,1/1.1)*maxval':g='pow(val/maxval\\,1/1.1)*maxval':b='pow(val/maxval\\,1/1.1)*maxval'",
+        "notes": "Brightens midtones and keeps 0 and 1 fixed. Do not use eq=gamma on 10-bit material (8-bit only)."
+      },
+      {
+        "name": "Full example (iPhone SDR / post-HLG-transform 10-bit)",
+        "filter": "ffmpeg -i in.mov -vf \"setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709,curves=m='0/0 0.25/0.21 0.5/0.5 0.75/0.79 1/1':interp=pchip,curves=m='0/0 0.7/0.7 1/0.94':interp=pchip,format=yuv420p10le\" -c:v libx265 -crf 18 -pix_fmt yuv420p10le out.mp4",
+        "notes": "Validated end to end on ffmpeg 8.1.2 (tags tv/bt709/bt709/bt709 preserved). For 8-bit delivery, finish the chain with format=yuv420p and add dithering per the encode item."
+      }
+    ],
+    "avoid": [
+      "eq=contrast/brightness/gamma on 10-bit material: it forces 8-bit yuv420p (verified auto_scale yuv420p10le -> yuv420p).",
+      "lutyuv clip(val) with one argument: parse error on 8.1.2. Use clip(x\\,minval\\,maxval).",
+      "lutyuv on full-range (yuvj) input: minval/maxval are still 16/235-scaled, so it will clip a full-range signal.",
+      "Presets strong_contrast/increase_contrast applied blindly: increase_contrast maps 0.905 -> 0.98 and 0.149 -> 0.066, crushing the ends."
+    ]
+  },
+  "failure_symptom_to_cause_map": [
+    {
+      "symptom": "Flat white patches with no texture in sky, windows or faces after the grade",
+      "cause": "Gain or linear contrast pushed values above 940 (10-bit) and they clamped, or a Resolve High Clip was lowered upstream",
+      "fix": "Pin 1/1 on the curve, add a highlight shoulder (curves '0/0 0.7/0.7 1/0.94'), raise the pivot, or reduce gain. Check that the clip fraction (>=935) does not exceed the source."
+    },
+    {
+      "symptom": "Shadows look like solid black blobs; hair and dark clothes lose detail",
+      "cause": "Pivot too high for a dark image, or Lift/Blacks pushed down too far",
+      "fix": "Lower the pivot (Resolve guidance), use an S-curve with a soft toe, and check that YLOW is not pinned at 64."
+    },
+    {
+      "symptom": "Milky, washed-out blacks (YMIN well above 64)",
+      "cause": "Lift or output black raised, an HLG/log source not normalized, or a full/limited range mismatch (full-range data flagged as tv)",
+      "fix": "Fix the range/tags first (bt709_legal_levels item), then bring Offset/Lift down to set black."
+    },
+    {
+      "symptom": "Colors too punchy or garish after adding contrast",
+      "cause": "Ganged RGB contrast or S-curve raises saturation (Resolve manual)",
+      "fix": "Use Y-only contrast (lutyuv) or reduce saturation afterwards; in Resolve, lower Lum Mix or use the HDR palette contrast, which keeps saturation constant."
+    },
+    {
+      "symptom": "Image looks greyer or less colorful after contrast",
+      "cause": "Y-only (luma) contrast perceptually lowers saturation",
+      "fix": "Add a small saturation lift, or switch to RGB contrast."
+    },
+    {
+      "symptom": "Banding or stepped gradients appear after a contrast change on 10-bit footage",
+      "cause": "eq filter forced 8-bit processing, or steep curve segments / points too close together",
+      "fix": "Replace eq with curves/lutyuv at 10-bit, spread the control points, and use interp=pchip."
+    },
+    {
+      "symptom": "Solarized or posterized patches (tones reversing)",
+      "cause": "Non-monotonic or overly sharp curve (Resolve note on close control points)",
+      "fix": "Use interp=pchip (guaranteed monotonic) and keep x points strictly increasing and well separated."
+    },
+    {
+      "symptom": "Overall brightness shifted a lot when only contrast was intended",
+      "cause": "Pivot far from the image's midtone mass (for example eq pivot fixed at 0.5 of 0-255), or a curve not centered",
+      "fix": "Place the pivot near the subject's midtones (for example 10-bit 422 for 18% gray) and confirm YAVG moved little."
+    },
+    {
+      "symptom": "Tinted highlights after highlight protection",
+      "cause": "Per-channel soft clip or per-channel curves compressing one channel more than the others",
+      "fix": "Gang the soft clip (Resolve) or use the master curve (curves m=) instead of r/g/b."
+    },
+    {
+      "symptom": "Output tagged 'unknown' transfer/primaries; colors shift in players",
+      "cause": "Tags lost through the filter chain",
+      "fix": "Put setparams=...bt709... at the start of the chain and verify with ffprobe."
+    }
+  ],
+  "common_errors": [
+    "Grading color before contrast: the color wheels then act on the wrong tonal zones and need redoing (Van Hurkman).",
+    "Using eq for contrast in a 10-bit HLG/Apple Log pipeline: silent 8-bit downconversion, visible as banding in skies (waveform shows comb-like gaps).",
+    "Linear contrast without a shoulder: the waveform shows a flat line at 940/64 (clipping) and BRNG or the clip fraction jumps.",
+    "Hard legalizing or clipping mid-chain instead of at the end: data is unrecoverable downstream (Resolve Soft Clip; EBU R103 advises legalising after all processing).",
+    "Treating 100% white as a goal for every shot: faces pushed to 940 look blown out, and the waveform shows skin traces touching the top graticule.",
+    "Contrast with the pivot left at default on very dark or very bright clips: shadows crush (YLOW pinned at 64) or highlights clip.",
+    "Applying an RGB S-curve and then judging saturation by SATAVG: the metric can fall while perceived saturation rises.",
+    "Doing contrast on log or HLG data with Lift/Gamma/Gain before the input transform: the tonal zones do not match; Resolve says log-stage work should use Offset/Contrast/Pivot or the Log wheels.",
+    "Copying lutyuv recipes from the docs with clip(val): parse failure on ffmpeg 8.1.2.",
+    "Applying lutyuv to a full-range source: it clamps to 16-235-scaled values and silently clips.",
+    "Not comparing against the source's own YMIN/YMAX: encoding/source overshoot (YMIN 0 on testsrc2) gets blamed on the grade."
+  ],
+  "common_practice_unsourced": [
+    "Formula out = gain*(in + lift*(1-in))^(1/gamma) as 'the' Lift/Gamma/Gain math: widely repeated, but each application implements it differently. Resolve does not publish its formula, and Van Hurkman notes the zone overlaps differ per application.",
+    "Resolve's Primaries Contrast pivot default of 0.435 (and 0.336 suggested for DaVinci Intermediate): seen in a Blackmagic forum thread and as the default in Cullen Kelly's DCTL, but not stated in the Resolve 18 manual.",
+    "'Keep skin highlights around 70-80% IRE' and 'blacks at 0-5% IRE' as luma targets for faces: common YouTube/forum advice; no primary source opened.",
+    "'Add a bit more contrast for mobile/short-form because phones are viewed in bright surroundings': common creator advice with no platform or standards source.",
+    "'Always use an S-curve rather than Contrast': stylistic preference; sources only describe both tools.",
+    "Using Photoshop .acv curves via curves psfile as a 'film look': works technically (documented option), but the aesthetic claims are anecdotal."
+  ],
+  "conflicts": [
+    {
+      "topic": "Where contrast pivots",
+      "side_a": "ffmpeg eq pivots at 0.5 of the full 8-bit code range (vf_eq.c), which in limited-range video sits slightly above mid-signal.",
+      "side_b": "Resolve uses a user-definable pivot (default reported as 0.435); Autodesk Flame pivots at 18% gray in scene-linear and at -0.2 (about 10-bit 409) in log; Adobe Color mode lets you move the pivot during the contrast drag.",
+      "resolution": "Do not rely on fixed-pivot eq. Set the pivot explicitly from the image's midtones (lutyuv/lutrgb recipe)."
+    },
+    {
+      "topic": "Contrast and saturation",
+      "side_a": "Resolve manual: ganged YRGB contrast raises saturation; Y-only lowers it perceptually. Apple Color manual: raising luma a lot can reduce saturation.",
+      "side_b": "Adobe Premiere Color mode and the Resolve HDR palette widen contrast in a space designed to keep saturation constant.",
+      "resolution": "The behaviour depends on the tool's color space. In ffmpeg, RGB curves behave like Resolve ganged contrast and lutyuv like Y-only. Measured SATAVG on testsrc2 did not rise with an RGB S-curve, so verify visually."
+    },
+    {
+      "topic": "Is linear contrast with clipping acceptable?",
+      "side_a": "Resolve 'Use S-curve for contrast' is on by default to avoid clipping.",
+      "side_b": "Turning it off is offered for colorists who want linear contrast and accept clipping at the boundaries.",
+      "resolution": "Default to soft roll-off; clip only deliberately (speculars) and keep it under the 1% EBU flag threshold."
+    },
+    {
+      "topic": "ffmpeg documentation vs behavior",
+      "side_a": "ffmpeg docs state signalstats values are 'expressed in range of [0-255]' and that lut expressions may use clip(val).",
+      "side_b": "On 8.1.2, signalstats reports native 10-bit values (64..940 observed) and one-argument clip(val) fails to parse.",
+      "resolution": "Trust the measured behavior of the local build; use the 3-argument clip and bit-depth-aware thresholds."
+    }
+  ],
+  "source_currency": "Resolve 18 manual (2022-2023): current concepts, but v20 is the latest manual, and v20 renumbering/UI changes were not checked [uncertain]. Adobe pages dated Jan 2026 (Basic Correction), Aug 2025 (RGB curves) and Aug 2026 (Color mode Adjust): current. A search summary said the Lumetri panel is being retired from Premiere 27.0 in favor of Color mode while the Lumetri Color effect remains [uncertain, not seen on the opened page]. Van Hurkman Handbook 2nd ed. (2013): out of print but still the canonical text; HDR sections are dated. Apple Color 1.5 (c. 2009): superseded product, concepts still valid. EBU R103 v3.0 (May 2020): current. ffmpeg docs and source: master as of 2026-11-05; local build 8.1.2. Mixing Light article Jan 2023. OCIO docs: latest.",
+  "uncertain": [
+    "pass_fail_threshold",
+    "ffmpeg_implementation",
+    "source_currency",
+    "common_practice_unsourced"
+  ]
+}

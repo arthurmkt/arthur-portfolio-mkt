@@ -102,6 +102,13 @@ Tiradas de sites que deram certo no ar (uma agência com fundo escuro e uma pág
 57. **Modo revisão no link de aprovação.** O que o cliente ainda não confirmou (preço, número, endereço, foto provisória) aparece com etiqueta amarela na própria página, e uma classe no `<html>` (`class="revisao"`) desliga tudo para produção. O cliente aprova olhando o que falta, e nada inventado vai ao ar.
 58. **Animação decorativa contínua só roda enquanto aparece na tela.** Com menos movimento ligado, a cena fica **parada numa pose que ainda conta a história**, sem sumir.
 
+## Aprendido num site-portfólio com som e paradas (detalhe em `celular-e-tecnica.md`)
+59. **Botão tem que responder ao 1º toque, em qualquer ponto dele.** O dedo treme 10–20px ao tocar: mexeu < 28px e soltou em < 0,7 s é toque, não arrasto. Botão ≥ 44px de altura (etapas ≥ 40px); botão pequeno de topo ganha área invisível maior. "Tenho que clicar em partes do botão" = algo invisível por cima.
+60. **Nada invisível recebe toque.** Painel fechado, aviso flutuante, camada transparente: `pointer-events:none`. Conferir com uma grade de pontos em cada botão, em cada tela (≥ 90% livre), não só no centro.
+61. **Com painel aberto, a página de trás não anda e a música não troca.** Ao fechar, a pessoa volta exatamente onde estava.
+62. **Troca de música em sequência, nunca duas juntas.** Computador: a atual some até o meio da passagem e a nova sobe até a chegada. **Celular (iPhone): troca por pausa.** A faixa gravada não obedece volume no iPhone; a que sai é pausada e só então a nova toca. Computador e celular podem ter regras diferentes: aprovar cada um no próprio aparelho.
+63. **O site abre no idioma do aparelho** (pt/en/es; outro → inglês), com troca no topo e escolha salva.
+
 ---
 
 ## Antes de entregar (checagem técnica)
@@ -122,3 +129,6 @@ Tiradas de sites que deram certo no ar (uma agência com fundo escuro e uma pág
 - [ ] Botão fixo do celular some quando a seção de destino (formulário/lojas) está na tela
 - [ ] Animação decorativa pausada fora da tela; vídeo da abertura com botão de pausar e sem carregar na economia de dados
 - [ ] `class="revisao"` tirada do `<html>` antes de publicar para tráfego
+- [ ] Grade de toque: todo botão visível ≥ 90% livre em cada tela e ≥ 40–44px de altura; toque com o dedo tremendo 14–24px funciona
+- [ ] Painel aberto: página de trás parada, música mantida, fecha no mesmo lugar
+- [ ] Troca de música: nunca duas juntas (computador com fade; celular por pausa). Ouvir no iPhone de verdade

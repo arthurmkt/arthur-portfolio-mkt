@@ -1,0 +1,81 @@
+field_categories:
+- category: core
+  fields:
+  - name: item_name
+    description: Item name
+    detail_level: brief
+    required: true
+  - name: summary
+    description: What this area is and why it matters for a professional editor, 3-6 sentences
+    detail_level: moderate
+    required: true
+  - name: primary_sources
+    description: 'List of sources actually opened: {title, url, evidence_strength: official_standard|official_doc|platform_official|vendor_doc|practitioner|forum_anecdote, date_or_version}'
+    detail_level: detailed
+    required: true
+  - name: applies_to_source_type
+    description: Which inputs the rules apply to (iPhone HLG, iPhone SDR, Apple Log, screen recording, AI-generated video, stock, camera log)
+    detail_level: brief
+    required: false
+  - name: pipeline_stage_and_order
+    description: Where in the chain this happens (ingest/conform -> input transform -> denoise -> primaries -> secondaries -> look -> graphics/text -> captions -> output transform -> encode) and why that
+      order
+    detail_level: moderate
+    required: true
+- category: rules
+  fields:
+  - name: rules
+    description: 'List of rules. Each: {rule, numeric_values, source_title, source_url, evidence_strength, quote_or_paraphrase (short, under 15 words if quoted)}. Only rules with a citable source here'
+    detail_level: detailed
+    required: true
+  - name: pass_fail_threshold
+    description: Hard limits (legal/platform-rejecting) vs soft aesthetic targets, each with source
+    detail_level: detailed
+    required: true
+  - name: platform_variance
+    description: Per-platform/placement values with date checked (Meta Feed/Reels/Stories, TikTok, YouTube Shorts) if applicable
+    detail_level: moderate
+    required: false
+- category: measurement
+  fields:
+  - name: measurement
+    description: 'How to measure objectively: scope, numeric target, tolerance'
+    detail_level: detailed
+    required: true
+  - name: verification_command
+    description: Exact ffprobe/ffmpeg command (signalstats, ebur128, libvmaf, etc.) and expected output proving the rule was met
+    detail_level: detailed
+    required: false
+  - name: perceptual_vs_measured_note
+    description: Where scopes/numbers and the eye disagree and a human check is needed
+    detail_level: moderate
+    required: false
+- category: implementation
+  fields:
+  - name: ffmpeg_implementation
+    description: 'ffmpeg filters and parameter values that implement it, with ffmpeg doc URL; note version/build requirements (local: ffmpeg 8.1.2 full build with zimg, libplacebo, vidstab, vmaf, whisper,
+      libass)'
+    detail_level: detailed
+    required: true
+  - name: failure_symptom_to_cause_map
+    description: Visible symptom -> likely root cause -> fix
+    detail_level: detailed
+    required: true
+  - name: common_errors
+    description: Mistakes and how they show on scopes/frames
+    detail_level: moderate
+    required: true
+- category: evidence_quality
+  fields:
+  - name: common_practice_unsourced
+    description: Widespread practices found WITHOUT a citable primary source (kept separate, never presented as rules)
+    detail_level: moderate
+    required: true
+  - name: conflicts
+    description: Places where sources disagree, with both sides and sources
+    detail_level: moderate
+    required: true
+  - name: source_currency
+    description: Publication/last-verified date and status (current/superseded/draft) of key sources
+    detail_level: brief
+    required: false

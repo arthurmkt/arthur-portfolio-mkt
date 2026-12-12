@@ -1,0 +1,383 @@
+{
+  "item_name": "hlg_bt2100_to_sdr",
+  "summary": "iPhones (iPhone 12 and later, with HDR Video on) record 10-bit HEVC in Dolby Vision Profile 8.4. This is an HLG (ARIB STD-B67 / BT.2100) base layer in BT.2020 primaries and matrix, plus per-frame Dolby Vision metadata and an 'amve' ambient-viewing atom. If such a clip is decoded as BT.709 with no conversion, the picture looks desaturated and flat, and highlight hues shift. If it is linearized at the wrong scale, mid-tones and skin come out far too bright. BT.2408 anchors HLG at HDR Reference White = 75% HLG (203 cd/m2 on a 1000 cd/m2 display), 18% grey = 38% HLG and medium skin = 45-60% HLG. Its down-mapping guidance puts reference white at about 90-95% SDR (as low as 86%), with highlights compressed above it. For an editor, this conversion is the first colour operation on the clip. Every later scope reading (levels, skin line, saturation) is only meaningful after it, so the npl/tone-curve choice sets the brightness of the whole SDR deliverable.",
+  "primary_sources": [
+    {
+      "title": "Report ITU-R BT.2408-9 (03/2026) Guidance for operational practices in HDR television production",
+      "url": "https://www.itu.int/dms_pub/itu-r/opb/rep/R-REP-BT.2408-9-2026-PDF-E.pdf",
+      "evidence_strength": "official_standard",
+      "date_or_version": "BT.2408-9, 03/2026 (full PDF read; BT.2408-2 2019 also read for comparison)"
+    },
+    {
+      "title": "Recommendation ITU-R BT.2100-3 Image parameter values for HDR television",
+      "url": "https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.2100-3-202502-I!!PDF-E.pdf",
+      "evidence_strength": "official_standard",
+      "date_or_version": "BT.2100-3, 02/2025"
+    },
+    {
+      "title": "Report ITU-R BT.2390-12 High dynamic range television for production and international programme exchange",
+      "url": "https://www.itu.int/dms_pub/itu-r/opb/rep/R-REP-BT.2390-12-2025-PDF-E.pdf",
+      "evidence_strength": "official_standard",
+      "date_or_version": "BT.2390-12, 2025"
+    },
+    {
+      "title": "Report ITU-R BT.2446-1 Methods for conversion of HDR content to SDR content",
+      "url": "https://www.itu.int/dms_pub/itu-r/opb/rep/R-REP-BT.2446-1-2021-PDF-E.pdf",
+      "evidence_strength": "official_standard",
+      "date_or_version": "BT.2446-1, 2021"
+    },
+    {
+      "title": "Apple - Incorporating HDR video with Dolby Vision into your apps",
+      "url": "https://developer.apple.com/av-foundation/Incorporating-HDR-video-with-Dolby-Vision-into-your-apps.pdf",
+      "evidence_strength": "platform_official",
+      "date_or_version": "(c) 2021"
+    },
+    {
+      "title": "Apple TN3145: HDR video metadata",
+      "url": "https://developer.apple.com/documentation/technotes/tn3145-hdr-video-metadata",
+      "evidence_strength": "platform_official",
+      "date_or_version": "first published 2023-03-07, revised 2023-12-12"
+    },
+    {
+      "title": "Apple - High Dynamic Range Metadata for Apple Devices",
+      "url": "https://developer.apple.com/av-foundation/High-Dynamic-Range-Metadata-for-Apple-Devices.pdf",
+      "evidence_strength": "platform_official",
+      "date_or_version": "Version 0.9"
+    },
+    {
+      "title": "FFmpeg Filters documentation (tonemap, zscale, libplacebo) - doc/filters.texi master",
+      "url": "https://github.com/FFmpeg/FFmpeg/blob/master/doc/filters.texi",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "master as fetched 2026-11-05; rendered at https://ffmpeg.org/ffmpeg-filters.html"
+    },
+    {
+      "title": "FFmpeg source vf_tonemap.c / colorspace.c (ff_determine_signal_peak) / vf_zscale.c",
+      "url": "https://github.com/FFmpeg/FFmpeg/blob/master/libavfilter/vf_tonemap.c",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "master as fetched 2026-11-05"
+    },
+    {
+      "title": "zimg source gamma.cpp / operation.cpp / zimg.h (HLG handling behind ffmpeg zscale)",
+      "url": "https://github.com/sekrit-twc/zimg/blob/master/src/zimg/colorspace/gamma.cpp",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "master as fetched 2026-11-05"
+    },
+    {
+      "title": "libplacebo colorspace.h / tone_mapping.h (PL_COLOR_SDR_WHITE, PL_COLOR_HLG_PEAK)",
+      "url": "https://github.com/haasn/libplacebo/blob/master/src/include/libplacebo/colorspace.h",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "master as fetched 2026-11-05"
+    },
+    {
+      "title": "YouTube Help - Upload High Dynamic Range (HDR) videos",
+      "url": "https://support.google.com/youtube/answer/7126552",
+      "evidence_strength": "platform_official",
+      "date_or_version": "seen via search snippet 2026-11-05 (page not opened in full)"
+    },
+    {
+      "title": "Local measurement: synthetic HLG grey ramp + colour patches through 20 ffmpeg chains",
+      "url": "local: scratchpad/hlgtest/run.py (also run2.py, run3.py, color.py)",
+      "evidence_strength": "practitioner",
+      "date_or_version": "local test 2026-11-05, ffmpeg 8.1.2 gyan.dev full build (zimg, libplacebo/Vulkan), synthetic 10-bit narrow-range HLG grey ramp + colour patches tagged bt2020/arib-std-b67"
+    }
+  ],
+  "applies_to_source_type": "iPhone HLG (Dolby Vision 8.4 / HLG, iPhone 12 and later with HDR Video on): yes, the primary target. Any HLG camera file (Sony/Panasonic/DJI HLG modes): the same maths applies. PQ/HDR10 sources: same libplacebo/zscale tools, but zscale npl semantics differ (PQ is absolute; 1.0 = npl cd/m2). iPhone SDR (BT.709), screen recordings, AI-generated video and most stock: NOT applicable; never tone-map an SDR source. Apple Log / camera log: NOT this recipe (needs the vendor's log-to-709 LUT/transform).",
+  "pipeline_stage_and_order": "Stage: ingest/conform -> INPUT TRANSFORM (this item) -> denoise -> primaries -> secondaries -> look -> graphics/text -> captions -> output transform -> encode. The HLG->SDR conversion happens first, right after probing the colour tags, for three reasons. (1) Every later measurement (YAVG, skin vectorscope, broadcast-safe levels) is defined for BT.709/BT.1886 SDR. Measuring HLG code values as if they were 709 gives wrong numbers. (2) Graphics, text and captions are authored in SDR BT.709 and must be composited after the conversion so brand colours are not tone-mapped. BT.2408 s.9 says SDR graphics belong at Graphics White, the same level as reference white. (3) Apple says the colour conversion must happen before, or together with, the 10-bit -> 8-bit reduction, otherwise banding appears. So work in float (gbrpf32le) or at least 10-bit until the final format=yuv420p. Within the transform, the order is: decode HLG to linear display light (EOTF incl. OOTF) -> scale so that reference white sits at the chosen SDR level -> tone-map highlights -> gamut-convert BT.2020->BT.709 (clip or perceptual) -> apply the BT.709/BT.1886 inverse EOTF -> set limited range -> dither/quantize to 8-bit.",
+  "rules": [
+    {
+      "rule": "HDR Reference White (100% reflectance white card, diffuse white, Graphics White) = 75% HLG signal = 203 cd/m2 on a 1000 cd/m2 HLG display (58% PQ).",
+      "numeric_values": "75% HLG; 203 cd/m2; 58% PQ",
+      "source_title": "Report ITU-R BT.2408-9 s.2.1, Table 1",
+      "source_url": "https://www.itu.int/dms_pub/itu-r/opb/rep/R-REP-BT.2408-9-2026-PDF-E.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "Table 1: HDR Reference White 203 cd/m2, 58 %PQ, 75 %HLG"
+    },
+    {
+      "rule": "Nominal line-up levels for HLG: 18% grey card = 38% HLG (26 cd/m2); 83% greyscale max = 71% HLG (162 cd/m2); 90% greyscale max = 73% HLG (179 cd/m2). The signal levels stay fixed; the luminances apply to a 1000 cd/m2 display.",
+      "numeric_values": "38/71/73/75 %HLG; 26/162/179/203 cd/m2",
+      "source_title": "Report ITU-R BT.2408-9 Table 1",
+      "source_url": "https://www.itu.int/dms_pub/itu-r/opb/rep/R-REP-BT.2408-9-2026-PDF-E.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "Paraphrase of Table 1 'Nominal levels for PQ and HLG production'"
+    },
+    {
+      "rule": "Indicative skin-tone HLG levels (Fitzpatrick): Type 1-2 light 55-65% HLG (65-110 cd/m2); Type 3-4 medium 45-60% HLG (40-85 cd/m2); Type 5-6 dark 25-45% HLG (10-40 cd/m2); grass 40-55% HLG. Measured facial skin in shaded HLG broadcast content fell in Type 3-4.",
+      "numeric_values": "55-65 / 45-60 / 25-45 %HLG",
+      "source_title": "Report ITU-R BT.2408-9 Table 2 and s.2.2",
+      "source_url": "https://www.itu.int/dms_pub/itu-r/opb/rep/R-REP-BT.2408-9-2026-PDF-E.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "Table 2 'Indicative ranges of levels for common objects'"
+    },
+    {
+      "rule": "HLG reference EOTF: system gamma 1.2 at a nominal display peak of 1000 cd/m2. For other peaks, gamma = 1.2 + 0.42*log10(Lw/1000) (production range 400-2000 cd/m2). OETF constants a=0.17883277, b=0.28466892, c=0.55991073. The OOTF gamma is applied to luminance, not per channel.",
+      "numeric_values": "gamma 1.2 @1000 cd/m2; a=0.17883277, b=0.28466892, c=0.55991073",
+      "source_title": "Recommendation ITU-R BT.2100-3 Table 5, Notes 5c, 5e, 5f",
+      "source_url": "https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.2100-3-202502-I!!PDF-E.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "Note 5e: EOTF applies gamma to the luminance component"
+    },
+    {
+      "rule": "Use display-light conversion for the HDR->SDR down-map of a finished programme. It preserves the look of the HDR source. Scene-light conversion changes the colour and tone of embedded graphics and is no longer widely used.",
+      "numeric_values": "n/a",
+      "source_title": "Report ITU-R BT.2408-9 s.5.2",
+      "source_url": "https://www.itu.int/dms_pub/itu-r/opb/rep/R-REP-BT.2408-9-2026-PDF-E.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "Display-light down-mapping attempts to maintain the look of the HDR source"
+    },
+    {
+      "rule": "With tone-mapping down-conversion, compress highlights above HDR Reference White into the upper SDR range. Live practice maps reference white to about 95% SDR (using super-whites for highlights), and SDR content may be attenuated to as little as 86%.",
+      "numeric_values": "reference white -> ~95% SDR; floor ~86% SDR",
+      "source_title": "Report ITU-R BT.2408-9 s.7.1.3, 7.6.4, 7.7",
+      "source_url": "https://www.itu.int/dms_pub/itu-r/opb/rep/R-REP-BT.2408-9-2026-PDF-E.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "allowing HDR Reference White to be mapped to ~95% SDR signal"
+    },
+    {
+      "rule": "BT.2446 Method B (display-referred) maps HDR Reference White (75% HLG) to about 90% SDR. Diffuse white in graded SDR is often around 90%, and this leaves headroom for compressed highlights. It decodes HLG with Lw = 291 cd/m2 and gamma about 1.03, so reference white renders at 78 cd/m2 on a 100 cd/m2 BT.1886 display. Out-of-gamut colours are hard-clipped to BT.709.",
+      "numeric_values": "75% HLG -> ~90% SDR; Lw 291 cd/m2; gamma 1.03; 78 cd/m2",
+      "source_title": "Report ITU-R BT.2446-1 s.5.2 and 5.2.1",
+      "source_url": "https://www.itu.int/dms_pub/itu-r/opb/rep/R-REP-BT.2446-1-2021-PDF-E.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "map HDR Reference White (75% HLG) to around 90% of the SDR signal"
+    },
+    {
+      "rule": "A hard clip at reference white (no highlight compression) is acceptable only when the HDR signal is tightly controlled so that important detail lies below the threshold. Otherwise tone-mapping is preferred.",
+      "numeric_values": "clip threshold = HDR Reference White (75% HLG)",
+      "source_title": "Report ITU-R BT.2408-9 s.7.6.4",
+      "source_url": "https://www.itu.int/dms_pub/itu-r/opb/rep/R-REP-BT.2408-9-2026-PDF-E.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "down-mapping (tone-mapping) is preferred"
+    },
+    {
+      "rule": "A linear down-mapper (a pure 1/2.03 scale, reference white -> 100% SDR) darkens mid-tones on a 100 cd/m2 BT.2035 display. A non-linear mapping with an OOTF/gamma adjustment preserves low-lights and mid-tones.",
+      "numeric_values": "2.03x scale factor (203/100)",
+      "source_title": "Report ITU-R BT.2408-9 s.5.2 Table 6",
+      "source_url": "https://www.itu.int/dms_pub/itu-r/opb/rep/R-REP-BT.2408-9-2026-PDF-E.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "A linear down-mapping ... will not preserve the subjective appearance"
+    },
+    {
+      "rule": "SDR graphics placed into HDR go at Graphics White = 75% HLG. Conversely, burn graphics and captions into the SDR output after the down-conversion, at normal SDR levels.",
+      "numeric_values": "75% HLG",
+      "source_title": "Report ITU-R BT.2408-9 s.9",
+      "source_url": "https://www.itu.int/dms_pub/itu-r/opb/rep/R-REP-BT.2408-9-2026-PDF-E.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "SDR graphics should be directly mapped ... at the Graphics White signal level"
+    },
+    {
+      "rule": "HLG shown directly on a BT.709 display without conversion gives a desaturated image with visible hue shifts. Compatibility is only partial, and only on BT.2020-capable SDR displays.",
+      "numeric_values": "n/a",
+      "source_title": "Report ITU-R BT.2408-9 s.3.2.1; Report ITU-R BT.2390-12 s.6.4",
+      "source_url": "https://www.itu.int/dms_pub/itu-r/opb/rep/R-REP-BT.2408-9-2026-PDF-E.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "BT.709 colour monitors will show a de-saturated image"
+    },
+    {
+      "rule": "iPhone HDR capture is Dolby Vision Profile 8, cross-compatibility ID 4 (HLG): HEVC Main10, 10-bit, colr primaries 9 (BT.2020), transfer 18 (HLG), matrix 9 (BT.2020), with an 'amve' ambient viewing environment atom. Existing HEVC decoders decode it as HLG.",
+      "numeric_values": "10-bit; primaries 9 / transfer 18 / matrix 9",
+      "source_title": "Apple TN3145; Apple 'Incorporating HDR video with Dolby Vision into your apps'",
+      "source_url": "https://developer.apple.com/documentation/technotes/tn3145-hdr-video-metadata",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "Paraphrase: DV Profile 8.4, backward compatible with HLG, HEVC 10-bit"
+    },
+    {
+      "rule": "For HDR->SDR, do the colour conversion before or together with the 10-bit -> 8-bit conversion. Quantizing to 8-bit first causes banding. Target BT.709 colour properties.",
+      "numeric_values": "10-bit -> 8-bit after the tone map",
+      "source_title": "Apple 'Incorporating HDR video with Dolby Vision into your apps' - Converting HDR Video to SDR Video",
+      "source_url": "https://developer.apple.com/av-foundation/Incorporating-HDR-video-with-Dolby-Vision-into-your-apps.pdf",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "undesirable banding artifacts will be present in the output video"
+    },
+    {
+      "rule": "ffmpeg tonemap works only on linear-light float input, so linearize first (zscale t=linear, format=gbrpf32le). Defaults: tonemap=none, desat=2.0, mobius param 0.3, gamma param 1.8, reinhard param 0.5. 'peak' overrides the detected signal peak.",
+      "numeric_values": "desat default 2.0; mobius j=0.3",
+      "source_title": "FFmpeg filters documentation - tonemap",
+      "source_url": "https://github.com/FFmpeg/FFmpeg/blob/master/doc/filters.texi",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "The tonemapping algorithms implemented only work on linear light"
+    },
+    {
+      "rule": "In ffmpeg zscale (zimg), linearizing HLG uses a fixed 1000 cd/m2 HLG display with gamma 1.2, and the npl option sets which luminance equals linear 1.0. So 75% HLG -> 203/npl, and HLG 100% -> 1000/npl. If npl is unset, zimg uses 100 cd/m2. With ffmpeg's default agamma=1, the 1.2 OOTF is applied per RGB channel (an approximation) rather than to luminance.",
+      "numeric_values": "linear = nits/npl; default npl = 100; HLG peak fixed 1000 cd/m2",
+      "source_title": "zimg gamma.cpp select_transfer_function / operation.cpp use_display_referred_b67; zimg.h; ffmpeg vf_zscale.c",
+      "source_url": "https://github.com/sekrit-twc/zimg/blob/master/src/zimg/colorspace/gamma.cpp",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Source: to_linear_scale = 1000.0 / peak_luminance for ARIB_B67"
+    },
+    {
+      "rule": "When ffmpeg tonemap has no MaxCLL/mastering metadata, it assumes signal peak = 10.0 (HLG 1000 cd/m2 / REFERENCE_WHITE 100) for non-PQ input. The peak must be set by hand (peak=1000/npl) whenever npl is not 100.",
+      "numeric_values": "default peak 10 (non-PQ), 100 (PQ)",
+      "source_title": "FFmpeg colorspace.c ff_determine_signal_peak",
+      "source_url": "https://github.com/FFmpeg/FFmpeg/blob/master/libavfilter/colorspace.c",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Source comment: otherwise assume HLG with reference display peak 1000"
+    },
+    {
+      "rule": "libplacebo maps SDR white to 203 cd/m2 in display space (BT.2408 convention) and assumes a 1000 cd/m2 HLG display. Defaults: tonemapping=auto (spline), peak_detect=1 (percentile 99.995), contrast_recovery=0.3, gamut_mode=perceptual, apply_dolbyvision=1.",
+      "numeric_values": "PL_COLOR_SDR_WHITE 203; PL_COLOR_HLG_PEAK 1000; knee_default 0.4",
+      "source_title": "libplacebo colorspace.h, tone_mapping.h; FFmpeg filters doc - libplacebo",
+      "source_url": "https://github.com/haasn/libplacebo/blob/master/src/include/libplacebo/colorspace.h",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "PL_COLOR_SDR_WHITE 203.0f ... See ITU-R Report BT.2408"
+    }
+  ],
+  "pass_fail_threshold": {
+    "hard_fail": [
+      {
+        "check": "Output must be tagged and actually encoded as BT.709/BT.709/BT.709, limited range, 8-bit yuv420p for social delivery. A file still tagged arib-std-b67/bt2020 but carrying SDR pixels (or the reverse) is a hard fail because players will apply the wrong transform.",
+        "source": "Apple DV doc (set BT.709 colour properties for SDR); https://developer.apple.com/av-foundation/Incorporating-HDR-video-with-Dolby-Vision-into-your-apps.pdf"
+      },
+      {
+        "check": "No conversion at all (HLG pixels retagged or treated as BT.709) is a fail: BT.2408 says such images are desaturated with hue shifts. Measured locally: a saturated BT.2020 red patch came out RGB (199,46,27) instead of (224-252,0-26,0-32).",
+        "source": "https://www.itu.int/dms_pub/itu-r/opb/rep/R-REP-BT.2408-9-2026-PDF-E.pdf s.3.2.1; local test"
+      },
+      {
+        "check": "8-bit quantization before the colour conversion is a fail (banding).",
+        "source": "https://developer.apple.com/av-foundation/Incorporating-HDR-video-with-Dolby-Vision-into-your-apps.pdf"
+      },
+      {
+        "check": "Luma codes outside 16-235 after conversion, other than transient overshoot, fail broadcast-legal checks (EBU R103 tolerance -5%..+105%, cited in BT.2408-9 s.5.4). Social platforms do not reject on this; it is a quality check, not a platform rejection.",
+        "source": "https://www.itu.int/dms_pub/itu-r/opb/rep/R-REP-BT.2408-9-2026-PDF-E.pdf s.5.4"
+      }
+    ],
+    "soft_targets": [
+      {
+        "target": "HDR Reference White (75% HLG) -> 86-95% SDR, with ~90% as the centre value (BT.2446 Method B), and highlights compressed above it.",
+        "source": "https://www.itu.int/dms_pub/itu-r/opb/rep/R-REP-BT.2446-1-2021-PDF-E.pdf ; https://www.itu.int/dms_pub/itu-r/opb/rep/R-REP-BT.2408-9-2026-PDF-E.pdf s.7.1.3/7.7"
+      },
+      {
+        "target": "18% grey (38% HLG) -> about 42.5% SDR when reference white is anchored at 203 cd/m2 = SDR 100% (computed from BT.2100 maths, measured locally as 42.5%). BT.2390 Fig.18 uses 42.5% as the matched 18%-grey level for an SDR and an HLG camera.",
+        "source": "https://www.itu.int/dms_pub/itu-r/opb/rep/R-REP-BT.2390-12-2025-PDF-E.pdf s.5 Fig.18; local test"
+      },
+      {
+        "target": "Medium skin (45-60% HLG) should land in the normal SDR skin range after conversion (roughly 56-70% SDR with the recommended chain, measured from the ramp at 50% and 60% HLG). Judge on the vectorscope and by eye; see the skin_tone item. [uncertain mapping of real skin]",
+        "source": "https://www.itu.int/dms_pub/itu-r/opb/rep/R-REP-BT.2408-9-2026-PDF-E.pdf Table 2; local ramp"
+      }
+    ]
+  },
+  "platform_variance": "Checked 2026-11-05. YouTube (official help page 7126552, read from a search snippet, not opened in full): accepts HDR uploads in BT.2020 with PQ or HLG and auto-generates the SDR version. An optional 3D LUT can guide the SDR conversion, but a Doom9 forum report says the LUT is ignored for HLG sources (anecdotal). Meta (Feed/Reels/Stories) and TikTok: no official HLG-to-SDR conversion spec was found in this pass. Treat the platforms' own HDR handling as unknown, and deliver a converted SDR BT.709 file for ads [uncertain]. Rationale: you then control the tone map, and graphics/captions keep their SDR brand colours (BT.2408 s.9).",
+  "measurement": "Scope and targets: (1) Probe the input. HLG is confirmed when color_transfer=arib-std-b67, color_primaries=bt2020, color_space=bt2020nc and pix_fmt is yuv420p10le. (2) Calibrate the chain with synthetic HLG patches, a test the user can repeat: 10-bit narrow-range Y code = 64 + 876*E, with E = 0.38 (grey card) and 0.75 (reference white). Push them through the chain and read YAVG. Expected values with the recommended chain (npl=203, mobius param 0.5, peak 4.926): 38% HLG -> Y 109 (42.5% SDR); 75% HLG -> Y 212 (89.5% SDR); 100% HLG -> Y 235. Tolerance: +/-3 code values (about 1.4% SDR). Reference white target window: 86-95% SDR = Y 204-224. (3) On real footage, check skin on the vectorscope and the overall brightness by eye against the iPhone playback. No standard number exists for social-video average luma [uncertain]. Full measured table from the local ramp (SDR % for HLG 38/50/60/75/85/100%): A current skill chain npl=100+mobius = 57.1/72.6/81.7/92.2/96.8/100. C npl=203+mobius(0.3)+peak4.926 = 42.5/56.2/68.5/84.9/93.2/100. N npl=203+mobius(0.5)+peak4.926 = 42.5/56.2/69.4/89.5/95.9/100. D npl=203+clip = 42.5/56.2/69.4/100/100/100. B npl=100+hable = 37.9/48.9/58.4/75.8/87.2/100. E npl=203+hable+peak = 31.5/41.1/49.8/67.6/81.3/100. libplacebo default (spline, peak_detect) = 30.1/40.6/51.1/69.4/81.3/100. libplacebo bt.2390 = 42.9/55.7/67.1/84.5/94.1/100. libplacebo bt.2446a = 33.3/41.6/50.2/68.0/81.7/100. No tone map (zscale t=bt709 directly) = 57.1/75.3/93.6/clipped at code 255 from ~71% HLG. Retag only = 37.9/49.8/59.8/74.9/84.9/100.",
+  "verification_command": "1) Detect HLG and Dolby Vision: ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,pix_fmt,color_range,color_space,color_transfer,color_primaries:stream_side_data=side_data_type -of json IN.MOV  -> expect pix_fmt yuv420p10le, color_transfer arib-std-b67, color_primaries bt2020, color_space bt2020nc; side data includes a DOVI configuration record on iPhone Dolby Vision clips [uncertain exact label]. 2) Calibrate the chain on a synthetic reference-white patch (no file needed): ffmpeg -hide_banner -f lavfi -i \"nullsrc=s=256x64:d=0.2,format=yuv420p10le,geq=lum='64+876*0.75':cb=512:cr=512,setparams=color_trc=arib-std-b67:color_primaries=bt2020:colorspace=bt2020nc:range=tv\" -vf \"zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=mobius:param=0.5:desat=0:peak=4.926,zscale=t=bt709:m=bt709:r=tv,format=yuv420p,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-\" -frames:v 1 -f null -  -> expected lavfi.signalstats.YAVG=212 (verified locally). With 0.38 instead of 0.75 -> YAVG=109 (verified). 3) Check the output tags: ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt,color_range,color_space,color_transfer,color_primaries -of default=nw=1 OUT.mp4 -> expect yuv420p, tv, bt709, bt709, bt709. 4) Level sanity on real output: ffmpeg -i OUT.mp4 -vf signalstats,metadata=print:key=lavfi.signalstats.YMAX:file=- -f null -  -> YMAX <= 235 (tonemap output was clamped at 235 in tests).",
+  "perceptual_vs_measured_note": "(1) The numbers only prove that the transfer curve is placed correctly on neutral greys. Hue and saturation behaviour differs between tools in ways greys do not reveal. Locally, a skin-like HLG patch (R'G'B' 0.70/0.55/0.45) came out as RGB 218,124,102 with zscale+tonemap but 241,147,124 with libplacebo bt.2390, even though both put grey at ~42.5%. ffmpeg tonemap compresses by max(R,G,B), so bright saturated pixels are pulled down more than greys. Skin and saturated products therefore need a visual check side by side with the iPhone's own playback. (2) iPhone capture does not follow broadcast line-up: auto-exposure and Apple's processing place faces and whites wherever the scene puts them. The 75% and 38% anchors are calibration points for the chain, not proof that a given clip is exposed 'correctly' [uncertain how far iPhone exposure deviates]. (3) A brighter mapping (npl=100) can look 'punchier' on a phone in daylight but lifts mid-tones about 15 points (grey 57% vs 42.5%), so skin looks pale or flat and highlights roll off early. Measured and perceived judgements can disagree here, so decide with the reference frame. (4) Dolby Vision 8.4 per-frame metadata is used by Apple players for display adaptation. ffmpeg's zscale/tonemap ignores it, while libplacebo (apply_dolbyvision=1) may apply it. The same clip can therefore look different in Photos/QuickTime and in the ffmpeg render; compare on the same SDR display.",
+  "ffmpeg_implementation": {
+    "recommended_cpu_chain": "-vf \"zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=mobius:param=0.5:desat=0:peak=4.926,zscale=t=bt709:m=bt709:r=tv,format=yuv420p\"  -> 75% HLG lands at 89.5% SDR (BT.2446 Method B target ~90%), 18% grey at 42.5%, HLG 100% at 100%. Measured locally on ffmpeg 8.1.2. Optional: add dither=error_diffusion to the last zscale to reduce 8-bit banding (dither types none/ordered/random/error_diffusion); its effect was not measured here [uncertain benefit].",
+    "why_npl_203": "zimg linear = nits/npl, with HLG fixed at 1000 cd/m2 and gamma 1.2. npl=203 makes HDR Reference White = linear 1.0 = SDR peak before the tone map, which is the inverse of BT.2408 s.5.1.3.3 (100% SDR <-> 75% HLG, gain 0.203). The tone map then pulls white down to ~90% and compresses 203-1000 cd/m2 above it. peak must equal 1000/npl = 4.926, because ffmpeg tonemap otherwise assumes 10. Without peak, HLG 100% only reaches 98.6% (Y 232); mid-tones are unchanged.",
+    "tuning_knobs": "mobius param (j, linear knee in units where 1.0 = reference white): 0.3 -> ref white 84.9%; 0.5 -> 89.5%; 0.6 -> 91.8% (all measured). tonemap=clip at npl=203 = hard clip at reference white (ref white 100%, everything above lost); BT.2408 allows this only for tightly controlled footage. hable/reinhard lower the mid-tones (hable at npl=203: grey 31.5%, ref white 67.6%); hable is filmic and darker. desat=0 disables highlight desaturation (the default 2.0 desaturates pixels whose luma exceeds 2.0 linear units).",
+    "current_skill_chain_assessment": "escopos.py TONEMAP_HLG and the earlier 29/10 chain use npl=100 + mobius (default j=0.3). Measured: 18% grey -> 57.1% SDR, 75% ref white -> 92.2%, medium skin 45-60% HLG -> ~66-82% SDR. The reference white placement is inside the BT.2408 range, but mid-tones and skin are about 15 points brighter than the BT.2390/BT.2446 anchors (42.5% grey). This is the absolute-nits mapping (26 cd/m2 grey shown at 26 cd/m2), which BT.2408 does not recommend for a 100 cd/m2 SDR target. Switching to npl=203 + mobius param 0.5 + peak 4.926 keeps reference white near 90% and puts mid-tones at the standard level.",
+    "gpu_libplacebo_chain": "-vf \"libplacebo=tonemapping=bt.2390:peak_detect=0:contrast_recovery=0:colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv:format=yuv420p\"  -> measured ref white 84.5%, grey 42.9%, and better gamut handling (gamut_mode=perceptual soft-clips instead of hard RGB clipping; saturated red 252,26,32 vs zscale 224,0,0). Requires a Vulkan device (worked on this machine). libplacebo DEFAULTS (tonemapping=auto=spline, peak_detect=1) measured much darker on the ramp: grey 30.1%, ref white 69.4%. Peak detection makes the result depend on frame content, so do not rely on defaults. apply_dolbyvision=1 by default applies the iPhone DV 8.4 RPU if the decoder exports it; set apply_dolbyvision=0 to treat the clip as plain HLG for reproducible results [uncertain effect size on iPhone clips; not tested on a real DV file].",
+    "zscale_option_notes": "zscale: t/transfer, p/primaries, m/matrix, r/range, npl (nominal peak luminance, default NaN -> zimg 100), agamma (allow approximate gamma, default 1; with 1, zimg applies the HLG OOTF per RGB channel; agamma=0 uses the BT.2100 luminance-based OOTF; measured difference on a skin-like patch: 218,124,102 vs 213,132,113). Input tags must be present; tin=arib-std-b67:pin=bt2020:min=bt2020nc:rin=tv can force them. Docs: https://ffmpeg.org/ffmpeg-filters.html#zscale",
+    "tonemap_option_notes": "tonemap: tonemap=none|linear|gamma|clip|reinhard|hable|mobius (default none), param, desat (default 2), peak (default 0 = taken from MaxCLL / mastering metadata, else 10 for HLG/non-PQ). Needs float linear input. Docs: https://ffmpeg.org/ffmpeg-filters.html#tonemap-1 ; source https://github.com/FFmpeg/FFmpeg/blob/master/libavfilter/vf_tonemap.c",
+    "libplacebo_option_notes": "libplacebo: tonemapping auto|clip|st2094-40|st2094-10|bt.2390|bt.2446a|spline|reinhard|mobius|hable|gamma|linear; tonemapping_param; peak_detect (default 1), percentile (99.995), smoothing_period (20); contrast_recovery (0.3); gamut_mode clip|perceptual(default)|relative|saturation|absolute|desaturate|darken|warn|linear; dithering (blue default); apply_dolbyvision (1). Docs: https://ffmpeg.org/ffmpeg-filters.html#libplacebo",
+    "build_requirements": "zscale needs --enable-libzimg; libplacebo needs --enable-libplacebo plus a Vulkan device at runtime; tonemap_opencl / tonemap_vaapi are hardware alternatives. The local gyan.dev 8.1.2 full build has zscale, tonemap, libplacebo (Vulkan works), tonemap_opencl and tonemap_vaapi. There is no 'tonemapx' filter in this build."
+  },
+  "failure_symptom_to_cause_map": [
+    {
+      "symptom": "Whole image grey, flat, desaturated; reds/greens dull; looks 'washed out'",
+      "cause": "HLG BT.2020 pixels displayed or encoded as BT.709 with no conversion (retag/format only), or the player ignoring the HLG tag",
+      "fix": "Run the HLG->SDR chain (zscale linear + tonemap + BT.709) and tag the output bt709"
+    },
+    {
+      "symptom": "Image very bright, highlights clipped hard to white, sky and windows blown, Y piles at the top",
+      "cause": "zscale straight to t=bt709 with no tone map (HLG above ~71% clips to code 255, measured), or tonemap=clip with npl=100",
+      "fix": "Linearize to float and apply tonemap (mobius/bt.2390) with the correct peak"
+    },
+    {
+      "symptom": "Skin and mid-tones too bright and pale but whites OK",
+      "cause": "npl=100 (absolute-nits mapping): grey card at 57% instead of ~42.5%",
+      "fix": "npl=203 + tonemap peak=4.926 (mobius param 0.5)"
+    },
+    {
+      "symptom": "Whole image dull/dark, whites grey at ~68-76%",
+      "cause": "hable curve (darkens everything), or libplacebo defaults (spline + peak detection)",
+      "fix": "Use mobius/bt.2390, or disable peak_detect and pick bt.2390; set peak=1000/npl"
+    },
+    {
+      "symptom": "Top whites never reach full white (Y stops ~232)",
+      "cause": "npl changed but tonemap peak left at its default of 10",
+      "fix": "peak=1000/npl (4.926 for npl=203)"
+    },
+    {
+      "symptom": "Brightness pumping between shots or during a pan",
+      "cause": "libplacebo peak_detect=1 (dynamic, with a 20-frame smoothing period) reacting to scene content",
+      "fix": "peak_detect=0 for consistent, repeatable results"
+    },
+    {
+      "symptom": "Banding in skies and gradients after conversion",
+      "cause": "Quantized to 8-bit before the colour conversion, or no dithering",
+      "fix": "Keep gbrpf32le/10-bit through the tone map; format=yuv420p last; libplacebo dithering=blue (default) or zscale dither"
+    },
+    {
+      "symptom": "Saturated reds/greens turn flat blobs with no texture, or shift hue",
+      "cause": "Hard RGB clipping of BT.2020 colours outside BT.709 (zscale p=bt709 + clip), with tonemap scaling by max(RGB)",
+      "fix": "libplacebo gamut_mode=perceptual, or check by eye; reduce saturation in the grade before output"
+    },
+    {
+      "symptom": "Halo/ringing around high-contrast edges after libplacebo",
+      "cause": "contrast_recovery default 0.3 (adds back high-frequency detail)",
+      "fix": "contrast_recovery=0"
+    },
+    {
+      "symptom": "Output looks right in VLC but wrong in Instagram/WhatsApp, or the reverse",
+      "cause": "Output still tagged arib-std-b67/bt2020, or untagged; the app guesses",
+      "fix": "Tag the output with -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv and verify with ffprobe"
+    }
+  ],
+  "common_errors": [
+    "Treating HLG as BT.709 because 'HLG is backward compatible'. That compatibility is partial and only on BT.2020 SDR displays (BT.2390 s.6.4). On scopes the waveform looks plausible (75% HLG reads ~75%), but the vectorscope shows chroma collapsed toward the centre.",
+    "Using npl=100 copied from PQ/HDR10 recipes. For HLG in zimg, npl=100 means reference white = linear 2.03, so mid-tones run hot (grey 57%).",
+    "Changing npl without changing tonemap peak. ffmpeg assumes peak 10 when no metadata is present, so the curve shifts and the top end never reaches 100% (HLG 100% -> 98.6% at npl=203 without peak).",
+    "Leaving tonemap at its default 'none'. It only desaturates and does not compress highlights.",
+    "Measuring levels or skin on the HLG source with SDR targets (16-235, skin percentages). Measure after the conversion.",
+    "Putting text/graphics in before the conversion. They get tone-mapped and their brand colours shift. Composite after.",
+    "Relying on libplacebo defaults (auto=spline + peak detection + contrast recovery). These were measured ~12 points darker at mid-grey than the bt.2390 setting, and the result changes with frame content."
+  ],
+  "common_practice_unsourced": [
+    "The recipe zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p circulates in blogs, Stack Exchange answers and open-source tools (e.g. the browser-use/video-use helper, per a third-party code summary). It originates from PQ/HDR10 movie conversion. No primary source specifies npl=100 or hable for HLG.",
+    "'Mobius looks more natural than hable for phone footage' is a preference recorded in an earlier project (29/10). It is consistent with the ffmpeg doc's description (mobius retains contrast and colours for in-range material), but it is a taste judgement, not a standard.",
+    "Some guides suggest npl=291 for HLG. 291 cd/m2 comes from BT.2446 Method B (HLG decoded at Lw=291, gamma ~1.03). zimg's npl is a scale with gamma fixed at 1.2, not a display Lw, so npl=291 does not reproduce Method B (it puts reference white at 203/291 = 0.70 linear = ~86% SDR before any tone map).",
+    "Turning off HDR Video on the iPhone to avoid the problem is widely advised by app vendors (e.g. Everfit help). It avoids the conversion but loses highlight latitude. Apple instead recommends HLG/HEVC 10-bit sharing.",
+    "Converting with Apple's own AVFoundation export (or Photos 'Most compatible') is claimed to give the best SDR. Apple says AVFoundation tone mapping is automatic but does not publish the curve, so the ffmpeg chain cannot be matched to it numerically."
+  ],
+  "conflicts": [
+    {
+      "topic": "Where HDR Reference White should land in SDR",
+      "side_a": "BT.2408-9 s.7.7: ~95% SDR in live production (using super-whites for highlights); s.7.1.3: as low as 86%",
+      "side_b": "BT.2446-1 Method B: ~90% SDR (graded SDR diffuse white is often ~90%); BT.2408 Annex 9 (Philips): 91-100% SDR; the inverse of direct mapping / a linear 2.03 down-mapper puts it at 100%",
+      "resolution": "All are inside 86-100%. For social SDR with captions, target ~90% (BT.2446 B), which leaves headroom for highlights."
+    },
+    {
+      "topic": "Linear (hybrid-linear) vs non-linear down-mapping",
+      "side_a": "BT.2408 Annex 9/10 (NBCUniversal approach B): linear scaling plus a knee, for SDR viewed at ~203 cd/m2 (BT.1886 latitude)",
+      "side_b": "BT.2408 s.5.2: on a reference 100 cd/m2 SDR display the linear down-mapper gives darker mid-tones; non-linear with an OOTF adjustment is preferred",
+      "resolution": "Phones are viewed in bright surroundings (Apple TN3145 cites ~314 lux typical indoor), which favours the linear/203 approach, but the reference grading condition is 100 cd/m2 [uncertain which matches social viewing better]."
+    },
+    {
+      "topic": "Scene-light vs display-light conversion",
+      "side_a": "BT.2408-2 (2019) s.7.2: scene-light conversion to SDR is recommended for shading when cameras only provide an HDR output",
+      "side_b": "BT.2408-9 s.5.2: display-light is usually preferred for down-mapping; scene-light is no longer widely used",
+      "resolution": "For edited deliverables, use display-light (what zscale/libplacebo do)."
+    },
+    {
+      "topic": "libplacebo default vs zscale+mobius results",
+      "side_a": "libplacebo defaults (spline, peak detect) gave grey 30%, ref white 69% on a static ramp",
+      "side_b": "zscale npl=203 + mobius gave grey 42.5%, ref white 85-90%",
+      "resolution": "Both are valid implementations; the BT.2408/BT.2446 anchors favour the latter. The libplacebo result depends on content because of peak detection, so the static-ramp numbers may not represent real footage [uncertain]."
+    },
+    {
+      "topic": "Should the OOTF gamma be on luminance or per channel",
+      "side_a": "BT.2100 Note 5e: the reference EOTF applies gamma to luminance",
+      "side_b": "ffmpeg zscale default agamma=1 applies the 1.2 power per RGB channel (BT.2100 notes legacy displays approximate this)",
+      "resolution": "Use agamma=0 for spec-exact hue; the measured difference on a skin-like patch was ~5-11 code values per channel."
+    }
+  ],
+  "source_currency": "BT.2408-9 (03/2026): current, newest revision. The 2019 -2 edition was read too; levels in Tables 1/2 are unchanged, but the down-mapping guidance moved toward display-light. BT.2100-3 (02/2025): current. BT.2390-12 (2025): current. BT.2446-1 (2021): current as far as found. Apple TN3145: revised 2023-12-12, current. Apple DV PDF: 2021, still linked from TN3145. FFmpeg/zimg/libplacebo sources: git master fetched 2026-11-05, matching the local ffmpeg 8.1.2 option list (verified with ffmpeg -h filter=...). YouTube help: seen only via search snippet on 2026-11-05.",
+  "uncertain": [
+    "pass_fail_threshold",
+    "platform_variance",
+    "measurement",
+    "verification_command",
+    "perceptual_vs_measured_note",
+    "ffmpeg_implementation",
+    "conflicts"
+  ]
+}

@@ -40,6 +40,7 @@ Skills de otimização (são comandos de um arquivo só):
 
 ```bash
 cp otimizacao-campanhas/*.md ~/.claude/commands/
+cp -R otimizacao-campanhas/executora-ai-chrome ~/.claude/commands/   # referências por plataforma da /executora-ai-chrome
 ```
 
 Skills de design (são pastas com scripts e referências):

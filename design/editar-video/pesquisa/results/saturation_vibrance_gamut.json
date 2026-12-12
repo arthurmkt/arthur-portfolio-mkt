@@ -1,0 +1,403 @@
+{
+  "item_name": "Saturation vs vibrance, saturation vs luminance, chroma limits / gamut legality, oversaturation risks",
+  "summary": "Saturation scales all chroma uniformly. Vibrance-type controls (Adobe Vibrance, Resolve Color Boost, ffmpeg vibrance) boost low-saturation pixels more than already-saturated ones, and Adobe's version spares magenta-to-orange (skin) hues. Y'CbCr saturation changes leave luma unchanged, so a saturated colour in bright highlights or deep shadows easily decodes to R'G'B' values above 100% or below 0% while the luma waveform still looks legal; this is the classic RGB gamut error. EBU R 103 v3.0 (2020) is the current citable tolerance: R, G, B and Y should stay inside 5-246 (8-bit) / 20-984 (10-bit), measured after a defined low-pass filter, with an alarm only when more than 1% of the image is out of range. For social delivery (Meta, TikTok, YouTube Shorts) no platform publishes a chroma/gamut limit and nothing is rejected, but decoders and displays hard-clip out-of-gamut values, causing hue shifts, flat posterised patches and 4:2:0 chroma bleeding on saturated reds, so the same discipline still pays off visually. Practical rules for an editor: raise colour with vibrance-type tools or curves rather than global saturation, pull saturation out of highlights/shadows with a Lum-vs-Sat operation, check RGB gamut (not just luma/BRNG), and legalise only once, at the very end.",
+  "primary_sources": [
+    {
+      "title": "EBU R 103 v3.0 Video Signal Tolerance in Digital Television Systems (May 2020)",
+      "url": "https://tech.ebu.ch/files/live/sites/tech/files/shared/r/r103v3_0.pdf",
+      "evidence_strength": "official_standard",
+      "date_or_version": "v3.0, May 2020 (current per tech.ebu.ch/publications/r103, checked 2026-11-05); full text extracted and read"
+    },
+    {
+      "title": "EBU R 103 publication page and v3.0 vs v2.0 changelog",
+      "url": "https://tech.ebu.ch/publications/r103/changelog",
+      "evidence_strength": "official_standard",
+      "date_or_version": "v3.0 2020; v2.0 2016; v1.1 2000"
+    },
+    {
+      "title": "DaVinci Resolve 15 Reference Manual, Color section (Blackmagic Design; mirror)",
+      "url": "https://ltbits.github.io/davinci-resolve-manuals/DR15/DR15-RM-08-Color.pdf",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "DaVinci Resolve 15 (2018); sections Broadcast Safe, Camera Raw Color Boost/Saturation, Primaries Saturation/Lum Mix, Curves Lum vs Sat / Sat vs Sat, Soft Clip"
+    },
+    {
+      "title": "Adobe After Effects Help: Vibrance effect (Adobe manual text, third-party mirror)",
+      "url": "https://www.manualsdir.com/manuals/753844/adobe-after-effects.html?page=632",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "After Effects CC 2014/2015-era manual; Vibrance is based on Photoshop's Vibrance adjustment (same algorithm family as Lumetri Vibrance [uncertain])"
+    },
+    {
+      "title": "FFmpeg Filters Documentation (signalstats, vibrance, vectorscope, eq)",
+      "url": "https://ffmpeg.org/ffmpeg-filters.html",
+      "evidence_strength": "official_doc",
+      "date_or_version": "ffmpeg.org master docs fetched 2026-11-05; options cross-checked against local ffmpeg 8.1.2 (-h filter=...)"
+    },
+    {
+      "title": "Larry Jordan - Saturation vs. Vibrance. What's the Difference for Video? (2024-08-17)",
+      "url": "https://larryjordan.com/articles/saturation-vs-vibrance-whats-the-difference-for-video/",
+      "evidence_strength": "practitioner",
+      "date_or_version": "2024-08-17"
+    },
+    {
+      "title": "Larry Jordan - Premiere Pro CC: What Does the Video Limiter Do?",
+      "url": "https://larryjordan.com/articles/premiere-pro-cc-what-does-the-video-limiter-do/",
+      "evidence_strength": "practitioner",
+      "date_or_version": "2016-01-10 (Premiere CC 2015.1); may be outdated"
+    },
+    {
+      "title": "Mark Meyer - Analyzing Photoshop Vibrance and Saturation (scatter-plot measurements)",
+      "url": "https://www.photo-mark.com/notes/analyzing-photoshop-vibrance-and-saturation/",
+      "evidence_strength": "practitioner",
+      "date_or_version": "undated, Photoshop CS4 era (~2009) [uncertain]"
+    },
+    {
+      "title": "Patrick Inhofer, Mixing Light - Understanding how Color Boost works in DaVinci Resolve",
+      "url": "https://mixinglight.com/color-tutorial/deconstructing-color-boost-in-davinci-resolve",
+      "evidence_strength": "practitioner",
+      "date_or_version": "2019-03-29 (updated 2019-05-15)"
+    },
+    {
+      "title": "Robbie Carman, Mixing Light - RGB Gamut Errors Part 1: A Broadcast Colorist's Nemesis",
+      "url": "https://mixinglight.com/color-tutorial/rgb-gamut-errors-part-1-a-broadcast-colorists-nemesis",
+      "evidence_strength": "practitioner",
+      "date_or_version": "2015-05-17 (Mixing Light has since suspended operations)"
+    },
+    {
+      "title": "Mary C. Gruszka, TV Tech - HD Tips & Techniques: Avoiding the 'Color Police'",
+      "url": "https://www.tvtechnology.com/news/hd-tips-techniques-avoiding-the-color-police",
+      "evidence_strength": "practitioner",
+      "date_or_version": "2006-07-12 (background on RGB vs Y'CbCr gamut; analog-era details outdated)"
+    },
+    {
+      "title": "YouTube Help - Recommended upload encoding settings (SDR color space table)",
+      "url": "https://support.google.com/youtube/answer/1722171",
+      "evidence_strength": "platform_official",
+      "date_or_version": "read via search-result summary 2026-11-05 [uncertain: page not fully opened]"
+    },
+    {
+      "title": "Van Hurkman, Color Correction Handbook 2nd ed. (Peachpit) - publisher listing showing Ch. 10 'Quality Control and Broadcast Safe'",
+      "url": "https://www.informit.com/store/color-correction-handbook-professional-techniques-for-9780321929662",
+      "evidence_strength": "practitioner",
+      "date_or_version": "2nd ed., published 2013-11-19; only the TOC was accessible, chapter text NOT read [uncertain]"
+    },
+    {
+      "title": "Local verification runs (ffmpeg 8.1.2 full build; smptehdbars, testsrc2, flat skin-tone patch)",
+      "url": "local: scratchpad/gamut.sh",
+      "evidence_strength": "practitioner",
+      "date_or_version": "2026-11-05, ffmpeg 8.1.2"
+    }
+  ],
+  "applies_to_source_type": "All SDR deliverables. iPhone SDR (Rec.709) and screen recordings: directly. iPhone HLG, Apple Log and camera log: only AFTER the input/output transform to Rec.709 (R 103 v3.0 expects HDR-to-SDR conversion to leave some colours outside Nominal but inside Preferred range). AI-generated video and stock are often pre-saturated and graphic-like, so they are the most likely to carry RGB gamut errors and 4:2:0 chroma bleeding on pure reds/magentas. Motion graphics/text built in RGB are legal by construction but can go out of gamut after Y'CbCr saturation boosts or chroma-subsampled encoding.",
+  "pipeline_stage_and_order": "ingest/conform -> input transform (log/HLG to working space; tag/confirm BT.709 matrix) -> denoise (chroma noise first, because saturation boosts amplify it) -> primaries (exposure/contrast/white balance FIRST, because contrast and highlight placement decide which pixels go out of gamut; any saturation trim here is small and global) -> secondaries (vibrance/Color Boost, Hue-vs-Sat, Lum-vs-Sat to pull saturation out of highlights and shadows, Sat-vs-Sat to tame only the most saturated pixels) -> look (creative saturation) -> graphics/text -> captions -> output transform -> gamut check + soft clip/legalise ONCE, as the last image operation -> encode (4:2:0 subsampling happens here, so repeat the check on the encoded file). Why: R 103 v3.0 advises not to legalise before all signal processing is done, because legalisers create artefacts; the Resolve manual says Broadcast Safe hard-clips with no soft roll-off and should be paired with Soft Clip; graphics added after the check can re-introduce errors.",
+  "rules": [
+    {
+      "rule": "Keep R, G, B and Y within the EBU R 103 Preferred range; anything outside is a gamut error.",
+      "numeric_values": "8-bit 5-246 (nominal 16-235); 10-bit 20-984 (nominal 64-940); 12-bit 80-3936; total video signal range 8-bit 1-254, 10-bit 4-1019. About -5% to +105% of nominal.",
+      "source_title": "EBU R 103 v3.0 Video Signal Tolerance in Digital Television Systems (May 2020)",
+      "source_url": "https://tech.ebu.ch/files/live/sites/tech/files/shared/r/r103v3_0.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "RGB and Y should not normally exceed Preferred Min/Max (paraphrase, Annex 1)."
+    },
+    {
+      "rule": "For pre-produced and graded material, follow the nominal limits closely; the preferred-range headroom is meant for live excursions and HDR-to-SDR conversion.",
+      "numeric_values": "Target 16-235 (8-bit) / 64-940 (10-bit) for graded content; 5-246 / 20-984 is tolerance only.",
+      "source_title": "EBU R 103 v3.0 Video Signal Tolerance in Digital Television Systems (May 2020)",
+      "source_url": "https://tech.ebu.ch/files/live/sites/tech/files/shared/r/r103v3_0.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "the nominal limits contained in this document should be followed closely"
+    },
+    {
+      "rule": "Low-pass filter the signal before measuring gamut, so transient overshoots and noise do not trigger errors.",
+      "numeric_values": "Horizontal quarter-band FIR 1/16,2/16,3/16,4/16,3/16,2/16,1/16; vertical half-band 1/4,1/2,1/4.",
+      "source_title": "EBU R 103 v3.0 Video Signal Tolerance in Digital Television Systems (May 2020)",
+      "source_url": "https://tech.ebu.ch/files/live/sites/tech/files/shared/r/r103v3_0.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "Quarter-band horizontal and half-band vertical filter recommended (paraphrase)."
+    },
+    {
+      "rule": "Flag an out-of-gamut occurrence only when the error exceeds 1% of the image (active picture only).",
+      "numeric_values": "> 1% of image area",
+      "source_title": "EBU R 103 v3.0 Video Signal Tolerance in Digital Television Systems (May 2020)",
+      "source_url": "https://tech.ebu.ch/files/live/sites/tech/files/shared/r/r103v3_0.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "only after the error exceeds 1% of the image"
+    },
+    {
+      "rule": "Use gamut legalisers with caution and never before all other processing is finished.",
+      "numeric_values": "n/a (ordering rule: legalise last)",
+      "source_title": "EBU R 103 v3.0 Video Signal Tolerance in Digital Television Systems (May 2020)",
+      "source_url": "https://tech.ebu.ch/files/live/sites/tech/files/shared/r/r103v3_0.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "advisable not to legalise video signals before all signal processing"
+    },
+    {
+      "rule": "Y'CbCr manipulation can produce combinations that de-matrix to R, G or B outside 0-100%, so RGB must be checked separately from luma/chroma.",
+      "numeric_values": "R, G, B each 0-100% of nominal range",
+      "source_title": "EBU R 103 v3.0 Video Signal Tolerance in Digital Television Systems (May 2020)",
+      "source_url": "https://tech.ebu.ch/files/live/sites/tech/files/shared/r/r103v3_0.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "YUV changes can de-matrix to illegal RGB outside 0-100% (paraphrase)."
+    },
+    {
+      "rule": "Global Saturation scales every colour equally. Vibrance affects less-saturated colours more and protects skin tones; magenta-to-orange hues are affected less by Vibrance.",
+      "numeric_values": "n/a (qualitative algorithm description)",
+      "source_title": "Adobe After Effects Help: Vibrance effect (Adobe manual text, third-party mirror)",
+      "source_url": "https://www.manualsdir.com/manuals/753844/adobe-after-effects.html?page=632",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "clipping is minimized as colors approach full saturation"
+    },
+    {
+      "rule": "Resolve Color Boost is the vibrance-type control (raises low-saturation regions); Saturation is the uniform control.",
+      "numeric_values": "Color Boost and (Camera Raw) Saturation: range -100 to +100, 0 = unity (Resolve 15 manual).",
+      "source_title": "DaVinci Resolve 15 Reference Manual, Color section (Blackmagic Design; mirror)",
+      "source_url": "https://ltbits.github.io/davinci-resolve-manuals/DR15/DR15-RM-08-Color.pdf",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "naturalistically raise the saturation of regions of low saturation"
+    },
+    {
+      "rule": "Use the Lum vs Sat curve to fix QC violations caused by saturation in highlights or shadows, with a smooth falloff instead of a global cut.",
+      "numeric_values": "n/a",
+      "source_title": "DaVinci Resolve 15 Reference Manual, Color section (Blackmagic Design; mirror)",
+      "source_url": "https://ltbits.github.io/davinci-resolve-manuals/DR15/DR15-RM-08-Color.pdf",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "a great curve to use to solve QC violations"
+    },
+    {
+      "rule": "Use Sat vs Sat (right-hand control points) to desaturate only the most saturated pixels for conservative QC, leaving similar hues at lower saturation untouched; left-hand points build custom vibrance.",
+      "numeric_values": "n/a",
+      "source_title": "DaVinci Resolve 15 Reference Manual, Color section (Blackmagic Design; mirror)",
+      "source_url": "https://ltbits.github.io/davinci-resolve-manuals/DR15/DR15-RM-08-Color.pdf",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Desaturate only the most over-saturated parts of the picture (paraphrase)."
+    },
+    {
+      "rule": "Resolve Broadcast Safe hard-clips luma and chroma to a selected level with no soft roll-off; pair it with Soft Clip controls or a Soft Clip LUT.",
+      "numeric_values": "Presets: -20 to 120 (permissive), -10 to 110 (conservative), 0 to 100 (very conservative) IRE.",
+      "source_title": "DaVinci Resolve 15 Reference Manual, Color section (Blackmagic Design; mirror)",
+      "source_url": "https://ltbits.github.io/davinci-resolve-manuals/DR15/DR15-RM-08-Color.pdf",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "does not have an inherently soft roll-off"
+    },
+    {
+      "rule": "Soft-clipping individual RGB channels (ganging off) can legalise RGB, but too much per-channel soft clip adds an unwanted colour cast; prefer ganged.",
+      "numeric_values": "n/a",
+      "source_title": "DaVinci Resolve 15 Reference Manual, Color section (Blackmagic Design; mirror)",
+      "source_url": "https://ltbits.github.io/davinci-resolve-manuals/DR15/DR15-RM-08-Color.pdf",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Per-channel soft clip can add an unwanted cast (paraphrase)."
+    },
+    {
+      "rule": "ffmpeg signalstats SAT* values are chroma magnitude on an 8-bit scale of 0 to ~181.02; BRNG flags pixels outside legal broadcast code range, not RGB gamut.",
+      "numeric_values": "SATMIN/SATLOW/SATAVG/SATHIGH/SATMAX in [0, ~181.02]; HUEMED/HUEAVG in [0,360].",
+      "source_title": "FFmpeg Filters Documentation (signalstats, vibrance, vectorscope, eq)",
+      "source_url": "https://ffmpeg.org/ffmpeg-filters.html",
+      "evidence_strength": "official_doc",
+      "quote_or_paraphrase": "Identify pixels that fall outside of legal broadcast range."
+    },
+    {
+      "rule": "ffmpeg vibrance: positive intensity boosts saturation (weighted toward low-saturation colours); negative intensity desaturates, or alters colours if alternate=1. Default luma coefficients are BT.709.",
+      "numeric_values": "intensity -2..2 (default 0); rbal/gbal/bbal -10..10 (default 1); rlum/glum/blum default 0.212656/0.715158/0.072186.",
+      "source_title": "FFmpeg Filters Documentation (signalstats, vibrance, vectorscope, eq)",
+      "source_url": "https://ffmpeg.org/ffmpeg-filters.html",
+      "evidence_strength": "official_doc",
+      "quote_or_paraphrase": "Set strength of boost if positive value or strength of alter"
+    },
+    {
+      "rule": "YouTube treats SDR uploads as BT.709 (primaries, transfer, matrix) and assumes BT.709 when tags are missing; tag the file so saturation is not reinterpreted.",
+      "numeric_values": "colour_primaries=1, transfer=1, matrix=1 (H.273 BT.709)",
+      "source_title": "YouTube Help - Recommended upload encoding settings",
+      "source_url": "https://support.google.com/youtube/answer/1722171",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "[uncertain] paraphrase from search summary; page not fully opened"
+    }
+  ],
+  "pass_fail_threshold": {
+    "hard_limits": [
+      {
+        "limit": "Social platforms: no rejection for saturation/gamut on Meta Feed/Reels/Stories, TikTok or YouTube Shorts; no published chroma limit found.",
+        "source": "Search of YouTube Help (1722171) and third-party Meta spec guides, 2026-11-05 [uncertain: absence of evidence]"
+      },
+      {
+        "limit": "Broadcast/QC delivery: RGB and Y inside R 103 Preferred range (8-bit 5-246, 10-bit 20-984); alarm when >1% of active image after the R 103 filter; never exceed total range 1-254 / 4-1019.",
+        "source": "https://tech.ebu.ch/files/live/sites/tech/files/shared/r/r103v3_0.pdf"
+      },
+      {
+        "limit": "Broadcaster-specific specs can be stricter (e.g. PBS/NETA hard-limits GBR to 0-700 mV); check each network's delivery spec.",
+        "source": "https://www.netaonline.org/sites/default/files/uploads/Programming%20PDFs/neta_technical-requirements_2022_1.pdf [uncertain: seen only as a forum quote in search results, not opened]"
+      }
+    ],
+    "soft_targets": [
+      {
+        "target": "Graded/pre-produced material: aim for nominal 16-235 / 64-940 in R, G, B and Y, i.e. ~0% out-of-gamut pixels after filtering; use the 5-246 headroom only as tolerance.",
+        "source": "https://tech.ebu.ch/files/live/sites/tech/files/shared/r/r103v3_0.pdf"
+      },
+      {
+        "target": "100% BT.709 primaries/secondaries reach signalstats SATMAX ~112-133 (green/magenta 133.4); 75% bars peak at ~100. SATMAX above ~134 (8-bit) cannot be legal RGB at any luma; below it legality depends on luma, so SATMAX is a screen, not a pass/fail.",
+        "source": "Derived from BT.709 matrix arithmetic + ffmpeg signalstats definition; verified locally on smptehdbars (SATMAX 114 at eq sat 1.0, 132 at 1.3, 181 at 2.0)"
+      },
+      {
+        "target": "Keep global saturation boosts to about +20% or less; with people in frame, use small-to-medium vibrance instead (aesthetic).",
+        "source": "https://larryjordan.com/articles/saturation-vs-vibrance-whats-the-difference-for-video/ (practitioner)"
+      },
+      {
+        "target": "Skin should stay on or near the vectorscope skin-tone line after any saturation change (aesthetic check).",
+        "source": "[uncertain] common practice; no primary source opened"
+      }
+    ]
+  },
+  "platform_variance": "Checked 2026-11-05. YouTube (incl. Shorts): SDR is BT.709; untagged uploads are assumed BT.709; unsupported colour spaces are converted to BT.709 by pixel-value mapping (support.google.com/youtube/answer/1722171, via search summary [uncertain]). Meta Feed/Reels/Stories: no official Meta page found stating a video colour space or chroma limit; third-party 2026 guides recommend Rec.709 export and report colour shifts when Rec.2020 is uploaded; HDR support statements conflict [uncertain]. TikTok: no official gamut/colour guidance found [uncertain]. None of the three platforms rejects files for out-of-gamut colour. Instead the decoder/display clips to 0-100% RGB and the platform re-encodes to 4:2:0 at lower bitrate, which exaggerates chroma bleeding and blocking in saturated reds/magentas.",
+  "measurement": {
+    "scope": "Per frame, active picture only (exclude letterbox/pillarbox bars), on both the pre-encode master and the FINAL encoded file, with the R 103 low-pass filter applied before thresholding.",
+    "metrics": [
+      "RGB gamut: % of pixels whose de-matrixed R', G' or B' (BT.709 limited range) is < -5.02% or > 105.02% (R 103 preferred 5/246 relative to 16-235). Pass: <= 1% per frame (R 103 alarm threshold); target for graded content ~0%.",
+      "Luma/chroma code range: signalstats YMIN/YMAX (target 16-235, tolerance 5-246) and BRNG fraction (screening only).",
+      "Chroma magnitude: signalstats SATMAX/SATHIGH per frame (8-bit scale 0-181). SATMAX > ~134 = certainly illegal; a jump in SATHIGH (90th percentile) between versions indicates global oversaturation.",
+      "Skin: vectorscope (ffmpeg vectorscope) - the skin cluster's angle should not drift after vibrance/saturation changes."
+    ],
+    "tolerance": "R 103: alarm only above 1% of the image; graded masters should be essentially 0% after filtering. The band between 0-100% and the preferred limits is tolerated, not a target."
+  },
+  "verification_command": "1) RGB gamut % per frame with R 103 v3.0 thresholds and filter (tested on local ffmpeg 8.1.2; assumes BT.709 limited-range input; analysis at 8-bit yuv444p):\nffmpeg -hide_banner -v error -i IN.mp4 -vf \"scale=in_range=tv:out_range=tv,format=yuv444p,convolution=0m='1 2 3 4 3 2 1':1m='1 2 3 4 3 2 1':2m='1 2 3 4 3 2 1':0rdiv=1/16:1rdiv=1/16:2rdiv=1/16:0mode=row:1mode=row:2mode=row,convolution=0m='1 2 1':1m='1 2 1':2m='1 2 1':0rdiv=1/4:1rdiv=1/4:2rdiv=1/4:0mode=column:1mode=column:2mode=column,geq=lum='st(0,(lum(X,Y)-16)/219);st(1,(cb(X,Y)-128)/224);st(2,(cr(X,Y)-128)/224);st(3,ld(0)+1.5748*ld(2));st(4,ld(0)-0.18732*ld(1)-0.46812*ld(2));st(5,ld(0)+1.8556*ld(1));255*gt(gt(max(max(ld(3),ld(4)),ld(5)),1.0502)+lt(min(min(ld(3),ld(4)),ld(5)),-0.0502),0)':cb=128:cr=128,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-\" -f null - | awk -F= '/YAVG/{v=$2/255*100;n++;s+=v;if(v>m)m=v;if(v>1)bad++} END{printf \"frames=%d mean_oog_pct=%.3f max_oog_pct=%.3f frames_over_1pct=%d\\n\",n,s/n,m,bad}'\nPass: frames_over_1pct=0 (R 103); for graded content max_oog_pct close to 0. Local results: BT.709 testsrc2 0.03%; smptehdbars 0.29%; smptehdbars + eq=saturation=1.3 35.7%; + eq=saturation=2 42.2%; the latter after an RGB-clip round trip 0.001%.\nTo see where the errors are, replace the metadata/awk tail with '-frames:v 1 mask.png' (white = out of gamut).\n\n2) Luma/chroma code range and chroma magnitude per frame:\nffprobe -v error -f lavfi -i \"movie=IN.mp4,signalstats=stat=brng\" -show_entries frame_tags=lavfi.signalstats.YMIN,lavfi.signalstats.YMAX,lavfi.signalstats.SATMAX,lavfi.signalstats.SATHIGH,lavfi.signalstats.BRNG -of csv=p=0\nExpected: YMIN>=16 (tolerance 5), YMAX<=235 (tolerance 246), SATMAX<=~133. BRNG is a fraction of pixels (0-1); locally BRNG read 0.057 where true RGB gamut errors were 35.7%, so BRNG alone is not a gamut test.\n\n3) Vectorscope with peak envelope (skin line / saturation excursions):\nffmpeg -i IN.mp4 -vf \"format=yuv444p,vectorscope=mode=color4:envelope=peak+instant:graticule=color\" -frames:v 1 vscope.png\n\n4) Live highlight of out-of-range Y/C pixels: ffplay IN.mp4 -vf signalstats=out=brng:color=red",
+  "perceptual_vs_measured_note": "a) Y'CbCr saturation keeps luma constant, but saturated colours look brighter than grey of equal luminance (Helmholtz-Kohlrausch effect) and colourfulness rises with luminance (Hunt effect), so a 'legal' luma waveform does not mean a saturated highlight will not look hot; judge it by eye. b) RGB gamut errors are usually invisible on a monitor because the display clips them; they show up on scopes/QC (Carman, Mixing Light 2015) until a channel clips over a large area and hue shifts or flat patches appear. c) signalstats SATMAX is a single-pixel maximum driven by noise and edges; base decisions on SATHIGH (90th percentile) and the filtered gamut %. d) Skin acceptability, a 'cartoonish' look and AI-video oversaturation are perceptual. Adobe states Vibrance protects skin; Larry Jordan found +100% Saturation made skin look artificial while Vibrance did not. No metric replaces a human look at faces on a phone display. e) 4:2:0 chroma bleeding on saturated red text is weakly penalised by luma-centric metrics (PSNR/SSIM/VMAF) per vendor glossaries [uncertain]; inspect text edges at 200% zoom.",
+  "ffmpeg_implementation": {
+    "doc_url": "https://ffmpeg.org/ffmpeg-filters.html",
+    "build_notes": "Local ffmpeg 8.1.2 full (gyan.dev) has eq, hue, huesaturation, vibrance, selectivecolor, colorlevels, limiter, geq, convolution, signalstats, vectorscope, zscale. Verified with -v verbose: eq and hue run natively in YUV (no conversion inserted); vibrance and huesaturation auto-insert a yuv420p(bt709,tv)->rgb24(pc) scaler, so they clip R/G/B to 0-100% and depend on correct colour tags.",
+    "filters": [
+      {
+        "purpose": "Global saturation (uniform, luma preserved, can create RGB gamut errors)",
+        "filter": "eq=saturation=1.10 (range 0-3, default 1) or hue=s=1.1",
+        "notes": "Operates on Cb/Cr only; Y untouched. Re-check gamut after use."
+      },
+      {
+        "purpose": "Vibrance (non-uniform, spares already-saturated pixels)",
+        "filter": "vibrance=intensity=0.2..0.5",
+        "notes": "Range -2..2. Runs in RGB; the result is clipped to 0-100% so it cannot itself create RGB gamut errors, but high values clip channels (flat patches). Make sure input is tagged bt709 (encode with -colorspace bt709 or setparams=colorspace=bt709:range=tv) so the auto RGB conversion uses the right matrix [uncertain: depends on tag propagation]."
+      },
+      {
+        "purpose": "Per-hue saturation (e.g. tame reds/oranges in AI video)",
+        "filter": "huesaturation=saturation=-0.2:colors=r:strength=1:lightness=1  or  selectivecolor",
+        "notes": "huesaturation saturation range -1..1; lightness=1 preserves lightness. Runs in RGB."
+      },
+      {
+        "purpose": "Lum-vs-Sat: desaturate highlights (and shadows) to remove RGB gamut errors gracefully",
+        "filter": "format=yuv444p,geq=lum='lum(X,Y)':cb='128+(cb(X,Y)-128)*clip(1-0.5*(lum(X,Y)-180)/55,0.5,1)':cr='128+(cr(X,Y)-128)*clip(1-0.5*(lum(X,Y)-180)/55,0.5,1)'",
+        "notes": "Tested locally (runs, SATMAX reduced). Linear roll-off from Y=180 to 235 down to 50% chroma; mirror for shadows with (40-lum)/24. 8-bit expression; geq is slow but fine for short social pieces."
+      },
+      {
+        "purpose": "Final RGB legaliser (hard clip to 0-100% RGB, stricter than R 103 preferred)",
+        "filter": "scale=in_color_matrix=bt709:in_range=tv:out_range=pc,format=gbrp,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
+        "notes": "Tested: bars + eq=saturation=2 went from 42.2% to 0.001% out of gamut. Hard clip shifts hue on clipped pixels, so fix the grade first (Lum-vs-Sat) and use this only as the last safety net."
+      },
+      {
+        "purpose": "Y/C code-value clamp (NOT an RGB legaliser)",
+        "filter": "limiter=min=16:max=235:planes=1,limiter=min=16:max=240:planes=6",
+        "notes": "Tested: left 41.7% RGB gamut errors untouched. Use only to stop super-white/sub-black code values."
+      },
+      {
+        "purpose": "Measure",
+        "filter": "signalstats (SAT*, Y*, BRNG), vectorscope (envelope=peak), geq+convolution gamut mask (see verification_command)",
+        "notes": "signalstats reports 8-bit-scaled values regardless of input bit depth [uncertain for >8-bit inputs]."
+      }
+    ]
+  },
+  "failure_symptom_to_cause_map": [
+    {
+      "symptom": "Skin looks orange/sunburnt or plastic after a colour boost",
+      "cause": "Global Saturation (uniform) used instead of Vibrance/Color Boost; Adobe Vibrance specifically spares magenta-to-orange hues",
+      "fix": "Revert saturation; use vibrance (ffmpeg vibrance 0.2-0.4) or Hue-vs-Sat to lift non-skin hues; check the skin cluster on the vectorscope"
+    },
+    {
+      "symptom": "Flat, detail-less blobs in red/blue/magenta areas (flowers, LEDs, neon, logos), often with hue drifting toward yellow/pink",
+      "cause": "One RGB channel clipped at 0% or 100% (out-of-gamut values clipped by display/decoder or by an RGB-domain filter)",
+      "fix": "Reduce saturation in that hue/luma range (Sat-vs-Sat or Hue-vs-Sat) before any clip; run the gamut % check"
+    },
+    {
+      "symptom": "QC report 'RGB gamut error' while the luma waveform is inside 0-100%",
+      "cause": "Saturated colour in highlights or shadows: Y'CbCr legal but de-matrixed R/G/B outside 0-100%",
+      "fix": "Lum-vs-Sat roll-off in highlights/shadows, then soft clip; re-measure with the R 103 filter and 1% rule"
+    },
+    {
+      "symptom": "Coloured fringes / smearing around saturated red or magenta text and graphics after export",
+      "cause": "4:2:0 chroma subsampling (one chroma sample per 2x2 block) plus low-bitrate platform re-encode",
+      "fix": "Slightly desaturate pure reds in graphics, add a thin neutral outline, avoid red-on-green/blue pairs [practitioner/forum sources]"
+    },
+    {
+      "symptom": "Banding/posterisation in saturated gradients (sky, LED walls)",
+      "cause": "Saturation boost stretching chroma in 8-bit; compression quantisation",
+      "fix": "Grade in a 10/16-bit intermediate, apply saturation before downconversion, add slight grain/dither [uncertain]"
+    },
+    {
+      "symptom": "Colours look more saturated or hue-rotated on YouTube/Meta than in the editor",
+      "cause": "Wrong or missing colour tags (BT.601 vs BT.709 matrix mismatch) or Rec.2020/HLG source uploaded without SDR conversion",
+      "fix": "Tag bt709 primaries/transfer/matrix and tv range on encode; convert HDR to SDR explicitly"
+    },
+    {
+      "symptom": "After a legaliser the image has hue shifts or dark edges in highlights",
+      "cause": "Hard-clip legaliser (Broadcast Safe, RGB clip) without soft roll-off, or applied before further processing",
+      "fix": "Fix saturation in the grade, use soft clip, legalise last (R 103; Resolve manual)"
+    },
+    {
+      "symptom": "Shadows look noisy and colourful (chroma noise blotches)",
+      "cause": "Saturation boost amplifies chroma noise in low luma",
+      "fix": "Lum-vs-Sat reduction in shadows (Resolve manual) and chroma denoise before primaries"
+    }
+  ],
+  "common_errors": [
+    "Trusting the luma waveform or signalstats BRNG as a gamut test: locally BRNG read 5.7% when 35.7% of pixels were RGB out of gamut.",
+    "Using ffmpeg limiter (per-plane Y/Cb/Cr clamp) as a broadcast-safe filter; it does not fix RGB gamut (41.7% still out in the local test).",
+    "Pushing global Saturation on shots with people instead of vibrance; skin goes orange first.",
+    "Using vibrance to remove colour: Larry Jordan's test shows negative vibrance cannot fully remove colour; use saturation for desaturation.",
+    "Legalising (Video Limiter / Broadcast Safe / RGB clip) per clip and then adding grades or graphics on top, which re-creates errors; R 103 says legalise last.",
+    "Checking gamut only on the ProRes/intermediate and not on the final 4:2:0 H.264/HEVC, where subsampling creates new edge excursions.",
+    "Reading Premiere's Lumetri Scopes with 'Clamp Signal' on: it clamps only the scope display, not the video (Larry Jordan); turn it off to see true levels.",
+    "Relying on Premiere Video Limiter 'Smart Limit': observed not to change white levels (Larry Jordan, 2016; current behaviour not verified [uncertain]).",
+    "Running RGB-domain ffmpeg filters (vibrance, huesaturation) on untagged footage, so the implicit conversion uses the wrong matrix and the result reads as a hue/saturation shift."
+  ],
+  "common_practice_unsourced": [
+    "'Keep vectorscope traces inside the 75% target boxes' as a social-media rule: widely repeated, no primary source found for web delivery.",
+    "'Skin tones should sit on the skin-tone (I) line': universal practitioner rule; no primary standard opened in this research.",
+    "Numeric caps such as 'never exceed +20-30% saturation': practitioner opinion only (Larry Jordan ~20%), not a standard.",
+    "Slightly desaturating highlights for a filmic look: common, no primary source opened.",
+    "Composite/analog chroma limits (e.g. 110 IRE, -20 IRE, 120 IRE chroma): legacy NTSC practice; not applicable to file-based SDR delivery and not verified here.",
+    "Van Hurkman's handbook guidance on saturation in highlights/shadows and broadcast-safe workflow: the chapter exists (Ch. 10) but its text was not accessible, so no rules are attributed to him here."
+  ],
+  "conflicts": [
+    {
+      "topic": "Is Resolve Color Boost really 'vibrance'?",
+      "side_a": "Resolve 15 manual: Color Boost naturalistically raises low-saturation regions and is sometimes called a vibrance operation.",
+      "side_b": "Mixing Light (Inhofer, 2019): it touches every pixel and could not be reproduced with Sat-vs-Sat or keys; later parts of the series reportedly argue the vibrance label is imprecise (closer to an offset on saturation) [uncertain: later parts not opened]."
+    },
+    {
+      "topic": "How much gamut overshoot is acceptable",
+      "side_a": "EBU R 103 v3.0: tolerance up to the Preferred range (5-246 / 20-984, about -5% to +105%), alarm only above 1% of the image after filtering; graded content should follow nominal closely.",
+      "side_b": "Resolve Broadcast Safe offers -20/120, -10/110 and 0/100 IRE presets; PBS/NETA hard-limits GBR to 0-700 mV (forum quote). Broadcaster specs range from permissive to zero tolerance."
+    },
+    {
+      "topic": "Premiere's EBU R103 limiter scale",
+      "side_a": "R 103 tolerances are defined on the narrow 16-235 range as 5-246.",
+      "side_b": "An Adobe forum user reports Premiere applied 5% on full range (about -13 to 268). -13..268 in full-range RGB units equals 5..246 in narrow range, so this may be a display-unit difference rather than a bug [uncertain]."
+    },
+    {
+      "topic": "R 103 percentages across versions",
+      "side_a": "R 103 v1.1 (2000) stated RGB -5% to 105% and luminance -1% to 103%.",
+      "side_b": "R 103 v2.0/v3.0 treat Y and RGB equally with code-value ranges (5-246 for both); v1.1 remains valid only for some analogue measurements per EBU QC guidance."
+    },
+    {
+      "topic": "Does vibrance prevent clipping?",
+      "side_a": "Adobe: vibrance minimises clipping as colours approach full saturation.",
+      "side_b": "Mark Meyer's measurements: Vibrance still clips a little at the high end, and the Vibrance-panel Saturation slider also clips; 'minimised' is not 'zero'."
+    }
+  ],
+  "source_currency": "EBU R 103 v3.0 (May 2020): current (tech.ebu.ch, checked 2026-11-05); v2.0 (2016) superseded; v1.1 (2000) superseded except for some analogue use. DaVinci Resolve 15 manual (2018): superseded by the Resolve 19/20 manuals; Color Boost, Saturation, Lum vs Sat, Sat vs Sat and Broadcast Safe still exist in current Resolve, but exact ranges/presets were not re-verified [uncertain]. Adobe After Effects Vibrance text (CC 2014/2015 manual mirror): algorithm description assumed still current in Photoshop/AE/Lumetri [uncertain]; official helpx pages returned 403 to automated fetches. FFmpeg filters doc: current master, matches local 8.1.2. Larry Jordan saturation vs vibrance: 2024 (current); Video Limiter article: 2016 (possibly outdated). Mixing Light articles 2015/2019: site has suspended operations. Van Hurkman Color Correction Handbook 2nd ed. (2013/2014): not read (TOC only).",
+  "uncertain": [
+    "primary_sources",
+    "rules",
+    "pass_fail_threshold",
+    "platform_variance",
+    "perceptual_vs_measured_note",
+    "ffmpeg_implementation",
+    "failure_symptom_to_cause_map",
+    "common_errors",
+    "conflicts",
+    "source_currency"
+  ]
+}

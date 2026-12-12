@@ -1,0 +1,310 @@
+{
+  "item_name": "BT.709 legal levels (ITU-R BT.709-6 / BT.1886 code values, EBU R103 tolerances, full vs limited range)",
+  "summary": "ITU-R BT.709-6 fixes the digital code values of HD SDR video: in narrow ('limited', 'video', 'tv') range, luma and R'G'B' black sits at 16 (8-bit) / 64 (10-bit) and nominal peak at 235 / 940; Cb/Cr are centred at 128 / 512 and run 16-240 / 64-960. Codes 0 and 255 (8-bit) and 0-3 and 1020-1023 (10-bit) are reserved for SDI timing, so the full usable span is 1-254 / 4-1019. BT.1886 defines how a reference display turns those codes into light (gamma 2.4, V = (D-64)/876 for 10-bit), which is why a file whose range flag does not match its data looks crushed or washed out. EBU R103 v3.0 (2020) turns this into a QC tolerance: content may wander outside 16-235 into the 'Preferred' 5-246 (8-bit) / 20-984 (10-bit) window, but if more than 1% of the image goes beyond that window (after a prescribed low-pass filter), it counts as out-of-gamut. For an editor, the job is to keep levels inside nominal range, flag range metadata correctly, and convert full-range sources (screen recordings, some AI/stock, RGB graphics) to narrow range exactly once.",
+  "primary_sources": [
+    {
+      "title": "Recommendation ITU-R BT.709-6 (06/2015): Parameter values for the HDTV standards for production and international programme exchange",
+      "url": "https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.709-6-201506-I!!PDF-E.pdf",
+      "evidence_strength": "official_standard",
+      "date_or_version": "BT.709-6, 06/2015 (PDF opened, text extracted; items 3.4, 4.6, 4.7 read)"
+    },
+    {
+      "title": "Recommendation ITU-R BT.1886-0 (03/2011): Reference electro-optical transfer function for flat panel displays used in HDTV studio production",
+      "url": "https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.1886-0-201103-I!!PDF-E.pdf",
+      "evidence_strength": "official_standard",
+      "date_or_version": "BT.1886-0, approved 2011-03-08; ITU record lists it as in force, no later revision found (PDF opened, Annex 1 and Appendix 1 read)"
+    },
+    {
+      "title": "ITU-R BT.1886 record page",
+      "url": "https://www.itu.int/rec/R-REC-BT.1886",
+      "evidence_strength": "official_doc",
+      "date_or_version": "Status 'In force'; checked 2026-11-05 via search result"
+    },
+    {
+      "title": "EBU R 103 v3.0: Video Signal Tolerance in Digital Television Systems",
+      "url": "https://tech.ebu.ch/docs/r/r103.pdf",
+      "evidence_strength": "official_standard",
+      "date_or_version": "Version 3.0, Geneva, May 2020 (PDF opened, full text extracted: Annex 1 Table 1, filtering, 1% rule, Annex 2 range background)"
+    },
+    {
+      "title": "EBU Technical Recommendation R103-2000: Tolerances on 'Illegal' colours in television",
+      "url": "https://tech.ebu.ch/docs/r/r103v1_1.pdf",
+      "evidence_strength": "official_standard",
+      "date_or_version": "R103-2000 (v1), superseded by v2.0 (2016) and v3.0 (2020); opened to explain legacy -1%/103% luma figures still quoted in delivery specs"
+    },
+    {
+      "title": "EBU news: EBU redefines illegal colours (R103 v2.0)",
+      "url": "https://tech.ebu.ch/news/2016/06/ebu-widens-tolerance-on-illegal",
+      "evidence_strength": "official_doc",
+      "date_or_version": "2016-06-07"
+    },
+    {
+      "title": "EBU R 103 publication page and v3.0 changelog",
+      "url": "https://tech.ebu.ch/publications/r103/changelog",
+      "evidence_strength": "official_doc",
+      "date_or_version": "v3.0 vs v2.0 changes (HDR, explanation of video ranges); seen via search result only"
+    },
+    {
+      "title": "FFmpeg source: libavfilter/vf_signalstats.c (BRNG thresholds)",
+      "url": "https://raw.githubusercontent.com/FFmpeg/FFmpeg/master/libavfilter/vf_signalstats.c",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "master branch, read 2026-11-05"
+    },
+    {
+      "title": "Local ffmpeg 8.1.2 (gyan.dev full build) filter help: ffmpeg -h filter=signalstats|scale|zscale|colorspace|setparams|limiter, plus test encodes",
+      "url": "https://ffmpeg.org/ffmpeg-filters.html",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "ffmpeg 8.1.2, tested locally 2026-11-05 (ffmpeg.org itself refused connection during this research; option lists taken from local -h output)"
+    }
+  ],
+  "applies_to_source_type": "All SDR BT.709 deliverables. Inputs: iPhone SDR (H.264/HEVC, normally limited range); iPhone HLG and Apple Log only AFTER conversion to BT.709 SDR (the HLG/Log signal itself is BT.2100, not BT.709); screen recordings and RGB graphics/PNG overlays (often full range or RGB, must be mapped to 16-235); AI-generated video and stock (range flag frequently missing or wrong, must be checked); camera log (only after the output transform to Rec.709). [uncertain] which specific screen recorders and AI generators emit full-range or untagged files has not been verified per tool.",
+  "pipeline_stage_and_order": "Two places. (1) Ingest/conform: read each source's color_range/colorspace/transfer/primaries with ffprobe and confirm with signalstats that the data matches the flag (YMIN near 16 and YMAX near 235 = limited; values down to 0 and up to 255 with a 'pc' flag = full). Fix wrong flags here (setparams) or convert full->limited here (scale in_range=pc:out_range=tv) so every later filter sees one consistent range. (2) Output transform -> encode: after look, graphics, text and captions are composited (graphics are RGB/full-range and are the most common source of super-white 255 and illegal saturated colour), do the final RGB->Y'CbCr BT.709 narrow-range conversion once, then measure (signalstats + R103 gamut check) and tag the stream (range=tv, bt709 x3). EBU R103 explicitly advises not to 'legalise' before all signal processing is done, which is why any clamp/legaliser goes last, just before encode.",
+  "rules": [
+    {
+      "rule": "Narrow-range quantization for luma and R'G'B': black = 16 (8-bit) / 64 (10-bit); nominal peak = 235 / 940.",
+      "numeric_values": "8-bit: 16..235; 10-bit: 64..940. Formula D = INT[(219*E' + 16) * 2^(n-8)]",
+      "source_title": "ITU-R BT.709-6, items 3.4 and 4.6",
+      "source_url": "https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.709-6-201506-I!!PDF-E.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "Paraphrase: Black level R,G,B,Y = 16 (8-bit) / 64 (10-bit); nominal peak 235 / 940."
+    },
+    {
+      "rule": "Colour-difference (Cb, Cr) quantization: achromatic at 128 / 512; nominal peaks at 16 and 240 / 64 and 960.",
+      "numeric_values": "8-bit: 16..240 centred 128; 10-bit: 64..960 centred 512. Formula D = INT[(224*E'C + 128) * 2^(n-8)]",
+      "source_title": "ITU-R BT.709-6, items 3.4 and 4.6",
+      "source_url": "https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.709-6-201506-I!!PDF-E.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "Paraphrase: Achromatic CB,CR = 128 / 512; nominal peak CB,CR = 16 and 240 / 64 and 960."
+    },
+    {
+      "rule": "Reserved codes: 0 and 255 (8-bit) and 0-3 and 1020-1023 (10-bit) are timing references; video data uses only 1-254 / 4-1019.",
+      "numeric_values": "8-bit video data 1..254; 10-bit video data 4..1019",
+      "source_title": "ITU-R BT.709-6, item 4.7",
+      "source_url": "https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.709-6-201506-I!!PDF-E.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "Paraphrase: Video data 1 through 254 / 4 through 1019; timing reference 0 and 255 / 0-3 and 1020-1023."
+    },
+    {
+      "rule": "BT.709 luma coefficients and primaries (needed to compute R'G'B' gamut from Y'CbCr).",
+      "numeric_values": "E'Y = 0.2126 R' + 0.7152 G' + 0.0722 B'; Cb divisor 1.8556, Cr divisor 1.5748; primaries R(0.640,0.330) G(0.300,0.600) B(0.150,0.060); white D65 (0.3127,0.3290); OETF V = 1.099 L^0.45 - 0.099 (L >= 0.018), V = 4.5 L below",
+      "source_title": "ITU-R BT.709-6, items 1.2, 1.3, 1.4, 3.2, 3.3",
+      "source_url": "https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.709-6-201506-I!!PDF-E.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "Paraphrase of the parameter table values listed."
+    },
+    {
+      "rule": "Reference display EOTF: L = a * max(V + b, 0)^2.4, with 10-bit codes mapped V = (D - 64)/876, i.e. black D = 64, white D = 940.",
+      "numeric_values": "gamma 2.40; V = (D-64)/876 (10-bit); a = (Lw^(1/2.4) - Lb^(1/2.4))^2.4; b = Lb^(1/2.4)/(Lw^(1/2.4) - Lb^(1/2.4)); Appendix 1 reference setting Lw = 100 cd/m2",
+      "source_title": "ITU-R BT.1886-0, Annex 1 and Appendix 1",
+      "source_url": "https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.1886-0-201103-I!!PDF-E.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "\"For reference black, D = 64, for reference white, D = 940.\""
+    },
+    {
+      "rule": "BT.1886 does not change any BT.709 signal parameters; it only standardises the display side.",
+      "numeric_values": "n/a",
+      "source_title": "ITU-R BT.1886-0, Appendix 2",
+      "source_url": "https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.1886-0-201103-I!!PDF-E.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "Paraphrase: the Recommendation does not change signal parameters of BT.709; legacy installations unaffected."
+    },
+    {
+      "rule": "EBU R103 Table 1 ranges: Nominal Video Range, Preferred Min/Max (tolerance) and Total Video Signal Range, applied to R, G, B and the corresponding Y.",
+      "numeric_values": "8-bit: nominal 16-235, preferred 5-246, total 1-254. 10-bit: nominal 64-940, preferred 20-984, total 4-1019. 12-bit: 256-3760 / 80-3936 / 16-4079. 16-bit: 4096-60160 / 1280-62976 / 256-65279. Preferred = approx. -5% .. +105% of nominal span.",
+      "source_title": "EBU R 103 v3.0 (May 2020), Annex 1, Table 1",
+      "source_url": "https://tech.ebu.ch/docs/r/r103.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "Paraphrase: RGB and Y should not normally exceed the 'Preferred Minimum/Maximum' range."
+    },
+    {
+      "rule": "Out-of-gamut is flagged only when the error exceeds 1% of the image; signals outside the active picture are excluded.",
+      "numeric_values": "> 1% of active image area beyond Preferred Min/Max = out-of-gamut",
+      "source_title": "EBU R 103 v3.0, Annex 1, Signal Issues",
+      "source_url": "https://tech.ebu.ch/docs/r/r103.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "Paraphrase: indicate 'Out-of-Gamut' only after the error exceeds 1% of the image."
+    },
+    {
+      "rule": "Measurement filtering before gamut check: quarter-band horizontal filter and half-band vertical filter.",
+      "numeric_values": "Horizontal taps 1,2,3,4,3,2,1 (/16); vertical taps 1,2,1 (/4), intra-field for interlace",
+      "source_title": "EBU R 103 v3.0, Annex 1, Video Signal Filtering",
+      "source_url": "https://tech.ebu.ch/docs/r/r103.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "Paraphrase: quarter band horizontal plus half band vertical filter recommended."
+    },
+    {
+      "rule": "Graded/pre-produced material should follow the nominal limits closely; the Preferred range is a tolerance mainly for live production and HDR->SDR conversion.",
+      "numeric_values": "Target 16-235 / 64-940 for graded content",
+      "source_title": "EBU R 103 v3.0, Annex 1, Introduction",
+      "source_url": "https://tech.ebu.ch/docs/r/r103.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "\"the nominal limits contained in this document should be followed closely\""
+    },
+    {
+      "rule": "Do not legalise before all signal processing is finished; legalisers can create artefacts worse than the gamut errors.",
+      "numeric_values": "n/a (ordering rule)",
+      "source_title": "EBU R 103 v3.0, Annex 1, Signal Issues (same advice in R103-2000)",
+      "source_url": "https://tech.ebu.ch/docs/r/r103.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "Paraphrase: legalisers used with caution; legalise only after all processing."
+    },
+    {
+      "rule": "Full range in files (10-bit 0-1023) is allowed but must be signalled in the container; SDI cannot carry codes 0-3 and 1020-1023.",
+      "numeric_values": "File full range 10-bit 0..1023; SDI full range excludes codes whose 8 MSBs are all 0 or all 1",
+      "source_title": "EBU R 103 v3.0, Annex 2",
+      "source_url": "https://tech.ebu.ch/docs/r/r103.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "Paraphrase: Full Range file values 0-1023 shall be signalled within the file container."
+    },
+    {
+      "rule": "'Video Range', 'Limited Range', 'SMPTE Range' and 'Narrow Range' are synonyms; 'Extended Range' (10-bit 64-1019) is informal.",
+      "numeric_values": "Extended range 10-bit 64..1019 (not formally defined)",
+      "source_title": "EBU R 103 v3.0, Annex 1 Introduction and Annex 2",
+      "source_url": "https://tech.ebu.ch/docs/r/r103.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "Paraphrase: same narrow range is called Video, Limited, SMPTE or Narrow Range."
+    }
+  ],
+  "pass_fail_threshold": {
+    "hard_limits": [
+      {
+        "limit": "No video samples at reserved codes: 8-bit 0 or 255; 10-bit 0-3 or 1020-1023 (narrow-range SDI/broadcast chain). EBU R103 calls 1-254 / 4-1019 the 'Total Video Signal Range'; anything beyond may clip.",
+        "source": "ITU-R BT.709-6 item 4.7; EBU R 103 v3.0 Table 1"
+      },
+      {
+        "limit": "Out-of-gamut fail: more than 1% of the active image, after the R103 7x3 filter, has Y, R, G or B outside Preferred Min/Max (8-bit 5-246; 10-bit 20-984).",
+        "source": "EBU R 103 v3.0 Annex 1"
+      },
+      {
+        "limit": "Range flag must match data: full-range data must be signalled as full range in the container; untagged files are treated as limited by most decoders.",
+        "source": "EBU R 103 v3.0 Annex 2 (signalling requirement). Default-to-limited decoder behaviour: [uncertain] practitioner knowledge, not verified in a primary source here."
+      }
+    ],
+    "soft_targets": [
+      {
+        "target": "Graded SDR content held within nominal range: luma and RGB 16-235 (8-bit) / 64-940 (10-bit); chroma 16-240 / 64-960.",
+        "source": "ITU-R BT.709-6 item 4.6; EBU R 103 v3.0 Annex 1 ('nominal limits ... followed closely')"
+      },
+      {
+        "target": "Brief excursions into 236-246 (8-bit) super-white or 5-15 sub-black are tolerated (Preferred range) and need no correction if under 1% area.",
+        "source": "EBU R 103 v3.0 Annex 1 and Annex 2"
+      }
+    ],
+    "note": "Social platforms (Meta, TikTok, YouTube) do not publish an R103-style rejection threshold; for them the practical 'hard' failure is a range-flag mismatch (crushed or washed-out playback), not a QC rejection. [uncertain] no platform document was found in this research stating level limits."
+  },
+  "platform_variance": "[uncertain] Not researched in primary platform documentation in this item. EBU R103 and BT.709 are broadcast/production standards; Meta Feed/Reels/Stories, TikTok and YouTube Shorts publish codec/resolution specs but no luma-level legality thresholds were found. Safe common denominator: deliver 8-bit yuv420p, limited range (tv), tagged bt709 primaries/transfer/matrix. Date checked: 2026-11-05.",
+  "measurement": {
+    "scope_1_luma_chroma_extremes": "ffmpeg signalstats per frame: YMIN/YMAX/UMIN/UMAX/VMIN/VMAX are raw code values at native bit depth. Target for graded content: YMIN >= 16 and YMAX <= 235 (8-bit) or 64/940 (10-bit); U/V within 16-240 (8-bit) or 64-960 (10-bit).",
+    "scope_2_broadcast_range_fraction": "signalstats BRNG = fraction (0..1) of pixels whose Y is outside 16-235 or U/V outside 16-240, thresholds scaled by 2^(depth-8) (so 64/940/960 at 10-bit). BRNG ignores the color_range flag, so it is only meaningful on limited-range data. Target: 0 for graded content; R103-style tolerance would allow small values, but BRNG uses nominal, not Preferred, limits and has no filtering.",
+    "scope_3_r103_rgb_gamut": "Convert Y'CbCr to R'G'B' with BT.709 coefficients (forcing limited range), normalise to nominal 0..1, apply the R103 filter (horizontal 1,2,3,4,3,2,1/16, vertical 1,2,1/4), and count pixels where Y, R, G or B < -5% or > +105% (= 8-bit 5/246, 10-bit 20/984). Fail if the fraction exceeds 1% (0.01) of the active image in any frame.",
+    "scope_4_metadata": "ffprobe stream color_range must be 'tv' and color_space/color_transfer/color_primaries 'bt709' for an SDR BT.709 deliverable.",
+    "tolerance": "Nominal limits exactly (16/235, 64/940) for graded material; Preferred range (5-246 / 20-984) with 1% area allowance as the QC pass/fail line per EBU R103 v3.0."
+  },
+  "verification_command": {
+    "metadata_check": "ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt,color_range,color_space,color_transfer,color_primaries -of compact OUT.mp4  -> expected: color_range=tv|color_space=bt709|color_transfer=bt709|color_primaries=bt709",
+    "levels_per_frame": "ffmpeg -hide_banner -i OUT.mp4 -vf \"signalstats=stat=brng,metadata=print:file=levels.txt\" -f null -   then scan levels.txt: every lavfi.signalstats.YMIN >= 16, YMAX <= 235, U/V MIN >= 16, MAX <= 240 (8-bit; 64/940/960 for 10-bit), BRNG = 0 for graded content",
+    "tested_expected_output": "Tested locally (ffmpeg 8.1.2): a black-to-white RGB ramp converted with scale=out_color_matrix=bt709:out_range=tv gives YMIN=16 YMAX=235 BRNG=0 (8-bit) and YMIN=64 YMAX=940 BRNG=0 (10-bit yuv420p10le). The same ramp with out_range=pc gives YMIN=0 YMAX=255 BRNG=0.1379 (pix_fmt yuvj420p, color_range=pc).",
+    "r103_gamut_check": "Python + numpy script (tested): decode with ffmpeg -vf \"scale=out_range=tv:flags=accurate_rnd+full_chroma_int,format=yuv444p10le\" -f rawvideo -; per frame Y=(Y10-64)/876, Cb=(U10-512)/896, Cr=(V10-512)/896; R=Y+1.5748*Cr; B=Y+1.8556*Cb; G=(Y-0.2126*R-0.0722*B)/0.7152; filter each of Y,R,G,B with horizontal [1,2,3,4,3,2,1]/16 and vertical [1,2,1]/4; bad = any component < -0.05 or > 1.05; fraction = bad.mean(); fail if fraction > 0.01. Test results: legal ramp 0.0 (pass); SMPTE HD bars 0.00256 (pass, includes intentional PLUGE/super-white); bars with hue=s=1.6 saturation boost 0.405 (fail); correctly tagged full-range ramp 0.0 after forced out_range=tv (pass). Without out_range=tv the full-range file was misread as 0.059 (false fail).",
+    "reference_script_path": "pesquisa/scripts/r103check.py (usage: python r103check.py INPUT [max_frames]; prints JSON with worst_out_of_gamut_fraction and r103_flag)"
+  },
+  "perceptual_vs_measured_note": "signalstats YMAX=235 does not mean the picture looks right: if the data is limited but flagged full (pc), the numbers are 'legal' yet the player shows grey blacks and dull whites; if full-range data is flagged limited, YMIN=0/YMAX=255 and the player crushes shadows and clips highlights. Only a flag-vs-data comparison plus a visual check on a calibrated BT.1886 (gamma 2.4, ~100 cd/m2) display catches this. Conversely, small super-white specular highlights (e.g. 240-246) are R103-acceptable and usually look better than a hard clip; a legaliser that clamps them can create visible flat patches or hue shifts on saturated edges, so legaliser output must be eyeballed. Gamut errors on thin saturated text/graphics edges (high-frequency overshoot) can trip BRNG while being invisible; R103's filter exists to ignore exactly these.",
+  "ffmpeg_implementation": {
+    "doc_url": "https://ffmpeg.org/ffmpeg-filters.html (sections: scale, zscale, colorspace, setparams, limiter, signalstats)",
+    "full_to_limited_conversion": "scale=in_range=pc:out_range=tv:in_color_matrix=bt709:out_color_matrix=bt709,format=yuv420p  (tested: full-range 0-255 ramp -> YMIN=16 YMAX=235). zscale alternative: zscale=rangein=full:range=limited:matrixin=709:matrix=709 (libzimg; present in local build).",
+    "rgb_graphics_to_bt709_limited": "For RGB sources (PNG, canvas renders): scale=out_color_matrix=bt709:out_range=tv,format=yuv420p  (local -h shows out_color_matrix default 2 = unspecified, with named values bt709=1 and bt601=5; when unspecified swscale falls back to its own default matrix [uncertain: commonly BT.601], so always set out_color_matrix=bt709 explicitly).",
+    "tag_without_converting": "setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709 (changes only the frame flags; use when data is already limited but mis-tagged). Tested: this produced color_range=tv, bt709 x3 in the libx264 MP4.",
+    "encoder_tagging": "libx264: -x264-params colorprim=bt709:transfer=bt709:colormatrix=bt709 plus -color_range tv. Observed locally with ffmpeg 8.1.2 + libx264: output options -color_primaries bt709 -color_trc bt709 were NOT written to the stream when input frames carried unknown primaries/transfer (ffprobe showed unknown), while -colorspace and -color_range were written. Use setparams in the filter graph or -x264-params to be safe. [uncertain] root cause not investigated.",
+    "default_range_behaviour": "Observed locally with ffmpeg 8.1.2: converting a full-range (yuvj420p, pc) file with only -vf format=yuv420p kept the output full range (pix_fmt yuvj420p, color_range=pc, YMIN=0, YMAX=255). Range conversion must be requested explicitly with scale out_range=tv.",
+    "hard_clamp_last_resort": "limiter=min=16:max=235:planes=1 then limiter=min=16:max=240:planes=6 (8-bit; 64/940 and 64/960 for 10-bit). This clamps Y'CbCr only and does NOT fix RGB out-of-gamut; EBU R103 warns legalisers can create artefacts, so use only at the very end and only if levels are slightly over.",
+    "colorspace_filter": "AVOID for full->limited on yuvj (full-range) inputs. Tested locally: colorspace=all=bt709:range=tv:iall=bt709:irange=pc on a yuvj420p full-range ramp gave YMIN=30 YMAX=218, i.e. range compressed twice (most likely an auto-inserted format conversion already mapped pc->tv before the filter, then irange=pc compressed again [uncertain cause]). scale in_range=pc:out_range=tv and zscale rangein=full:range=limited both gave the correct 16/235 in the same test.",
+    "measurement_filter": "signalstats (stat=brng, out=brng to highlight offending pixels in the 'c' colour, default yellow): ffmpeg -i IN -vf signalstats=out=brng:c=red -c:v libx264 brng_preview.mp4",
+    "build_requirements": "scale/setparams/limiter/signalstats/colorspace are native; zscale requires libzimg (present in local 8.1.2 full build). ffmpeg.org was unreachable (connection refused) during this research, so option names were verified from the local binary's -h output."
+  },
+  "failure_symptom_to_cause_map": [
+    {
+      "symptom": "Blacks look grey/lifted and whites dull on playback; scopes show YMIN about 16, YMAX about 235",
+      "cause": "Limited-range data flagged as full range (pc), so the player stretches nothing and shows 16 as dark grey",
+      "fix": "Re-tag with setparams=range=tv (no pixel change) and re-encode/remux"
+    },
+    {
+      "symptom": "Crushed shadows and clipped highlights on playback; signalstats YMIN=0, YMAX=255, BRNG > 0",
+      "cause": "Full-range data (screen recording, RGB export, AI/stock clip) tagged or assumed limited; player clips below 16 and above 235",
+      "fix": "scale=in_range=pc:out_range=tv (convert once), then tag range=tv"
+    },
+    {
+      "symptom": "Contrast reduced twice (very flat, blacks around 30)",
+      "cause": "Double full->limited conversion (e.g. converter applied at ingest and again at export)",
+      "fix": "Audit chain; convert range exactly once and carry the correct flag between steps"
+    },
+    {
+      "symptom": "Slight colour/hue shift in skin and saturated colours after export, levels look fine",
+      "cause": "Matrix mismatch: RGB->YUV with BT.601 coefficients but tagged BT.709 (or untagged HD decoded as 601)",
+      "fix": "Set out_color_matrix=bt709 explicitly in scale and tag colorspace=bt709"
+    },
+    {
+      "symptom": "BRNG flags pixels on text edges, logos or saturated graphics while luma looks normal",
+      "cause": "Super-white graphics (RGB 255 -> Y 235 plus overshoot from scaling/sharpening) or saturated colours that de-matrix to RGB outside 0-100%",
+      "fix": "Build graphics at RGB 16-235-safe values or reduce saturation of extreme colours; check with the R103 filtered gamut test before clamping"
+    },
+    {
+      "symptom": "Banding or posterised flat patches after a 'legalise' step",
+      "cause": "Hard clamp (limiter) on highlights or chroma",
+      "fix": "Lower highlights/saturation in the grade instead; R103 allows small excursions under 1% area"
+    }
+  ],
+  "common_errors": [
+    "Trusting format=yuv420p to convert range: in ffmpeg 8.1.2 it preserved full range (yuvj420p, pc); scopes show 0-255 and BRNG > 0.",
+    "Checking only luma (16-235) and ignoring RGB gamut: a frame can have Y and Cb/Cr in range yet de-matrix to R, G or B beyond -5%/105% (EBU R103 checks R, G, B and Y). Seen as BRNG=0 but the R103 RGB check failing on saturated colours.",
+    "Running BRNG on full-range files: BRNG ignores color_range and will report large fractions (0.138 on a correctly tagged pc ramp) that are not errors in that context.",
+    "Treating 16-235 as a hard wall that must never be crossed: R103 tolerates 5-246 (8-bit) and < 1% area beyond it; clamping everything to 16-235 can cost highlight detail.",
+    "Quoting old R103-2000 figures (RGB -5%..105%, luma -1%..103%) as current; v2.0/v3.0 apply one Preferred range (approx. -5%..105%) to Y and RGB alike.",
+    "Assuming chroma uses 16-235: chroma nominal range is 16-240 (8-bit) / 64-960 (10-bit).",
+    "Legalising before graphics, captions and scaling are applied; later processing reintroduces overshoots (R103: legalise only after all processing).",
+    "Double range compression from stacking converters: tested locally, the colorspace filter with irange=pc on a yuvj420p input produced Y 30-218 instead of 16-235 (flat, milky picture; scopes show nothing near 16 or 235).",
+    "Leaving primaries/transfer untagged: observed locally that -color_primaries/-color_trc output options were not written with libx264 when frames carried unknown values."
+  ],
+  "common_practice_unsourced": [
+    "Mapping 10-bit full range as D = round(1023 * E') with chroma centred at 512 (ITU-T H.273 / BT.2100 full-range formulas) -- not verified against the primary text in this research. [uncertain]",
+    "Analogue equivalents: 0 mV black and 700 mV white map to the nominal digital range (R103 Annex 2 says this); the oft-quoted gamut limits in mV (-35 mV / 735 mV RGB, -7 mV / 721 mV luma) derive from R103-2000 percentages and are not stated in mV in v3.0.",
+    "Platforms (Meta, TikTok, YouTube) expect limited-range BT.709 8-bit and treat untagged H.264 as limited/BT.709 -- widely assumed by editors, no platform document located. [uncertain]",
+    "Many delivery specs (broadcaster QC sheets) still cite R103 with luma -1%..103% and RGB -5%..105%; follow the specific delivery spec when one exists.",
+    "Keeping graded SDR peaks around 235 (100%) and blacks at 16 (0%) with no deliberate use of super-whites for web delivery."
+  ],
+  "conflicts": [
+    {
+      "topic": "Luma tolerance",
+      "side_a": "EBU R103-2000 (v1): luminance should stay within -1% to 103%, RGB within -5% to 105%.",
+      "side_a_source": "https://tech.ebu.ch/docs/r/r103v1_1.pdf",
+      "side_b": "EBU R103 v2.0 (2016) and v3.0 (2020): one Preferred Min/Max range (8-bit 5-246, 10-bit 20-984, approx. -5%..105%) for RGB and Y; the 2016 news notes the separate Y vs RGB treatment was dropped.",
+      "side_b_source": "https://tech.ebu.ch/docs/r/r103.pdf ; https://tech.ebu.ch/news/2016/06/ebu-widens-tolerance-on-illegal",
+      "resolution": "v3.0 is current; legacy specs may still quote v1 numbers."
+    },
+    {
+      "topic": "Area threshold wording",
+      "side_a": "R103-2000: error must occupy an integrated area exceeding 1% of the active screen; filter specified as ~1 MHz low-pass (300-350 ns rise time, IEEE-205).",
+      "side_b": "R103 v3.0: 1% of the image, with explicit digital 7-tap horizontal and 3-tap vertical filter coefficients.",
+      "resolution": "Same 1% rule; v3.0 filter is the one to implement digitally."
+    },
+    {
+      "topic": "What 'full range' means",
+      "side_a": "SDI-based full range excludes codes whose 8 MSBs are all 0 or all 1 (i.e. 10-bit 4-1019).",
+      "side_b": "File-based full range can use 0-1023 and must be signalled in the container.",
+      "source": "EBU R 103 v3.0 Annex 2 (both definitions in the same document)",
+      "resolution": "For MP4/MOV web delivery 'full range' (pc/jpeg flag) means 0-255 / 0-1023."
+    },
+    {
+      "topic": "Legal ceiling in tools vs standard",
+      "side_a": "ffmpeg signalstats BRNG uses the nominal limits (16-235 Y, 16-240 C) with no spatial filter and no area allowance.",
+      "side_b": "EBU R103 fails only beyond the Preferred range after filtering and above 1% area.",
+      "resolution": "BRNG > 0 is a warning, not an R103 failure; use the filtered RGB test for pass/fail."
+    }
+  ],
+  "source_currency": "ITU-R BT.709-6: 06/2015, current (in force). ITU-R BT.1886-0: 03/2011, in force, no later revision found (checked 2026-11-05). EBU R103 v3.0: May 2020, latest found; v2.0 (2016) and R103-2000 superseded. ffmpeg behaviour: tested on local ffmpeg 8.1.2 on 2026-11-05; vf_signalstats.c read from master on 2026-11-05.",
+  "uncertain": [
+    "applies_to_source_type",
+    "pass_fail_threshold",
+    "platform_variance",
+    "ffmpeg_implementation",
+    "common_practice_unsourced"
+  ]
+}

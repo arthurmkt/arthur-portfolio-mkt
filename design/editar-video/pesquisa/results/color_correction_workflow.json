@@ -1,0 +1,343 @@
+{
+  "item_name": "color_correction_workflow",
+  "summary": "Professional grading follows a signal-flow order: get the source into a known working/display space (input transform or normalization), optionally denoise, then do primary correction (tonal range/contrast first, then color balance) to give every shot a neutral, consistent starting point, then shot-match within each scene, then secondary (keyed/masked) corrections for key elements such as skin, then the creative look, and finally finishing effects and the output transform. Blackmagic's official Colorist Guide (Resolve 20, 2025) states that balancing and shot matching precede creative grading and that, as a rule, balancing, matching and secondaries should come before bold contrast and creative grades because downstream nodes inherit and depend on upstream RGB data. Van Hurkman's Color Correction Handbook (2nd ed.) orders chapters contrast -> color -> HSL qualification -> shapes -> shot matching and explicitly says to adjust contrast before color. Cullen Kelly separates per-shot grading (exposure/contrast/balance at clip level) from a shared look built once at group/timeline level. For an automated ffmpeg pipeline this order matters because every filter is serial: a look or contrast stretch applied before balancing bakes in clipping and casts that later filters cannot undo, and keys/qualifiers behave differently depending on what precedes them.",
+  "primary_sources": [
+    {
+      "title": "The Colorist Guide to DaVinci Resolve 20 (Daria Fissoun, CSI) - Lesson 1 'Understanding the Grading Workflow', Lesson 2 'Building a Shot-Matching Strategy', Lesson 5 'The Importance of Node Order', Lesson 7 'Using Groups', Lesson 8 'Applying Noise Reduction'",
+      "url": "https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-20-Colorist-Guide.pdf",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "Resolve 20 edition, PDF created 2025-09-09; full text extracted and read"
+    },
+    {
+      "title": "Color Correction Handbook: Professional Techniques for Video and Cinema, 2nd ed. (Alexis Van Hurkman) - publisher sample pages (TOC, Introduction 'Six Labors of the Colorist', Chapter 4 excerpts)",
+      "url": "https://ptgmedia.pearsoncmg.com/images/9780321929662/samplepages/0321929667.pdf",
+      "evidence_strength": "practitioner",
+      "date_or_version": "2nd edition, Peachpit 2014 (ISBN 9780321929662); 3rd edition exists (2022) and was not opened"
+    },
+    {
+      "title": "Get to Grips with Resolve's Most Important Nodes: Serial, Parallel, and Outside (Cullen Kelly, Frame.io Insider)",
+      "url": "https://blog.frame.io/2023/05/22/davinci-resolve-most-important-nodes-serial-parallel-outside/",
+      "evidence_strength": "practitioner",
+      "date_or_version": "2023-05-22, updated 2023-12-14"
+    },
+    {
+      "title": "Inside The Grade: The First Pass On A Feature Film (Cullen Kelly, Mixing Light ML 1034) - public summary only",
+      "url": "https://mixinglight.com/color-grading-tutorials/inside-the-grade-the-first-pass-on-a-feature",
+      "evidence_strength": "practitioner",
+      "date_or_version": "2021-04-21 (full video members-only)"
+    },
+    {
+      "title": "The 10-Minute Grade: Shot Balancing (Cullen Kelly, Mixing Light)",
+      "url": "https://mixinglight.com/color-tutorial/the-10-minute-grade-shot-balancing/",
+      "evidence_strength": "practitioner",
+      "date_or_version": "2020-06-10, editor note 2020-06-23"
+    },
+    {
+      "title": "Rediscover The Basics - Node Operations (Dan Moran, Mixing Light ML 0274) - public summary only",
+      "url": "https://mixinglight.com/color-grading-tutorials/rediscover-basics-node-operations",
+      "evidence_strength": "practitioner",
+      "date_or_version": "2015-01-26 (full insight members-only; Resolve 11 era)"
+    },
+    {
+      "title": "Cullen Kelly: Exposure & Contrast Not Allowed In Look Development (secondhand report of ResolveCon 2024 talk, The Daejeon Chronicles)",
+      "url": "https://daejeonchronicles.com/2024/09/08/exposure-contrast-not-allowed-in-look-development/",
+      "evidence_strength": "forum_anecdote",
+      "date_or_version": "2024-09-08 (secondhand account of a talk)"
+    },
+    {
+      "title": "Order of Operations for Creating Looks On Set and Color Grading Dailies (Pomfort)",
+      "url": "https://pomfort.com/article/order-of-operations-for-creating-looks-on-set/",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "2020-09-17 (page flags itself as an older article)"
+    },
+    {
+      "title": "Blackmagic Forum - 'Timeline node is Resolve' (moderator answer on grade-level processing order)",
+      "url": "https://forum.blackmagicdesign.com/viewtopic.php?p=763151",
+      "evidence_strength": "forum_anecdote",
+      "date_or_version": "not dated in search snippet; consistent with Colorist Guide 20 Lesson 7"
+    },
+    {
+      "title": "FFmpeg Filters Documentation (hqdn3d, nlmeans, zscale, colorlevels, eq, exposure, colortemperature, colorbalance, curves, huesaturation, selectivecolor, maskedmerge, lut3d, unsharp, signalstats)",
+      "url": "https://ffmpeg.org/ffmpeg-filters.html",
+      "evidence_strength": "official_doc",
+      "date_or_version": "ffmpeg 8.1.2 (local full build, gyan.dev); example chains tested locally 2026-11-05"
+    }
+  ],
+  "applies_to_source_type": "All inputs. The order (transform/normalize -> denoise -> primaries -> match -> secondaries -> look -> finishing -> output transform) is source-agnostic. What changes per source is only the first stage: iPhone HLG and Apple Log / camera log need an input transform (HLG->BT.709 tone map, or log->working space) before or around primary balancing; iPhone SDR, screen recordings, stock and AI-generated video are already display-referred BT.709 and start directly at primaries. Screen recordings and AI-generated video usually need little or no balancing and should not be force-normalized (see conflicts).",
+  "pipeline_stage_and_order": "Recommended order and reasons: (1) ingest/conform - know each clip's color space, range and transfer before touching color; Colorist Guide Lesson 1 says workflow depends on footage color space/format. (2) Input transform / normalization - CST/ACES IDT/LUT or manual normalization at the start (Resolve: Group Pre-Clip level, Colorist Guide Lesson 7); with log media Van Hurkman puts log-style Offset/contrast adjustments on the pre-normalized signal, i.e. before the normalizing LUT in signal order, while the normalized image is what you judge. (3) Denoise - Colorist Guide Lesson 8 demonstrates moving the Denoise node to right after the input CST, before any grading, and says that gave the better result; noise also corrupts keys used later. (4) Primaries: tonal range/contrast first, then color balance - Colorist Guide Lesson 1 begins by establishing tonal range because the eye is most sensitive to light/contrast; Van Hurkman says to adjust contrast prior to color because contrast changes alter perceived color/saturation. (5) Shot matching / scene balancing - done in the first primary pass, per shot or against a hero (wide) shot (Colorist Guide Lesson 2; Van Hurkman ch. 9). (6) Secondaries (qualifiers, windows, hue curves, skin) - after primaries so keys are pulled from a balanced, consistent signal; in Resolve often on a parallel branch fed the pre-primary image so later primary tweaks don't break keys (Cullen Kelly, Frame.io). (7) Look / creative grade - applied uniformly once all shots are matched (Colorist Guide: Group Post-Clip; Kelly: group/timeline level), because a single look on matched shots gives continuity while on mismatched shots it preserves their differences. Bold contrast and destructive creative moves go late because no downstream node depends on them. (8) Finishing effects - grain, vignette, halation, sharpening at the end (Colorist Guide: Timeline level for grain/vignette; Mixing Light/Dan Moran: sharpening at end of chain). (9) Output transform - single CST/ODT to the delivery standard (BT.709) as the last color operation (Resolve project-level LUT/ODT runs after timeline grade). (10) Graphics/text and captions are composited after the grade so they are not colored by it, then encode with correct BT.709 tags. Order inside a single Resolve node is fixed by the software (LUT is last inside a node per Van Hurkman), which is why separate nodes per stage are recommended.",
+  "rules": [
+    {
+      "rule": "Balance and shot-match all shots before applying the creative look.",
+      "numeric_values": "none",
+      "source_title": "The Colorist Guide to DaVinci Resolve 20, Lesson 1 'Understanding the Grading Workflow'",
+      "source_url": "https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-20-Colorist-Guide.pdf",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase: you must adjust luminance and chromaticity to create a level starting point before grading creatively; one grade on matched shots flows, on mismatched shots it keeps their differences."
+    },
+    {
+      "rule": "Balancing, matching and secondary grades come before bold contrast and creative grades; destructive moves belong in the last nodes.",
+      "numeric_values": "none",
+      "source_title": "The Colorist Guide to DaVinci Resolve 20, Lesson 5 'Adjusting Contrast and Luminance on Nodes'",
+      "source_url": "https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-20-Colorist-Guide.pdf",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "\"balancing, matching, and secondary grades should come before bold contrast adjustments\""
+    },
+    {
+      "rule": "Upstream adjustments change what every downstream operation (including qualifiers/keys) receives; a crush in an early node cannot be cleanly restored later with a different tool.",
+      "numeric_values": "Demonstration: Lift -0.20 in node 1 crushed shadows; Curves black-point restore in node 2 gave flat, patchy, oversaturated result.",
+      "source_title": "The Colorist Guide to DaVinci Resolve 20, Lesson 5 'The Importance of Node Order'",
+      "source_url": "https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-20-Colorist-Guide.pdf",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase: changes in one node restrict RGB data available to subsequent nodes ('destructive' workflow)."
+    },
+    {
+      "rule": "Start primary correction by establishing tonal range (black/white points, contrast) on the waveform, then balance color.",
+      "numeric_values": "Waveform 0-100% (0-1023 in 10-bit) as working range in the guide's exercises",
+      "source_title": "The Colorist Guide to DaVinci Resolve 20, Lesson 1 'Setting Tonal Range with Master Wheels'",
+      "source_url": "https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-20-Colorist-Guide.pdf",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase: the eye is particularly sensitive to light and contrast, so begin by establishing tonal range."
+    },
+    {
+      "rule": "Adjust contrast before adjusting color.",
+      "numeric_values": "Simple balance example: first fit contrast within 0-100 percent/IRE on the waveform",
+      "source_title": "Color Correction Handbook 2nd ed. (Van Hurkman), Ch. 4 'Using Log Color Controls' and 'Making a Simple Color Balance Correction'",
+      "source_url": "https://ptgmedia.pearsoncmg.com/images/9780321929662/samplepages/0321929667.pdf",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "\"adjust the contrast of an image prior to adjusting its color\""
+    },
+    {
+      "rule": "Book/chapter order reflects working order: primary contrast -> primary color -> HSL qualification/hue curves -> shapes -> animating grades -> memory colors (skin/sky/foliage) -> shot matching/scene balancing -> QC/broadcast safe.",
+      "numeric_values": "Chapters 3,4,5,6,7,8,9,10",
+      "source_title": "Color Correction Handbook 2nd ed. (Van Hurkman), Table of Contents",
+      "source_url": "https://ptgmedia.pearsoncmg.com/images/9780321929662/samplepages/0321929667.pdf",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "Paraphrase from TOC; chapter order is pedagogical and is not itself stated as a mandatory working order [uncertain as a rule]."
+    },
+    {
+      "rule": "The colorist's tasks: correct exposure/color errors, make key elements (skin, product) look right, balance shots in a scene to match, create style, create depth, adhere to QC standards.",
+      "numeric_values": "6 tasks",
+      "source_title": "Color Correction Handbook 2nd ed. (Van Hurkman), Introduction 'The Six Labors of the Colorist'",
+      "source_url": "https://ptgmedia.pearsoncmg.com/images/9780321929662/samplepages/0321929667.pdf",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "Paraphrase: every program needs some combination of these steps (list, not strict sequence)."
+    },
+    {
+      "rule": "With log media, normalize with a LUT or manual adjustment, and make log-style Offset/contrast adjustments on the pre-normalized signal (before the normalizing operation in signal order).",
+      "numeric_values": "none",
+      "source_title": "Color Correction Handbook 2nd ed. (Van Hurkman), Ch. 4 'Setting Up a Log Grade'",
+      "source_url": "https://ptgmedia.pearsoncmg.com/images/9780321929662/samplepages/0321929667.pdf",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "Paraphrase: log controls adjust the prenormalized image, before the normalizing LUT applied in a second operation."
+    },
+    {
+      "rule": "In Resolve, a LUT is the last operation inside a single node's internal order, so offset/contrast/balance and a LUT in the same node already run in 'grade then LUT' order.",
+      "numeric_values": "none",
+      "source_title": "Color Correction Handbook 2nd ed. (Van Hurkman), Ch. 4",
+      "source_url": "https://ptgmedia.pearsoncmg.com/images/9780321929662/samplepages/0321929667.pdf",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "Paraphrase: Resolve applies the LUT last inside a node's internal order of operations."
+    },
+    {
+      "rule": "Group-level roles: Pre-Clip = preparatory/color management (CSTs, gamut/gamma mapping, chart correction); Clip = per-clip balancing, matching, secondaries; Post-Clip = creative scene look (clips should already be matched); Timeline = grain, film effects, short-form vignettes, remap to a single deliverable; color correction and creative grading not recommended at Timeline.",
+      "numeric_values": "Processing order: Group Pre-Clip > Clip > Group Post-Clip > Timeline (> project output LUT/ODT if active)",
+      "source_title": "The Colorist Guide to DaVinci Resolve 20, Lesson 7 'Using Groups'; Blackmagic forum moderator answer",
+      "source_url": "https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-20-Colorist-Guide.pdf",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase: post-clip is best for creative scene grading; by then clips should be matched with secondaries done."
+    },
+    {
+      "rule": "Color space transforms bracket the grade: either one CST input->output near the end with all grading upstream, or an input CST to the working space at the start and an output CST near the end with grading in between.",
+      "numeric_values": "Example working space: DaVinci Wide Gamut / Intermediate; output e.g. Rec.709",
+      "source_title": "The Colorist Guide to DaVinci Resolve 20, Lesson 7 'Setting Up Node-Based Color Management'",
+      "source_url": "https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-20-Colorist-Guide.pdf",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase: with project color management the output space is the definite last step; node CSTs allow vignette/halation/grain after the map."
+    },
+    {
+      "rule": "Place creative look LUTs in their own node before the output CST, and only use a LUT with the input/output conditions it was built for; use tetrahedral interpolation; 33- or 65-point cubes for grading, 17-point for monitoring.",
+      "numeric_values": "33x33x33 or 65x65x65 for grading; 17x17x17 for monitoring/calibration; interpolation = tetrahedral",
+      "source_title": "The Colorist Guide to DaVinci Resolve 20, Lesson 7 'Working with Lookup Tables'",
+      "source_url": "https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-20-Colorist-Guide.pdf",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase: LUTs only work correctly when their specific input and output conditions are met."
+    },
+    {
+      "rule": "Apply noise reduction early: in the guide's exercise, moving the Denoise node to directly after the input CST (before any grading) produced the better result.",
+      "numeric_values": "none",
+      "source_title": "The Colorist Guide to DaVinci Resolve 20, Lesson 8 'Applying Noise Reduction'",
+      "source_url": "https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-20-Colorist-Guide.pdf",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase: denoising before any grading softened the noise impact and gave better visual output (for that clip)."
+    },
+    {
+      "rule": "Shot-matching strategy: balance every shot (very mismatched sources), adjust only the mismatched shots (common case), or match to a hero shot; prefer a wide/establishing shot as hero, or the shot closest to the intended look.",
+      "numeric_values": "none",
+      "source_title": "The Colorist Guide to DaVinci Resolve 20, Lesson 2 'Building a Shot-Matching Strategy'",
+      "source_url": "https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-20-Colorist-Guide.pdf",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase: balancing and matching normally happen together in the first primary pass, on separate nodes if desired."
+    },
+    {
+      "rule": "Use serial nodes by default; put secondaries on a parallel branch fed the original image so later primary/contrast changes do not break keys; one new idea = one new node; keep the graph as small as possible.",
+      "numeric_values": "Example serial primaries order in the article: exposure -> contrast -> balance",
+      "source_title": "Get to Grips with Resolve's Most Important Nodes (Cullen Kelly, Frame.io Insider)",
+      "source_url": "https://blog.frame.io/2023/05/22/davinci-resolve-most-important-nodes-serial-parallel-outside/",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "Paraphrase: a separate secondary branch keeps keys independent of primary changes."
+    },
+    {
+      "rule": "Build the global look first at group level, then correct individual shots only where needed ('presumption of innocence'); exposure is the first adjustment on each shot.",
+      "numeric_values": "none",
+      "source_title": "Inside The Grade: The First Pass On A Feature Film (Cullen Kelly, Mixing Light) - public summary",
+      "source_url": "https://mixinglight.com/color-grading-tutorials/inside-the-grade-the-first-pass-on-a-feature",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "Paraphrase from public summary; node-by-node detail is members-only [uncertain detail]."
+    },
+    {
+      "rule": "Balance color on two axes after color management: color temperature (blue-amber) first, then tint (green-magenta), reading the vectorscope.",
+      "numeric_values": "none",
+      "source_title": "The 10-Minute Grade: Shot Balancing (Cullen Kelly, Mixing Light)",
+      "source_url": "https://mixinglight.com/color-tutorial/the-10-minute-grade-shot-balancing/",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "Paraphrase: balancing is two color axes (temperature, green/magenta), done under color management."
+    },
+    {
+      "rule": "Keep sharpening at the end of the chain; pull keys before sharpening.",
+      "numeric_values": "none",
+      "source_title": "Rediscover The Basics - Node Operations (Dan Moran, Mixing Light) - public summary",
+      "source_url": "https://mixinglight.com/color-grading-tutorials/rediscover-basics-node-operations",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "\"keep sharpening at the end of the chain\""
+    },
+    {
+      "rule": "Creative grading nodes go before the color-management/display 3D LUT, so grading acts on the wider log signal before contrast expansion; in ACES, grade between input and output transforms.",
+      "numeric_values": "none",
+      "source_title": "Order of Operations for Creating Looks On Set (Pomfort)",
+      "source_url": "https://pomfort.com/article/order-of-operations-for-creating-looks-on-set/",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase: creative nodes are typically placed before the color management/3D LUT node."
+    }
+  ],
+  "pass_fail_threshold": {
+    "hard_limits": [
+      {
+        "limit": "None of the workflow-order rules is a legal or platform-rejecting limit; they are professional practice. The hard limits that apply at the end of the chain (BT.709 legal levels 16-235 luma / 16-240 chroma in 8-bit, EBU R103 tolerance, correct BT.709 tags) belong to the bt709_legal_levels and delivery_encoding_qc items.",
+        "source": "Van Hurkman Introduction lists QC/broadcast-safe as a separate labor, Chapter 10; https://ptgmedia.pearsoncmg.com/images/9780321929662/samplepages/0321929667.pdf"
+      },
+      {
+        "limit": "Order-dependent technical failure that should be treated as fail: output transform (e.g. HLG->BT.709 tone map or log->709 LUT) not applied, or applied twice; a LUT fed a signal that does not match its stated input space.",
+        "source": "Colorist Guide 20, Lesson 7 'Working with Lookup Tables' (LUT input/output conditions); https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-20-Colorist-Guide.pdf"
+      }
+    ],
+    "soft_targets": [
+      {
+        "target": "After primaries and before the look: shots in the same scene should read alike on waveform/vectorscope (similar black point, white point, midtone and neutral balance).",
+        "source": "Colorist Guide 20 Lesson 2; Van Hurkman ch. 9 (shot matching)"
+      },
+      {
+        "target": "Primaries should leave the image unclipped (no crushed blacks / clipped whites created by the grade) so later secondaries and look have data to work with; deliberate creative crush is acceptable only in the final nodes.",
+        "source": "Colorist Guide 20 Lesson 5 (destructive workflow)"
+      },
+      {
+        "target": "Contrast placed within 0-100% (IRE) on the waveform before balancing color.",
+        "source": "Van Hurkman 2nd ed., Ch. 4 simple color balance example"
+      }
+    ]
+  },
+  "platform_variance": "Not applicable: the order of grading operations does not vary by platform (Meta Feed/Reels/Stories, TikTok, YouTube Shorts). Platform-specific differences affect only delivery (aspect ratio, safe zones, encode settings), covered by other items. Checked 2026-11-05.",
+  "measurement": {
+    "scope": "Per-stage numeric checks with ffmpeg signalstats on the output of each stage (or on frames sampled per shot): YMIN/YMAX/YAVG for tonal range, UAVG/VAVG for average color cast (128 = neutral in 8-bit), SATAVG for saturation, compared shot-to-shot for matching.",
+    "after_input_transform": "Signal must be in the expected space and range: ffprobe color_transfer/color_primaries/color_range match the assumption (e.g. arib-std-b67 for iPhone HLG before tone mapping; bt709 after).",
+    "after_primaries_target": "Per shot: YMIN near 16 and YMAX near 235 in 8-bit limited range unless the shot is intentionally low/high key; average chroma of a scene that should be neutral close to UAVG=VAVG=128.",
+    "tolerance": "[uncertain] No source opened gives a numeric matching tolerance. Working heuristic only: within a scene, YAVG within about +/-5 code values (8-bit) and UAVG/VAVG within about +/-2 of each other between shots of the same setup; treat as a flag for human review, not a pass/fail.",
+    "after_look": "Look should move all shots of a scene by the same amount: the delta of YAVG/UAVG/VAVG/SATAVG before vs after the look should be similar across the scene's shots (a uniform look node). Large per-shot spread indicates unmatched inputs.",
+    "order_check": "Structural check on the filter graph string: input transform first, denoise before any tonal/color filter, primaries before keyed/masked secondaries, lut3d/look after secondaries, sharpening/grain after look, final format/range/tag conversion last."
+  },
+  "verification_command": "Per-shot stats (run on each stage output or each shot):\nffprobe -v error -f lavfi -i \"movie=shot.mp4,signalstats\" -show_entries frame_tags=lavfi.signalstats.YMIN,lavfi.signalstats.YAVG,lavfi.signalstats.YMAX,lavfi.signalstats.UAVG,lavfi.signalstats.VAVG,lavfi.signalstats.SATAVG -of csv=p=0\nExpected output: one CSV line per frame, e.g. '17,134.44,197,131.54,108.94,20.79' (YMIN,YAVG,YMAX,UAVG,VAVG,SATAVG; tested locally on ffmpeg 8.1.2). For matching, average these per shot and compare between shots of the same scene; for neutral balance UAVG and VAVG approach 128 on content that should be neutral.\nInput space check:\nffprobe -v error -select_streams v:0 -show_entries stream=color_space,color_transfer,color_primaries,color_range,pix_fmt -of default=nw=1 in.mov\nExpected for iPhone HLG: color_transfer=arib-std-b67, color_primaries=bt2020; after pipeline: bt709/bt709/bt709, color_range=tv.\nVisual scope frame for human review:\nffmpeg -i graded.mp4 -vf \"split[a][b];[b]waveform=mode=column:display=parade:graticule=green:flags=numbers+dots[w];[a][w]vstack\" -frames:v 1 -update 1 scope.png",
+  "perceptual_vs_measured_note": "Scopes measure averages, not intent: a night, nightclub or deliberately warm scene will fail a 'neutral UAVG/VAVG' or 'full 0-100% range' check while being correct; the Colorist Guide 20 (Lesson 5 'Breaking Rules to Preserve the Video Signal') explicitly warns not to expand every shot to full waveform height or white-balance creatively lit scenes. Matching by numbers also fails when shot content differs (a close-up of a red shirt vs a wide shot will have different average chroma even when correctly matched), so the guide recommends matching to a wide hero shot and comparing visually (split screen/stills). Skin tone, look and mood require human judgment; numbers only flag candidates.",
+  "ffmpeg_implementation": {
+    "doc_url": "https://ffmpeg.org/ffmpeg-filters.html",
+    "principle": "An ffmpeg -vf/-filter_complex chain is a serial node tree; order the filters in the same stage order as the grade. Build one per-shot chain (stages 1-6) and apply the shared look/finishing (stages 7-9) identically to every shot, mirroring clip-level vs group/timeline-level grading.",
+    "stage_filters": [
+      {"stage": "1 input transform", "filters": "zscale (tin/pin/min/rin -> t/p/m/r) + tonemap or libplacebo for HLG/PQ->BT.709; lut3d with a camera log->709 LUT for Apple Log/camera log. Details in hlg_bt2100_to_sdr item.", "doc": "https://ffmpeg.org/ffmpeg-filters.html#zscale"},
+      {"stage": "2 denoise", "filters": "hqdn3d=2:1.5:3:3 (light) or nlmeans=s=2:p=7:r=15 (slower, better)", "doc": "https://ffmpeg.org/ffmpeg-filters.html#hqdn3d"},
+      {"stage": "3 primaries - tonal range", "filters": "colorlevels (rimin/gimin/bimin, rimax/gimax/bimax) or exposure=exposure=..:black=..; eq=contrast=..:gamma=..; curves for an S-curve", "doc": "https://ffmpeg.org/ffmpeg-filters.html#colorlevels"},
+      {"stage": "4 primaries - color balance", "filters": "colortemperature=temperature=K:mix=1:pl=1 (temperature axis), colorbalance=rm/gm/bm (green-magenta / tonal-zone cast) with pl=1 to preserve lightness; eq=saturation", "doc": "https://ffmpeg.org/ffmpeg-filters.html#colortemperature"},
+      {"stage": "5 shot match", "filters": "Same filters as 3-4 with per-shot values chosen so signalstats averages match the hero shot", "doc": "https://ffmpeg.org/ffmpeg-filters.html#signalstats"},
+      {"stage": "6 secondaries", "filters": "Hue-qualified: huesaturation=colors=r+y:saturation=..:strength=.. or selectivecolor; window/mask: split + geq mask + gblur + maskedmerge", "doc": "https://ffmpeg.org/ffmpeg-filters.html#maskedmerge"},
+      {"stage": "7 look", "filters": "lut3d=file=look.cube:interp=tetrahedral (LUT must expect BT.709 display-referred input if placed after the 709 transform); or curves/colorbalance as a shared look", "doc": "https://ffmpeg.org/ffmpeg-filters.html#lut3d-1"},
+      {"stage": "8 finishing", "filters": "vignette, noise (grain), unsharp=5:5:0.3:5:5:0 or cas last", "doc": "https://ffmpeg.org/ffmpeg-filters.html#unsharp-1"},
+      {"stage": "9 output", "filters": "scale=out_range=tv:out_color_matrix=bt709,format=yuv420p plus -color_primaries bt709 -color_trc bt709 -colorspace bt709 -color_range tv", "doc": "https://ffmpeg.org/ffmpeg-filters.html#scale-1"}
+    ],
+    "example_sdr_chain_tested": "ffmpeg -i in.mp4 -vf \"hqdn3d=2:1.5:3:3,colorlevels=rimin=0.02:gimin=0.02:bimin=0.02:rimax=0.98:gimax=0.98:bimax=0.98,eq=contrast=1.05:gamma=1.02,colortemperature=temperature=6000:mix=1:pl=1,colorbalance=rs=0.02:bh=-0.02:pl=1,huesaturation=colors=y:saturation=-0.2,lut3d=file=look.cube:interp=tetrahedral,unsharp=5:5:0.3:5:5:0,scale=out_range=tv:out_color_matrix=bt709,format=yuv420p\" -color_primaries bt709 -color_trc bt709 -colorspace bt709 -color_range tv -c:v libx264 -crf 18 out.mp4  (values are placeholders; syntax verified on ffmpeg 8.1.2 with an identity 17-point cube)",
+    "example_window_secondary_tested": "ffmpeg -i in.mp4 -filter_complex \"[0:v]format=yuv444p,eq=contrast=1.05,split=3[a][b][m];[b]eq=brightness=0.04:saturation=1.1[b2];[m]geq=lum='255*lt(hypot(X-W/2,Y-H/2),H*0.4)':cb=128:cr=128,gblur=sigma=20[mask];[a][b2][mask]maskedmerge=planes=7,format=yuv420p[v]\" -map \"[v]\" out.mp4  (circular soft window brightening the center; verified locally)",
+    "build_requirements": "zscale needs libzimg; libplacebo needs a Vulkan-capable build/GPU; both present in the local 8.1.2 full build. All other filters are native."
+  },
+  "failure_symptom_to_cause_map": [
+    {"symptom": "Look looks different on every shot of the same scene", "cause": "Look applied before shots were balanced/matched", "fix": "Match primaries per shot first, then apply one identical look downstream"},
+    {"symptom": "Crushed, flat or patchy shadows that later nodes cannot fix; skin oversaturated after trying to restore", "cause": "Destructive contrast/crush in an early node; restoring with a tool of different tonal mapping", "fix": "Move bold contrast to the end; undo with the same tool/node that caused it"},
+    {"symptom": "Qualifier/skin key changes or breaks after tweaking exposure/contrast", "cause": "Key pulled downstream of the primary being changed (serial dependency)", "fix": "Pull secondaries from a parallel branch or from a stable post-balance point; in ffmpeg compute the mask from a fixed split of the balanced signal"},
+    {"symptom": "Blown-out or crunchy highlights after the look LUT", "cause": "Look LUT fed a signal it was not built for (log LUT on 709, or 709 LUT on HLG/log) or grade done after a display LUT that already clipped", "fix": "Place creative grading before the display/output transform; match LUT input space"},
+    {"symptom": "Amplified noise/grain in shadows, noisy keys", "cause": "Denoise placed after gamma lift/contrast, or sharpening before keying", "fix": "Denoise right after input transform; sharpen last"},
+    {"symptom": "Washed-out or overly contrasty image on upload, wrong colors in player", "cause": "Output transform/range/tags missing or doubled (e.g. full-range data tagged tv, BT.709 untagged)", "fix": "Single output conversion at the end with explicit BT.709 tags and tv range"},
+    {"symptom": "Color cast returns after the creative grade", "cause": "Look includes white-balance shift and primaries were balanced after the look", "fix": "Balance first; keep look separate; evaluate balance with the look bypassed"},
+    {"symptom": "Captions/graphics tinted or crushed", "cause": "Text composited before the grade", "fix": "Composite graphics and captions after the grade and before encode"}
+  ],
+  "common_errors": [
+    "Applying a creative LUT/preset as step one and then trying to fix exposure under it: waveform shows clipped tops/bottoms that cannot be recovered; scene shots diverge.",
+    "Balancing color before setting contrast: changing contrast afterwards shifts perceived saturation and cast, so balance has to be redone (Van Hurkman).",
+    "Doing everything in one node/one filter so the internal order is hidden: in Resolve the LUT is last inside a node, in ffmpeg eq applies its own fixed order (brightness/contrast/gamma/saturation in one pass) - separate stages for control.",
+    "Secondaries before primaries: keys built on an unbalanced image need re-pulling after primaries change; vectorscope shows the qualified hue drifting.",
+    "Forcing full 0-100% range and neutral balance on intentionally low-key or color-lit shots (Colorist Guide warns against this).",
+    "Matching to a close-up instead of a wide hero shot: close-ups contain less reliable reference data (Colorist Guide Lesson 2).",
+    "Sharpening or adding grain before denoise/keying, visible as boiling noise and ragged mattes.",
+    "Grading after the output transform (display-referred clipped data) instead of before it."
+  ],
+  "common_practice_unsourced": [
+    "A fixed 'standard node tree' template (e.g. NR -> Exposure -> Balance -> Contrast -> Sat -> parallel secondaries -> Look -> Output CST) is widely shared in tutorials and forums; node counts and labels vary and no primary source mandates one specific template.",
+    "Doing balance in a linear-gamma node (Cullen Kelly's reported newer preference) was found only in Reddit comments, not in an opened primary source.",
+    "Numeric tolerances for 'matched' shots (e.g. within a few IRE or a few code values) are common heuristics with no citable standard.",
+    "Using the Offset wheel for balance before lift/gamma/gain on log/scene-referred footage is common; Van Hurkman describes it as one approach for log grading, not a universal rule.",
+    "Placing qualifier-based skin work after the look so skin can be protected from the look is a common alternative to putting all secondaries before the look; not found in an opened official source."
+  ],
+  "conflicts": [
+    {
+      "topic": "Balance first vs look first",
+      "side_a": "Colorist Guide 20 Lesson 1: balancing and shot matching are the common first step before creative grading.",
+      "side_b": "Cullen Kelly (Mixing Light 'First Pass', 2021; ResolveCon 2024 via secondhand report): build the global look first at group/timeline level, then correct shots under it as needed. The Colorist Guide itself notes some workflows start with a show LUT or color management node and treats its chart as signal flow, not order of work.",
+      "resolution": "Both agree on SIGNAL order (balance upstream, look downstream); they differ only on the order in which the colorist WORKS. For an automated pipeline, signal order is what matters."
+    },
+    {
+      "topic": "Contrast before balance vs exposure/balance before contrast",
+      "side_a": "Van Hurkman: adjust contrast prior to color; Colorist Guide Lesson 1 starts with tonal range.",
+      "side_b": "Cullen Kelly Frame.io example: exposure -> contrast -> balance; Dan Moran (Mixing Light summary): exposure/windows work better before contrast/pivot. Colorist Guide Lesson 5: bold contrast belongs late.",
+      "resolution": "Set exposure/black-white range first, color balance next; creative/bold contrast (S-curve) late. 'Contrast' means range-setting in the first group and stylistic contrast in the second."
+    },
+    {
+      "topic": "Where exposure/contrast belong relative to the look",
+      "side_a": "Cullen Kelly (secondhand, ResolveCon 2024): exposure and contrast are excluded from look development and belong to the per-shot grade.",
+      "side_b": "The same secondhand post and a reader comment note Kelly's own look tools/videos include a contrast curve; the Colorist Guide places bold contrast in late creative nodes.",
+      "resolution": "[uncertain] Per-shot exposure/range stays in the shot grade; whether a global contrast curve belongs in the look is a stylistic choice."
+    },
+    {
+      "topic": "Secondaries before or after the look",
+      "side_a": "Colorist Guide 20 Lessons 1 and 7: secondaries are done at clip level, before the post-clip look.",
+      "side_b": "Colorist Guide Lesson 1 also says primary and secondary techniques are used inside creative grading; common practice adds protective skin secondaries after the look.",
+      "resolution": "Corrective secondaries upstream of the look; creative secondaries can live inside/after the look."
+    },
+    {
+      "topic": "Noise reduction placement",
+      "side_a": "Colorist Guide 20 Lesson 8: denoise after input CST, before grading, gave the better result in its example.",
+      "side_b": "Common practice (unsourced) sometimes places NR after primaries so the denoiser sees the final exposure.",
+      "resolution": "Default to early NR; case-by-case per the guide's own 'check at what point NR is optimal' step."
+    }
+  ],
+  "source_currency": "Colorist Guide to DaVinci Resolve 20: current (PDF 2025-09-09), official Blackmagic training. Van Hurkman Color Correction Handbook 2nd ed. (2014): still widely cited, superseded in part by 3rd ed. (2022, not opened); principles unchanged. Cullen Kelly Frame.io (2023, updated 2023-12) current; Mixing Light pieces 2015-2021 current as craft advice but full text paywalled. Pomfort article 2020 flagged as older by the publisher. ffmpeg docs checked against local 8.1.2 (2026-11-05).",
+  "uncertain": [
+    "measurement.tolerance",
+    "rules[Van Hurkman TOC chapter order as working order]",
+    "rules[Cullen Kelly first-pass node detail]",
+    "conflicts[Where exposure/contrast belong relative to the look].resolution"
+  ]
+}

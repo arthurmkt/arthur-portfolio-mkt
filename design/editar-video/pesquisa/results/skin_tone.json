@@ -1,0 +1,346 @@
+{
+  "item_name": "Skin tone: vectorscope skin tone indicator line (~123 deg / NTSC I-axis), skin hue and saturation ranges, keeping skin natural",
+  "summary": "Most vectorscopes (DaVinci Resolve, Premiere Lumetri YUV, SmallHD, ScopeBox, Affinity) can draw a 'skin tone line' between the red and yellow targets, at about 123 degrees counter-clockwise from the +Cb (B-Y) axis, roughly the 11 o'clock position. Resolve's manual calls it the traditional In-phase (NTSC I-axis) angle and only 'a general guidepost for average skin tone hue'; Van Hurkman notes its origin had nothing to do with skin. The practical rule is that neutrally lit healthy skin of any complexion clusters in a narrow hue wedge on or near this line, and complexion mostly changes luma and saturation, not hue. Viewers judge skin as a 'memory colour', so a skin hue that drifts toward green/yellow or magenta/red reads as wrong long before the rest of the frame looks off. For an editor this is the single most useful hue check: fix white balance and exposure in primaries so a skin-only sample lands on the line, keep skin chroma moderate, and only then apply a look, unless the shift is a deliberate creative choice. Local verification (ffmpeg 8.1.2) shows the ColorChecker 'light skin' and 'dark skin' patches land at 123.0 and 122.2 degrees in a BT.709 Cb/Cr plot, with about 21% and 16% of maximum chroma radius.",
+  "primary_sources": [
+    {
+      "title": "DaVinci Resolve 15 Reference Manual, Color section, Ch. 99 Viewers, Monitoring and Video Scopes (Blackmagic Design; mirror)",
+      "url": "https://ltbits.github.io/davinci-resolve-manuals/DR15/DR15-RM-08-Color.pdf",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "Resolve 15 (2018); PDF downloaded and text extracted 2026-11-05. Option still present in Resolve 18-21 per secondary sources [uncertain]"
+    },
+    {
+      "title": "5 Tips for Getting Perfect Skin Tones in DaVinci Resolve (Cullen Kelly, Frame.io Insider)",
+      "url": "https://blog.frame.io/2020/10/05/skin-tones-in-davinci-resolve/",
+      "evidence_strength": "practitioner",
+      "date_or_version": "Published 2020-10-05, updated 2023-12-18"
+    },
+    {
+      "title": "Cullen Kelly on Correcting Skin Tones (quote of a Cullen Kelly video, The Daejeon Chronicles)",
+      "url": "https://daejeonchronicles.com/2022/08/28/cullen-kelly-on-correcting-skin-tones",
+      "evidence_strength": "practitioner",
+      "date_or_version": "2022-08-28 (secondary transcription of a YouTube video)"
+    },
+    {
+      "title": "Origins of the Skin Tone Line (The Daejeon Chronicles, citing Alexis Van Hurkman's blog)",
+      "url": "https://daejeonchronicles.com/2022/07/17/origins-of-the-skin-tone-line",
+      "evidence_strength": "practitioner",
+      "date_or_version": "2022-07-17; Van Hurkman's original post itself not opened (vanhurkman.com returned 429) [uncertain]"
+    },
+    {
+      "title": "The Secret to Setting Skin Colors Accurately (Larry Jordan; table attributed to Van Hurkman's Color Correction Handbook)",
+      "url": "https://larryjordan.com/articles/the-secret-to-setting-skin-colors-accurately/",
+      "evidence_strength": "practitioner",
+      "date_or_version": "2021-12-12; book table not verified against the book [uncertain]"
+    },
+    {
+      "title": "Kdenlive manual: Vectorscope I and Q Lines (Simon A. Eugster, 2010 post archived in docs)",
+      "url": "https://docs.kdenlive.org/en/tips_and_tricks/scopes/vectorscope_i_and_q_lines.html",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "Original 2010; current docs page checked 2026-11-05"
+    },
+    {
+      "title": "YIQ (Wikipedia; IQ axes rotated 33 deg from UV, I = -sin33 U + cos33 V, NTSC I 1.3 MHz / Q 0.4 MHz)",
+      "url": "https://en.wikipedia.org/wiki/YIQ",
+      "evidence_strength": "practitioner",
+      "date_or_version": "Wikitext fetched 2026-11-05; underlying standard SMPTE 170M / FCC NTSC not opened directly [uncertain]"
+    },
+    {
+      "title": "ColorChecker (Wikipedia; Dark skin #735244, Light skin #c29682 sRGB)",
+      "url": "https://en.wikipedia.org/wiki/ColorChecker",
+      "evidence_strength": "practitioner",
+      "date_or_version": "Wikitext fetched 2026-11-05; values trace to McCamy 1976 / BabelColor data"
+    },
+    {
+      "title": "Adobe Community bug report: Camera Raw 18.4 skin tone line on new vectorscope does not follow working colour space",
+      "url": "https://community.adobe.com/bug-reports-562/p-camera-raw-18-4-skin-tone-line-on-the-new-vectorscope-is-not-changing-to-accomodate-depending-on-the-working-color-space-1628808",
+      "evidence_strength": "forum_anecdote",
+      "date_or_version": "Reported 2026-06-20; Adobe staff replies 2026-07-09 and 2026-08-25 (partial fix in Camera Raw 18.6)"
+    },
+    {
+      "title": "Adobe Premiere Pro: Correct skin tones (Lumetri Vectorscope YUV skin tone line)",
+      "url": "https://helpx.adobe.com/premiere-pro/how-to/correct-skin-tones.html",
+      "evidence_strength": "official_doc",
+      "date_or_version": "Page returned 403 to direct fetch on 2026-11-05; content known only through search-engine summary [uncertain]"
+    },
+    {
+      "title": "ScopeBox (Hedge) docs: Vectorscope, Flesh Line and Van Hurkman graticule",
+      "url": "https://docs.hedge.video/scopebox/palette-types/vectorscope",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "Checked 2026-11-05"
+    },
+    {
+      "title": "SmallHD User Guide: Vectorscope (Show Skintone)",
+      "url": "https://guide.smallhd.com/a/814239-vectorscope",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "Checked 2026-11-05"
+    },
+    {
+      "title": "Affinity Photo 2 Help: Using Vectorscope (I line for skin)",
+      "url": "https://affinity.help/photo2/English.lproj/pages/DesignAids/usingVectorscope.html",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "Affinity Photo 2, checked 2026-11-05"
+    },
+    {
+      "title": "discuss.pixls.us: Vectorscope skin tone indicator and other improvements",
+      "url": "https://discuss.pixls.us/t/vectorscope-skin-tone-indicator-and-other-improvements/25446",
+      "evidence_strength": "forum_anecdote",
+      "date_or_version": "2021-06-15"
+    },
+    {
+      "title": "FFmpeg Filters Documentation (vectorscope, signalstats, hue, huesaturation, vibrance, colortemperature)",
+      "url": "https://ffmpeg.org/ffmpeg-filters.html",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "Local build ffmpeg 8.1.2; behaviour verified by local tests 2026-11-05"
+    }
+  ],
+  "applies_to_source_type": "Any footage with people, judged AFTER the image is in BT.709 display space: iPhone SDR (BT.709) directly; iPhone HLG, Apple Log and camera log only after the input/output transform (Kelly: put the check node after the output transform), never on the log/HLG signal itself; AI-generated video and stock (check; AI faces often drift orange or magenta [uncertain: unsourced]); screen recordings only where a webcam face is present. The 123-degree reference is defined for a BT.709 Y'CbCr scope; in BT.601 the same RGB skin sits about 3 degrees further toward yellow (locally computed), and Camera Raw's line did not follow wide working spaces (Adobe Community bug, 2026).",
+  "pipeline_stage_and_order": "ingest/conform -> input transform (log/HLG -> working/display space; confirm BT.709 matrix tag) -> denoise -> PRIMARIES: exposure/contrast, then white balance and tint, judged on a skin-only sample against the skin line (this is where skin should become 'dead-on', per Kelly) -> secondaries only if primaries cannot fix it (Hue-vs-Hue around orange, broad soft qualifier; Kelly avoids skin keys almost entirely) -> look/creative grade (re-check skin after the look; a look that pushes skin off the line must be intentional) -> graphics/text -> captions -> output transform -> encode -> re-measure skin on the encoded file. Why: hue on the vectorscope is only meaningful once the image is in display space and neutrally balanced; a global cast moves the whole cluster, so fixing white balance first usually moves skin onto the line without any secondary, while keying skin early creates edges and breakup that later operations amplify.",
+  "rules": [
+    {
+      "rule": "Treat the skin tone indicator as a guidepost for average skin hue, not as an exact target.",
+      "numeric_values": "Line at the traditional In-phase (NTSC I) angle, ~123 deg CCW from +Cb on a BT.709 scope",
+      "source_title": "DaVinci Resolve 15 Reference Manual, Ch. 99",
+      "source_url": "https://ltbits.github.io/davinci-resolve-manuals/DR15/DR15-RM-08-Color.pdf",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "\"a general guidepost for average skin tone hue\""
+    },
+    {
+      "rule": "Sample a well-lit, neutral patch of skin (forehead or cheeks) in isolation and check that its trace sits on the line, not left or right of it.",
+      "numeric_values": "No numeric tolerance given",
+      "source_title": "5 Tips for Getting Perfect Skin Tones in DaVinci Resolve (Cullen Kelly)",
+      "source_url": "https://blog.frame.io/2020/10/05/skin-tones-in-davinci-resolve/",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "Isolate forehead/cheek with a window in highlight mode; trace should sit on the line."
+    },
+    {
+      "rule": "Make the skin check after the output transform (in display space), inside a colour-managed pipeline.",
+      "numeric_values": "n/a",
+      "source_title": "5 Tips for Getting Perfect Skin Tones in DaVinci Resolve (Cullen Kelly)",
+      "source_url": "https://blog.frame.io/2020/10/05/skin-tones-in-davinci-resolve/",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "Place the skin check node after the output transform (paraphrase)."
+    },
+    {
+      "rule": "Fix skin with the broadest tools first: primaries, then custom curves, then Hue-vs-Hue, and a qualifier only as last resort with a broad, soft key.",
+      "numeric_values": "Kelly reports pulling about one skin key in five years",
+      "source_title": "Cullen Kelly on Correcting Skin Tones; 5 Tips (Frame.io)",
+      "source_url": "https://daejeonchronicles.com/2022/08/28/cullen-kelly-on-correcting-skin-tones",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "Skin should be dead-on by the time primaries are done (paraphrase)."
+    },
+    {
+      "rule": "To keep skin hues tight, compress neighbouring hues toward the line with Hue-vs-Hue instead of rotating the whole image.",
+      "numeric_values": "Orange-yellow control point +7 to +8 deg; middle orange point -5 to -6 deg (example tuned on a ColorChecker)",
+      "source_title": "5 Tips for Getting Perfect Skin Tones in DaVinci Resolve (Cullen Kelly)",
+      "source_url": "https://blog.frame.io/2020/10/05/skin-tones-in-davinci-resolve/",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "Hue-vs-Hue 'bumper' around the skin tone line (paraphrase)."
+    },
+    {
+      "rule": "Healthy skin of every complexion occupies a narrow hue range; complexion changes luma and saturation more than hue.",
+      "numeric_values": "No numeric range given",
+      "source_title": "5 Tips (Cullen Kelly); Adobe Correct skin tones (via search summary)",
+      "source_url": "https://blog.frame.io/2020/10/05/skin-tones-in-davinci-resolve/",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "Narrow hue/saturation range regardless of ethnicity or complexion (paraphrase)."
+    },
+    {
+      "rule": "Skin of any colour should fall approximately on the I axis (orange-blue); if it does not, the clip probably needs correction because viewers are trained on skin.",
+      "numeric_values": "I axis = UV axes rotated 33 deg, i.e. 123 deg from +U",
+      "source_title": "Kdenlive manual: Vectorscope I and Q Lines; YIQ (Wikipedia)",
+      "source_url": "https://docs.kdenlive.org/en/tips_and_tricks/scopes/vectorscope_i_and_q_lines.html",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Any skin tone should fall approximately on the I axis (paraphrase)."
+    },
+    {
+      "rule": "Measure skin on bare, evenly lit skin away from makeup; crop to skin only before reading the scope.",
+      "numeric_values": "Guideline table (attributed to Van Hurkman): hue within about 2 deg of the line; 'saturation' 15-40% and 'gray-scale' 15-70% by complexion, scale undefined [uncertain]",
+      "source_title": "The Secret to Setting Skin Colors Accurately (Larry Jordan)",
+      "source_url": "https://larryjordan.com/articles/the-secret-to-setting-skin-colors-accurately/",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "\"These values are guidelines, not absolutes.\""
+    },
+    {
+      "rule": "Deliberately off-line skin is valid when it serves the story (sickness, intoxication, strong coloured practicals); do not 'fix' a shot that looks right just because it meters off.",
+      "numeric_values": "n/a",
+      "source_title": "5 Tips for Getting Perfect Skin Tones in DaVinci Resolve (Cullen Kelly)",
+      "source_url": "https://blog.frame.io/2020/10/05/skin-tones-in-davinci-resolve/",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "If it meters off but looks right, leave it (paraphrase)."
+    },
+    {
+      "rule": "Use the line as a static reference to match skin between scenes and cameras.",
+      "numeric_values": "n/a",
+      "source_title": "ScopeBox docs: Vectorscope Flesh Line",
+      "source_url": "https://docs.hedge.video/scopebox/palette-types/vectorscope",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "\"most useful as a static reference between scenes or cameras\""
+    }
+  ],
+  "pass_fail_threshold": {
+    "hard_limits": [
+      {
+        "limit": "None. No broadcast standard or social platform (Meta, TikTok, YouTube Shorts) rejects footage for skin hue; skin is never a legality parameter.",
+        "source": "Resolve manual describes it only as a guidepost; no platform spec mentions it (search 2026-11-05) [uncertain: absence of evidence]"
+      },
+      {
+        "limit": "Skin chroma still counts toward general RGB gamut legality (EBU R 103 preferred range) when saturation is pushed; see saturation_vibrance_gamut.json.",
+        "source": "https://tech.ebu.ch/publications/r103"
+      }
+    ],
+    "soft_targets": [
+      {
+        "target": "Mean hue of a neutral-light skin sample on the 123 deg line in a BT.709 Cb/Cr vectorscope; ColorChecker skin patches measure 122.2-123.3 deg locally.",
+        "tolerance": "About +/-5 deg treated as 'on the line', up to about +/-10 deg acceptable with warm/cool practical light [uncertain: no primary source gives a numeric tolerance; Jordan/Van Hurkman table implies ~2 deg per group]",
+        "source": "https://ltbits.github.io/davinci-resolve-manuals/DR15/DR15-RM-08-Color.pdf ; local ffmpeg test"
+      },
+      {
+        "target": "Skin chroma moderate: ColorChecker light skin = 21% and dark skin = 16% of maximum Cb/Cr radius (signalstats SAT 23 and 17 of 112, 8-bit limited).",
+        "tolerance": "Typical natural skin roughly 10-35% of max radius; above ~40% reads orange/sunburnt [uncertain: derived from reference patches plus unsourced practice]",
+        "source": "https://en.wikipedia.org/wiki/ColorChecker ; local ffmpeg test"
+      },
+      {
+        "target": "Skin cluster should be a narrow, elongated wedge along the line, not split into two directions (mixed light) or bent toward green/magenta.",
+        "tolerance": "qualitative",
+        "source": "https://blog.frame.io/2020/10/05/skin-tones-in-davinci-resolve/"
+      }
+    ]
+  },
+  "platform_variance": "Checked 2026-11-05: no platform (Meta Feed/Reels/Stories, TikTok, YouTube Shorts) publishes any skin-tone rule. Variance comes from colour handling: YouTube treats untagged SDR as BT.709; if a file is mis-tagged BT.601 vs BT.709, every hue including skin rotates a few degrees on playback (locally computed: the same RGB skin sits at ~123 deg in BT.709 and ~126 deg in BT.601). Tag BT.709 explicitly in the encode. Phone screens in 'vivid' modes and platform auto-enhancement can add saturation, so leave headroom on skin chroma [uncertain: no platform document].",
+  "measurement": {
+    "scope": "A skin-only crop (forehead/cheek/neck, evenly lit, no makeup highlight or specular), per shot, measured on the final display-space image and again on the encoded file. Exclude hair, lips, eyes, background.",
+    "metrics": [
+      "Hue angle theta = atan2(Cr-128, Cb-128) in degrees (8-bit limited Y'CbCr, BT.709), CCW from +Cb; same convention as a standard vectorscope with red at ~103 deg and yellow at ~175 deg.",
+      "Chroma % = hypot(Cb-128, Cr-128) / 112 * 100 (112 = max Cb/Cr excursion in 8-bit limited range).",
+      "Equivalence with ffmpeg signalstats HUEAVG (verified locally): theta = (270 - HUEAVG) mod 360; the 123 deg skin line corresponds to HUEAVG of about 146-147.",
+      "Spread: min/max angle across frames of a shot to catch flicker or shot-to-shot mismatch."
+    ],
+    "numeric_target": "theta about 123 deg (BT.709) for neutral light; chroma about 15-30% for most skin [uncertain]",
+    "tolerance": "+/-5 deg on line, +/-10 deg acceptable with motivated coloured light; shot-to-shot difference within a scene under about 3-5 deg [uncertain: unsourced practice]",
+    "local_reference_values": "ffmpeg 8.1.2, BT.709 limited: ColorChecker Light skin #C29682 -> U=115 V=148, theta 123.0, chroma 21.3%, HUEAVG 146; Dark skin #735244 -> U=119 V=143, theta ~121, chroma ~16%, HUEAVG 149. Pure red 103 deg, pure yellow 175 deg."
+  },
+  "verification_command": "1) Numeric skin angle and chroma for a skin-only crop (tested on ffmpeg 8.1.2; replace crop=w:h:x:y). Script saved for reuse; inline form:\nffmpeg -hide_banner -v error -i IN.mp4 -vf \"crop=200:200:100:80,scale=out_range=tv,format=yuv444p,signalstats,metadata=print:file=-\" -f null - | python -c \"import sys,re,math\nf=[];c={}\nfor l in sys.stdin:\n m=re.search(r'signalstats\\.(UAVG|VAVG|YAVG)=([\\d.]+)',l)\n if m:\n  c[m.group(1)]=float(m.group(2))\n  if len(c)==3:f.append(c);c={}\na=[math.degrees(math.atan2(x['VAVG']-128,x['UAVG']-128))%360 for x in f];s=[math.hypot(x['UAVG']-128,x['VAVG']-128)/112*100 for x in f]\nprint('angle mean %.1f min %.1f max %.1f | chroma%% mean %.1f | offset from 123: %.1f'%(sum(a)/len(a),min(a),max(a),sum(s)/len(s),sum(a)/len(a)-123))\"\nExpected for a synthetic ColorChecker light-skin clip: angle 123.0, chroma 21.3, offset 0.0. Pass: |offset| <= 5 (neutral light) and chroma mean within ~10-35 [uncertain thresholds].\n2) Visual check, vectorscope with a 123-degree skin line overlay (ffmpeg vectorscope plots Cb right, Cr up; verified red lands at x=102,y=15 on the 256x256 scope):\nffmpeg -i IN.mp4 -filter_complex \"[0]crop=200:200:100:80,scale=out_range=tv,format=yuv444p,vectorscope=m=color2:i=0.3:g=green:f=white:c=709,format=rgba[vs];color=c=black@0:s=256x256,format=rgba,geq=r='255':g='200':b='0':a='if(lt(abs((X-128)*sin(123*PI/180)-(128-Y)*cos(123*PI/180)),0.6)*gt((X-128)*cos(123*PI/180)+(128-Y)*sin(123*PI/180),0),160,0)'[ln];[vs][ln]overlay=format=auto:shortest=1,scale=512:512:flags=neighbor\" -frames:v 1 skin_scope.png\nExpected: the skin trace forms a short wedge lying on the yellow line between the R and Yl targets.",
+  "perceptual_vs_measured_note": "a) The line is an average: a face can sit a few degrees off and look natural, and Kelly says not to change a shot that looks right. b) Mixed lighting (window + tungsten) splits the skin trace into two directions; the mean angle may land on the line while both halves look wrong, so inspect the scope shape, not only the number. c) Specular highlights, makeup, lips and blush pull the sample toward red/magenta; dark skin has low chroma, so small chroma noise moves its angle more. d) Memory colour: viewers tolerate whole-frame casts better than skin casts (Resolve manual, 'memory color'), so a frame can be balanced on greys and still need a skin tweak. e) A forum user aligning skin exactly to the line in Kdenlive found it too yellow/green [uncertain: anecdote]; whether a scope draws the line in a U/V or Cb/Cr-scaled plane changes its true position by up to ~10 deg (see conflicts), so always confirm by eye on a calibrated BT.709 monitor.",
+  "ffmpeg_implementation": {
+    "doc_url": "https://ffmpeg.org/ffmpeg-filters.html",
+    "build_notes": "Local ffmpeg 8.1.2 full build: vectorscope, signalstats, hue, huesaturation, vibrance, colortemperature, eq, geq, overlay all present. vectorscope has NO built-in skin line option; draw it with geq + overlay (verified).",
+    "measure": "crop=<skin box>,scale=out_range=tv,format=yuv444p,signalstats -> UAVG/VAVG -> theta = atan2(VAVG-128, UAVG-128); or theta = (270 - HUEAVG) mod 360.",
+    "visualize": "vectorscope=m=color2:g=green:f=white:c=709 (+ geq line at 123 deg, see verification_command). c=709 forces BT.709 decoding; auto reads the frame tag.",
+    "fix_global_cast_first": "White balance/tint in primaries: colortemperature=temperature=K (also raises chroma: locally 6500->5500 moved light skin 123.0->124.2 deg and chroma 21->27%), or per-channel curves. Prefer this over hue rotation.",
+    "hue_rotation_global": "hue=h=DEG rotates every hue in the Cb/Cr plane; verified locally: h=+10 moves skin 123.0->133.3 deg (toward yellow), h=-10 -> 112.2 deg (toward red/magenta). Use only for small whole-shot corrections (<= +/-5 deg), since it rotates the entire image.",
+    "selective_skin_hue": "huesaturation=hue=DEG:colors=r+y:strength=S targets reds+yellows (where skin lives); on low-chroma skin the default strength=1 barely acts (hue=10 gave +1.4 deg); strength=5 gave +8.4 deg. Combine with a mask (alphamerge/maskedmerge from a skin matte) for true secondaries.",
+    "skin_saturation": "huesaturation=saturation=-0.3:colors=r+y:strength=20 reduced light-skin chroma 21%->15% while keeping hue (122.7 deg). vibrance=intensity=0.3 raised skin chroma 21->29% with hue ~unchanged; eq=saturation=1.3 raised chroma to 27.5% and shifted skin ~+3 deg toward yellow locally.",
+    "tagging": "Encode with -colorspace bt709 -color_primaries bt709 -color_trc bt709 so players do not decode with BT.601 and rotate skin by ~3 deg."
+  },
+  "failure_symptom_to_cause_map": [
+    {
+      "symptom": "Skin looks yellow-green/sallow; trace sits toward yellow (> ~130 deg)",
+      "cause": "Green/fluorescent or LED cast, uncorrected camera white balance, or Hue-vs-Hue pushing orange toward yellow",
+      "fix": "Correct tint (add magenta) in primaries on a neutral, re-check skin; avoid rotating hue globally"
+    },
+    {
+      "symptom": "Skin looks pink/magenta or lobster red; trace toward red (< ~115 deg)",
+      "cause": "Magenta tint, over-correction of a green cast, makeup/blush in the sample, saturation boost on reds",
+      "fix": "Reduce magenta tint; re-sample on bare skin; lower red/magenta saturation with huesaturation colors=r"
+    },
+    {
+      "symptom": "Skin orange/sunburnt or plastic after grading",
+      "cause": "Global saturation/eq saturation or colortemperature warming that raises chroma (local test: +6 pts chroma)",
+      "fix": "Back off global saturation, use vibrance or Lum-vs-Sat, keep skin chroma around 30% or less"
+    },
+    {
+      "symptom": "Skin trace split into two arms",
+      "cause": "Mixed colour temperatures on the face (window + tungsten)",
+      "fix": "Balance for the key side, then a soft secondary/Hue-vs-Hue on the other; accept partial mismatch"
+    },
+    {
+      "symptom": "Skin hue jumps between shots of the same person",
+      "cause": "Auto white balance on iPhone, different cameras/AI clips, or a look applied unevenly",
+      "fix": "Measure theta per shot with the signalstats script and match to within a few degrees in primaries"
+    },
+    {
+      "symptom": "Skin correct in the editor but shifted on the platform",
+      "cause": "Missing/incorrect colour tags (BT.601 vs BT.709) or HDR/HLG not converted",
+      "fix": "Convert to BT.709 SDR and tag the encode explicitly; re-measure on the encoded file"
+    },
+    {
+      "symptom": "Keyed and corrected skin shows halo/blotches",
+      "cause": "Narrow eyedropper qualifier on compressed 4:2:0 footage",
+      "fix": "Use broader, softer keys or Hue-vs-Hue; Kelly avoids skin keys"
+    }
+  ],
+  "common_errors": [
+    "Reading skin on log/HLG or before the output transform: angles are meaningless until the image is in BT.709 display space.",
+    "Sampling the whole frame: background colours dominate the scope; always crop to skin.",
+    "Including lips, blush, specular highlights or makeup in the sample, which pulls the trace toward red/magenta.",
+    "Rotating the whole image with hue=h to put skin on the line, which also shifts every other colour.",
+    "Treating the line as a requirement for every shot and neutralising intentionally warm/cool scenes.",
+    "Assuming different complexions need different hue angles; mostly they differ in luma and chroma (Kelly, Adobe).",
+    "Pushing global saturation and then trying to fix orange skin with secondaries instead of lowering saturation.",
+    "Comparing scopes across apps without knowing whether the line is drawn in a Cb/Cr or U/V plane, or which matrix (601/709) is used.",
+    "Leaving the encode untagged so players decode with BT.601 and skin shifts ~3 deg."
+  ],
+  "common_practice_unsourced": [
+    "Numeric hue tolerance of +/-5 or +/-10 degrees around the line: widely repeated, no primary source found.",
+    "'Skin should never exceed 50% (or 40%) saturation on the vectorscope': common forum advice, no primary source; scale also undefined.",
+    "'Skin sits at 11 o'clock / 10:30': clock positions vary by source (11 o'clock = 120 deg, 10:30 = 135 deg).",
+    "Larry Jordan's per-ethnicity table (2 deg above/below line, saturation 15-40%) attributed to Van Hurkman: not verified against the book; units unclear.",
+    "AI-generated faces drift orange or magenta and need a skin check: practitioner observation, unsourced.",
+    "Using Vibrance instead of Saturation to protect skin: supported for Adobe Vibrance (sibling research) but not as a skin-specific rule."
+  ],
+  "conflicts": [
+    {
+      "topic": "What angle is the line really at?",
+      "side_a": "Line drawn at ~123 deg, which is the NTSC I-axis angle in the analog U/V plane (I = UV rotated 33 deg; Wikipedia YIQ, Kdenlive).",
+      "side_b": "Converting the true I-axis direction into a digital Cb/Cr plot gives ~132.5 deg (BT.601) or ~134.5 deg (BT.709) (computed locally). ColorChecker skin patches land at 122-123 deg in BT.709 Cb/Cr, so a 123 deg line on a Cb/Cr scope matches reference skin. Which convention each app draws is not documented [uncertain].",
+      "sources": [
+        "https://en.wikipedia.org/wiki/YIQ",
+        "https://docs.kdenlive.org/en/tips_and_tricks/scopes/vectorscope_i_and_q_lines.html",
+        "https://en.wikipedia.org/wiki/ColorChecker"
+      ]
+    },
+    {
+      "topic": "Was the line designed for skin?",
+      "side_a": "Kdenlive manual: I was chosen so skin tones lie on it, giving it more bandwidth.",
+      "side_b": "Van Hurkman (via Daejeon Chronicles): the line's original purpose had nothing to do with flesh tones; pixls forum: no evidence the I axis was designed as average skin.",
+      "sources": [
+        "https://docs.kdenlive.org/en/tips_and_tricks/scopes/vectorscope_i_and_q_lines.html",
+        "https://daejeonchronicles.com/2022/07/17/origins-of-the-skin-tone-line",
+        "https://discuss.pixls.us/t/vectorscope-skin-tone-indicator-and-other-improvements/25446"
+      ]
+    },
+    {
+      "topic": "One line for all complexions?",
+      "side_a": "Adobe (search summary) and Kelly: the line applies regardless of skin colour; complexion changes saturation/brightness.",
+      "side_b": "pixls forum and r/colorists posters: skin spans several hues (eumelanin/pheomelanin/blood) and a single line misses many people; Jordan's table gives +/-2 deg offsets by group.",
+      "sources": [
+        "https://blog.frame.io/2020/10/05/skin-tones-in-davinci-resolve/",
+        "https://helpx.adobe.com/premiere-pro/how-to/correct-skin-tones.html",
+        "https://discuss.pixls.us/t/vectorscope-skin-tone-indicator-and-other-improvements/25446",
+        "https://larryjordan.com/articles/the-secret-to-setting-skin-colors-accurately/"
+      ]
+    },
+    {
+      "topic": "Does the line move with colour space?",
+      "side_a": "Expected: skin hue angle differs by working space (Rec.709 ~18-19 deg, Adobe RGB ~22, ProPhoto ~31 in Camera Raw's own hue convention).",
+      "side_b": "Camera Raw 18.4 kept the line fixed at the Rec.709 position; partially fixed in 18.6 (Adobe staff, Aug 2026).",
+      "sources": [
+        "https://community.adobe.com/bug-reports-562/p-camera-raw-18-4-skin-tone-line-on-the-new-vectorscope-is-not-changing-to-accomodate-depending-on-the-working-color-space-1628808"
+      ]
+    }
+  ],
+  "source_currency": "Resolve 15 manual (2018): superseded by Resolve 19/20/21 manuals, but 'Show Skin Tone Indicator' wording reported unchanged in Resolve 18/21 via secondary sources [uncertain]. Kelly Frame.io article: current (updated 2023-12-18). Larry Jordan: 2021. Kdenlive text: 2010, still in current docs. Adobe Camera Raw bug: June-Aug 2026, current. Adobe Premiere 'Correct skin tones' page: current but not directly readable (403). NTSC/YIQ: historical; US analog broadcasting fully ended 2021; the line survives as a scope convention.",
+  "uncertain": [
+    "primary_sources",
+    "applies_to_source_type",
+    "rules",
+    "pass_fail_threshold",
+    "platform_variance",
+    "measurement",
+    "verification_command",
+    "perceptual_vs_measured_note",
+    "conflicts",
+    "source_currency",
+    "common_practice_unsourced"
+  ]
+}

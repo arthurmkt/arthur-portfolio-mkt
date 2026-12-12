@@ -210,3 +210,11 @@ Divergência se nomeia, não se contorna. Faltou item: liste. Mudou o que não e
 **A soma que esqueceu a subtração.** O esperado somou cinco keywords novas sobre a base inicial e não descontou a que o bloco anterior pausava. Quem executou conferiu grupo a grupo e mostrou que o erro estava na conta do plano.
 
 **A pausa revertida em silêncio.** Um termo apareceu como "Nenhum" no relatório e virou keyword nova. A variação com as palavras invertidas tinha sido pausada de propósito dez dias antes.
+
+---
+
+# POSIÇÃO NA CADEIA DE OTIMIZAÇÃO
+
+`/rotina-google-ads` → `/pesquisa-google-ads` + busca web → `/analise-termos-google-ads` + busca web → **`/plano-google-ads` (esta)** → `/executora-ai-chrome` + agente no navegador.
+
+O plano junta as decisões da rotina, da pesquisa e da análise de termos. A execução vai pelo agente no navegador (o MCP de Google Ads é só leitura), com o runbook da `/executora-ai-chrome`, e cada bloco se confere na API depois.

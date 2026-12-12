@@ -63,6 +63,8 @@ No chat, nesta ordem:
 8. **O que não rodou ou não foi legível.**
 9. **Próximos passos** com data e critério objetivo.
 
+Não publique em lugar nenhum. Publicar a rodada (gerenciador de tarefas, relatório) só com pedido explícito.
+
 ---
 
 # A VARREDURA: 19 SUPERFÍCIES
@@ -99,7 +101,7 @@ A ordem de leitura é esta. A ordem de apresentação é por impacto.
 
 A cadeia é **reunião → rotina → conta**. O que o cliente quer sai da reunião. A rotina é a resposta disso na conta. O dado do gerenciador é o resultado. Ler só o dado é ler o terceiro elo sem os dois primeiros.
 
-Leia as 2 ou 3 reuniões mais recentes, da mais nova para a mais antiga. Resumo ajuda, mas o que vale são as decisões e os detalhes. A transcrição literal resolve ambiguidade.
+Se as transcrições ficam num drive, busque pelo título (nome do cliente + tipo de reunião), não pela pasta: pastas mudam de mês para mês. Leia as 2 ou 3 reuniões mais recentes, da mais nova para a mais antiga. Resumo ajuda, mas o que vale são as decisões e os detalhes. A transcrição literal resolve ambiguidade.
 
 Cinco coisas que só aparecem ali:
 
@@ -126,6 +128,10 @@ Leia antes de qualquer número:
 | Régua da conta | CPA-alvo, horário de atendimento, armadilhas conhecidas, o que não se corta |
 | Histórico | cada otimização, reversão, erro e decisão anterior, lido por inteiro |
 
+**O registro do teto tem que refletir a operação de hoje.** Não existe registro do teto do Google: pergunte uma vez a quem decide e registre (teto, régua ÷ 30,4, canal único ou somado, data). A operação mudou (canal pausado, teto somado virou canal único, valor novo combinado em reunião): atualize o registro com o estado, a data e quem decidiu. Valor novo só vem de quem decide ou de reunião registrada; nunca estime nem copie de memória. *Caso: o Meta saiu da operação porque a verba não comportava dois canais, o teto inteiro passou para o Google, e o único registro de valor ainda era o do Meta.*
+
+**Lembretes datados são régua.** Produto voltando à produção, negativa temporária com data de revisão, aporte de saldo: liste os que vencem antes da próxima rodada.
+
 **Teste:** se você não consegue contar a história da conta (o que foi testado, cortado, revertido, vetado e o que o cliente não produz hoje), ainda não leu o suficiente para recomendar.
 
 **No Google isso pesa mais que no Meta.** A conta carrega decisão acumulada em forma de keyword pausada, negativa e grupo desligado, e a API mostra desempenho e decisão do mesmo jeito. Diante de qualquer entidade com estado estranho, a pergunta é "isso é desempenho ou é decisão?".
@@ -137,6 +143,8 @@ Leia antes de qualquer número:
 **Depois de ler, declare em 4 linhas:** a régua da conta; o que já foi tentado e o que foi revertido; a ordem das superfícies hoje, com o motivo; o que o contexto proíbe.
 
 **Pacto das 48h:** nada criado ou editado nas últimas 48h entra em recomendação. Confira pelo histórico de alterações, não de cabeça.
+
+**Setup se herda, não se pergunta.** Divergência do padrão da conta se alerta.
 
 ## 2. Conta e identidade
 
@@ -174,7 +182,7 @@ saldo disponível = approved_spending_limit_micros − amount_served_micros + to
 6. Comparar com o diário configurado e com a média real dos dias com entrega
 7. Projeção de fechamento = gasto + média real × dias restantes
 
-Régua mensal para diário no Google: **teto ÷ 30,4**. Em B2B o gasto se concentra em dia útil (gasto por dia útil ≈ diário × 1,4).
+Régua mensal para diário no Google: **teto ÷ 30,4**, não ÷ dias do mês (diferente do Meta). Em B2B o gasto se concentra em dia útil (gasto por dia útil ≈ diário × 1,4). Verba semanal para diária: ÷ 7,15.
 
 Diário acima do disponível estoura o teto (diga em quanto e quando). Abaixo, deixa verba contratada parada. Próximo, está calibrado, e isso também se declara.
 
@@ -182,8 +190,8 @@ Diário acima do disponível estoura o teto (diga em quanto e quando). Abaixo, d
 
 Em pré-pago o freio é o saldo até a próxima recarga, não o teto do mês. Três dados, nenhum suposto:
 
-1. **Data e valor da última recarga** (tela Faturamento › Resumo, card "Último pagamento").
-2. **Data da próxima recarga**, pelo ciclo combinado com o cliente.
+1. **Data e valor da última recarga** (tela Faturamento › Resumo, `/aw/billing/summary`, card "Último pagamento", com valor, manual ou automática e cartão; o card de cima traz "Fundos disponíveis" e se a recarga automática está ativa). Pelo navegador isso é leitura, sem clique de escrita. Sem acesso à tela, pergunte só a data da última recarga.
+2. **Data da próxima recarga**, pelo ciclo combinado com o cliente. A verba tem que durar até ela, e por isso os anúncios precisam durar o ciclo inteiro.
 3. **Fator real de entrega** (gasto ÷ diário) medido nos últimos dias úteis com o diário atual. Nunca supor 2x: o fator cai quando o inventário encolhe (corte de renda, negativas, horário).
 
 ```
@@ -195,7 +203,9 @@ diário seguro   = por dia útil ÷ 2            (dura até a recarga no pior ca
 diário esperado = por dia útil ÷ fator real   (usa o saldo inteiro se o fator se mantiver)
 ```
 
-Recomende o diário seguro quando a conta não pode cair antes da recarga. Declare a sobra esperada no fator real e marque uma releitura no meio do ciclo para subir com menos dias de risco. Saldo acabando antes da recarga é apagão. Sobra grande no dia da recarga é verba contratada parada. As duas coisas são achado.
+Recomende o diário seguro quando a conta não pode cair antes da recarga. Declare a sobra esperada no fator real e marque uma releitura no meio do ciclo para subir com menos dias de risco. **Fim do saldo** = hoje + (saldo ÷ gasto real médio por dia útil), em dias úteis. Saldo acabando antes da recarga é apagão. Sobra grande no dia da recarga é verba contratada parada. As duas coisas são achado.
+
+Registre junto do teto: data e valor da recarga, saldo, dias úteis, fator, diário novo e datas de releitura.
 
 **Também confira:** orçamento compartilhado entre campanhas (`explicitly_shared`), que deixa uma comer a verba da outra; e teto dividido entre canais.
 
@@ -222,7 +232,7 @@ Recomende o diário seguro quando a conta não pode cair antes da recarga. Decla
 - Ação criada pelo próprio Google (chamadas, ações locais, visitas à loja) em geral não se rebaixa para secundária. Antes de propor isso, olhe `conversion_action.origin`: só ação de origem `WEBSITE` é editável.
 - Importação offline: confira as taxas em `offline_conversion_upload_conversion_action_summary` antes de confiar no CPA qualificado.
 
-Divergência entre Google e CRM é gatilho para a `/trilha-lead-google-ads`. Não conserte fluxo de automação dentro da rodada.
+Divergência entre Google e CRM é gatilho para a `/trilha-lead-google-ads`. Não conserte fluxo de automação dentro da rodada, nem conclua "parou de receber" pelo histórico de execuções da automação, que costuma ser podado.
 
 ## 6. Marcação automática e UTM
 
@@ -235,8 +245,8 @@ Superfície sem métrica própria, e por isso some das auditorias. Leia nos trê
 
 Confira o conteúdo, não só a presença:
 
-1. **ValueTrack de ID em vez de nome.** `{campaignid}` entrega número. O comercial recebe um código e não sabe de qual campanha veio o lead.
-2. **`utm_term={keyword}` devolve a keyword, não o termo buscado.** O termo real só vive no relatório de termos. Não prometa ao cliente atribuição por busca via UTM.
+1. **ValueTrack de ID em vez de nome.** `{campaignid}` entrega número. O comercial recebe um código e não sabe de qual campanha veio o lead. Destino lido por gente pede nome; planilha com tabela de apoio aceita ID.
+2. **`utm_term={keyword}` devolve a keyword, não o termo buscado.** `{searchterm}` não existe para Search; o termo real só vive no relatório de termos. Não prometa ao cliente atribuição por busca via UTM.
 3. **Sufixo em dois níveis.** Parte do tráfego chega com marcação diferente e o relatório mostra duas origens para a mesma campanha.
 
 Cruze com `landing_page_view`, que mostra a URL como realmente serviu. UTM sem destino que o grave é decoração: confira na `/trilha-lead-google-ads` se a automação e o CRM gravam esses campos.
@@ -244,12 +254,13 @@ Cruze com `landing_page_view`, que mostra a URL como realmente serviu. UTM sem d
 ## 7. Estrutura
 
 - Inventário: campanhas por tipo, grupos ativos, keywords e anúncios por grupo. O mapa antes do diagnóstico.
-- **Verba define o quanto se pode fragmentar.** Pouca verba em muitos grupos impede que qualquer um acumule conversão.
+- **Verba define o quanto se pode fragmentar.** Pouca verba em muitos grupos impede que qualquer um acumule conversão. No Google isso pesa mais que no Meta: cada grupo tem leilão e histórico próprios.
 - `verba ÷ CPL × 10` = dias até validar. Rode antes de propor divisão.
 - Uma keyword concentrando quase todo o gasto do grupo é achado: ou o resto é decoração, ou a conta aposta tudo numa busca.
 - **Grupo pausado é pergunta, não lixo.** Pode ser produto sem produção ou teste encerrado. A resposta está no histórico.
 - Grupo sem anúncio ativo ou sem keyword ativa é entidade morta.
 - `RARELY_SERVED` não se pausa: não gasta e não atrapalha.
+- Nomenclatura legível, e cada campanha na praça e no objetivo do dossiê.
 
 ## 8. Estratégia de lance
 
@@ -263,14 +274,15 @@ Cruze com `landing_page_view`, que mostra a URL como realmente serviu. UTM sem d
 
 - `target_search_network` (parceiros de pesquisa) ligado em Search é vazamento clássico. Compare custo e conversão em separado antes de manter.
 - `target_content_network` (Display) ligado em Search é o vazamento mais caro: impressão barata e irrelevante que infla clique e derruba a taxa de conversão.
+- Confira também `target_google_search` (a rede que se quer) e `target_partner_search_network`, campo por campo.
 - Rede marcada por padrão na criação é o furo mais comum de conta nova.
 
 ## 10. Geo
 
 - Locais segmentados e excluídos, com ajustes de lance.
-- **Resolva todo ID em nome** por `geo_target_constant` antes de analisar. O seletor da interface repete rótulos.
+- **Resolva todo ID em nome** por `geo_target_constant` antes de analisar. O seletor da interface repete rótulos; desempate por alcance, nunca por aparência.
 - **Presença ou interesse** (`positive_geo_target_type`): `PRESENCE_OR_INTEREST` abre para quem pesquisa sobre o local estando em qualquer lugar. Em negócio local é vazamento silencioso.
-- `negative_geo_target_type` também importa.
+- `negative_geo_target_type` também importa: exclusão por interesse barra quem está no local.
 - **Onde o clique aconteceu**, por `geographic_view`, cruzado com a praça atendida. Região com ajuste positivo e zero conversão é verba escolhida para desperdiçar.
 - Praça do dossiê diferente da praça da campanha é achado, mesmo com desempenho bom.
 
@@ -278,7 +290,7 @@ Cruze com `landing_page_view`, que mostra a URL como realmente serviu. UTM sem d
 
 - **Programação de anúncios comparada ao horário de atendimento.** Gasto em hora sem ninguém atendendo é vazamento. Sem programação significa 24/7, e alguém precisa ter escolhido isso. Horário de atendimento é dado obrigatório da rodada: se não estiver na régua, pergunte e registre.
 - **Feriado:** a programação semanal não conhece feriado. Antes de feriado em dia útil, decida pausar ou rodar, com o custo do dia ao lado.
-- Ao editar programação pela tela, escolha a hora na lista em vez de digitar, e confira depois.
+- Ao editar programação pela tela (Públicos-alvo › Programação de anúncios, uma campanha por vez), escolha a hora na lista: digitada, ela salva 00:00. Releia `campaign_criterion` pela API depois.
 - **Dispositivo:** ajuste cruzado com desempenho em lifetime. Mobile convertendo pior quase sempre é LP, não dispositivo.
 - Calcule o ganho diário contra o custo do reset antes de propor ajuste pequeno.
 
@@ -314,7 +326,7 @@ Top e absolute top separam "apareço pouco" de "apareço mal posicionado".
 - Keywords por gasto, com correspondência, status, elegibilidade e IQ decomposto.
 - **IQ 0 significa sem dados**, não qualidade zero.
 - Decomposição do IQ: `creative_quality_score` é o anúncio, `search_predicted_ctr` é a keyword, **`post_click_quality_score` é a LP**. Vários `BELOW_AVERAGE` em pós-clique ao mesmo tempo dizem que o problema é a página. Isso é perda por classificação que nenhum ajuste de keyword corrige.
-- Ampla com negativa fraca vaza. Mesma keyword em grupos diferentes disputa consigo mesma.
+- Ampla com negativa fraca vaza; ampla de uma palavra pode ser negativação cruzada correta. Mesma keyword em grupos diferentes disputa consigo mesma.
 - Corte só com lifetime, e nunca deixando grupo sem keyword ativa.
 
 ## 15. Negativas e listas
@@ -323,8 +335,8 @@ Top e absolute top separam "apareço pouco" de "apareço mal posicionado".
 - **Listas compartilhadas** (`shared_set`). Conta com várias campanhas e nenhuma lista é achado.
 - Lista existir não basta: ela tem que estar **vinculada** à campanha (`campaign_shared_set`). Lista antiga ligada a campanha removida não protege nada.
 - **Negativa ampla de uma palavra** é a mais perigosa: bloqueia tudo que a contém.
-- **Negativa canibalizando keyword ativa:** confira antes de propor negativa nova.
-- **Negativa de intenção comercial é achado.** "Preço", "quanto custa", "orçamento" costumam ser fundo de funil. Se estiverem negativadas, procure no histórico se foi deliberado.
+- **Negativa canibalizando keyword ativa:** confira antes de propor negativa nova (raiz negativada na campanha bloqueia a exata do grupo).
+- **Negativa de intenção comercial é achado.** "Preço", "quanto custa", "orçamento" e, em B2B, "CNPJ" costumam ser fundo de funil. Se estiverem negativadas, procure no histórico se foi deliberado.
 - **Marca protegida nunca se negativa** (marcas que o cliente revende ou representa).
 - Negativa temporária com data se confere contra o calendário combinado.
 
@@ -335,7 +347,7 @@ Top e absolute top separam "apareço pouco" de "apareço mal posicionado".
 - Grupo com um anúncio só não tem teste.
 - **Ativo com 0 impressão não é ativo ruim, é ativo nunca testado.** `performance_label NOT_APPLICABLE` significa sem volume.
 - **Fixação sem motivo escrito é achado.** Fixar trava combinações e derruba a Força do anúncio.
-- Copy com gancho na solução, não na pessoa. Promessa que o cliente não cumpre hoje sai do anúncio.
+- Copy com gancho na solução, não na pessoa. Em conformidade (norma, laudo, obrigação legal), a multa vende mais que a obrigação. Promessa que o cliente não cumpre hoje sai do anúncio.
 
 ## 17. Extensões
 
@@ -346,6 +358,7 @@ Extensão não tem relatório de desperdício, então ausência nunca aparece so
 - **Chamada:** ausente em negócio que vende por telefone é furo direto.
 - **Formulário de lead:** rota alternativa quando a LP é gargalo.
 - **Imagem e logotipo.**
+- **Promoção e preço** (varejo).
 - **Nome da empresa:** tem que bater com o anunciante verificado, senão reprova. Confira `primary_status` antes de reutilizar.
 - **Destino de cada sitelink:** página morta ou WhatsApp desligado é clique pago jogado fora.
 
@@ -380,7 +393,17 @@ Declare a distribuição de leads por faixa de renda no output. Avise o custo: e
 - **Recomendação de orçamento traz o CPA marginal** (quanto a mais de gasto gera quanto a mais de conversão). CPA marginal acima do alvo significa que subir verba piora a média. Use na conversa de teto.
 - `dismissed: true` é decisão registrada. Não reproponha sem motivo novo.
 
-**Mudanças.** `change_event` dos últimos 14 dias: quem mexeu, quando, onde e em quais campos. Serve para o pacto das 48h, para explicar variação sem causa aparente e para conferir se o runbook anterior foi executado.
+**Mudanças.** `change_event` dos últimos 14 dias: quem mexeu, quando, onde e em quais campos. Serve para o pacto das 48h, para explicar variação sem causa aparente e para conferir se o runbook anterior foi executado. "Feito" não vale sem ele.
+
+## 18.5. Conversas do WhatsApp: a venda na prática
+
+O painel para na conversa iniciada ou no lead. O que acontece depois está nas conversas do WhatsApp de tráfego do cliente: o que o lead perguntou, se recebeu preço, quanto a recepção ou o comercial demorou para responder, onde e por que a conversa morreu, se agendou, se fechou e em quanto tempo.
+
+- **Cinco contextos em toda rodada:** histórico das rodadas, reunião com o cliente, conversas do WhatsApp, grupo com o cliente (leitura leve, para humor e sugestões soltas) e dados da plataforma.
+- **Onde:** a exportação das conversas (ferramenta de análise de WhatsApp ou o próprio CRM, se ele guarda a conversa). Leia desde a última leitura registrada e meça a primeira resposta e cada espera depois. A pergunta é: o gargalo é tráfego, atendimento ou o lead que sumiu?
+- **No registro da rodada:** uma linha por canal, com conversas, % que recebeu preço, % que agendou ou fechou, tempo médio de resposta e principal causa de perda. Google e Meta se separam pelo código da mensagem ou pela mensagem inicial.
+- **Peso:** conversa barata que morre ("é longe") perde para canal mais caro que vende. A venda nas conversas vence o painel, como a reunião vence o registro.
+- **Sem acesso ou cliente não conectado:** declare "conversas não lidas" e o motivo. Nunca infira qualidade de lead sem elas.
 
 ## 19. Economia, amostra e CRM
 
@@ -390,11 +413,12 @@ Declare a distribuição de leads por faixa de renda no output. Avise o custo: e
 - Em B2B, CPL alto só condena cruzado com taxa de fechamento.
 - Lead que chega e ninguém trabalha é vazamento igual a verba mal gasta.
 - MQL amarrado a etapa do SDR mede esforço do comercial, não qualidade do lead.
-- Declare por onde leu o CRM (exportação, planilha espelho, pergunta).
+- Leia o CRM pela API quando houver integração (credencial guardada num arquivo de ambiente, nunca na skill). Sem API: exportação, planilha espelho, execuções da automação ou pergunta. Declare por onde leu.
+- Funil, etapa e campo de CRM são de quem responde pelo CRM: mudança ali vira proposta.
 
 ## 20. Mercado e concorrência
 
-Perda por classificação subindo sem mudança na conta é hipótese de leilão. Para testar, saia da conta: busca na web por quem anuncia no termo, oferta, preço, sazonalidade. Insights de leilão não sai pela API: é leitura de interface. Use a `/pesquisa-google-ads` quando a conclusão for que falta estrutura. Só pesquise com hipótese formulada.
+Perda por classificação subindo sem mudança na conta é hipótese de leilão. Para testar, saia da conta: busca na web (Tavily ou similar) por quem anuncia no termo, oferta, preço, player novo, sazonalidade. Insights de leilão não sai pela API: é leitura de interface. Use a `/pesquisa-google-ads` quando a conclusão for que falta estrutura. Só pesquise com hipótese formulada.
 
 ## 21. Fora da mídia
 
@@ -402,19 +426,31 @@ Gasto sem atendimento, gargalo comercial, produto sem produção, LP travada, sa
 
 ## 22. Comparação de período (sob demanda)
 
-Decomponha: custo por conversão = CPC ÷ taxa de conversão. "CPL subiu 30%" não serve. "CPL subiu 30%, tudo no CPC, com taxa estável" serve, porque aponta leilão e não LP. Período com apagão só se compara normalizando por dia com entrega. Mês incompleto contra mês fechado é viés.
+Decomponha: custo por conversão = CPC ÷ taxa de conversão. "CPL subiu 30%" não serve. "CPL subiu 30%, tudo no CPC, com taxa estável" serve, porque aponta leilão e não LP. Período com apagão só se compara normalizando por dia com entrega. Mês incompleto contra mês fechado é viés. Mudança de teto explica volume, não eficiência.
 
 ## 23. Entrega
 
-Monte o output da seção ESTRUTURA DE OUTPUT, com a tabela de todas as superfícies. Havendo mudanças a fazer, o próximo passo é a `/plano-google-ads`. Não comece o runbook aqui. A rodada só está fechada depois que o plano for executado e conferido.
+Monte o output da seção ESTRUTURA DE OUTPUT, com a tabela de todas as superfícies, o que eu não faria e por quê, meu erro da rodada se houve, e o que não foi legível. Havendo mudanças a fazer, o próximo passo é a `/plano-google-ads`. Não comece o runbook aqui.
+
+**A cadeia de Google Ads, sempre nesta ordem:**
+
+1. `/rotina-google-ads` (esta, sempre a primeira)
+2. `/pesquisa-google-ads` + busca web
+3. `/analise-termos-google-ads` + busca web
+4. `/plano-google-ads`
+5. `/executora-ai-chrome` + agente no navegador para aplicar
+
+Toda otimização roda a cadeia inteira: ao terminar, siga direto para a `/pesquisa-google-ads` com as hipóteses levantadas aqui. Nenhum elo se pula em silêncio, e "achei pouca coisa" não dispensa os seguintes. Elo pulado se declara (sem a ferramenta de busca, use a busca web normal e diga isso no output). O que o MCP não faz, porque é só leitura, vai pelo agente no navegador. *Casos: uma conta analisada direto pela API, sem a skill, saiu com "9 cidades" na segmentação, e eram 27; o erro só apareceu com a varredura completa. Outra rodada registrada e fechada sem a cadeia teve de ser reaberta e refeita.*
+
+**A rotina não fecha a rodada.** Sem registro de fechamento ao fim desta skill. A rodada só fecha depois da cadeia inteira, com o runbook executado no navegador e conferido na API. "Não há o que mudar" não dispensa as etapas seguintes.
 
 ---
 
 # COOKBOOK DE GAQL
 
-Se você usa o MCP oficial do Google Ads, ele é só leitura. A conta pode não aparecer na lista de contas acessíveis e ainda ser legível via MCC (`login-customer-id`). Teste com uma consulta mínima de `customer` antes de concluir que não tem acesso.
+Se você usa o MCP oficial do Google Ads, ele expõe três ferramentas, todas de leitura: `search_search`, `metadata_get_resource_metadata` e `customers_list_accessible_customers`. Não existe escrita. Se você tem mais de um servidor configurado (um por credencial ou MCC), saiba qual lê qual conta e, diante de erro de permissão, tente os outros antes de declarar bloqueio. A conta pode não aparecer na lista de contas acessíveis e ainda ser legível via MCC (`login-customer-id`). Teste com uma consulta mínima de `customer` antes de concluir que não tem acesso.
 
-Regras de chamada: `customer_id` sem hífen; campos com nome completo (`campaign.id`); datas `YYYY-MM-DD` com intervalo finito; na dúvida sobre um campo, consulte os metadados do recurso.
+Regras de chamada: `customer_id` sem hífen; campos com nome completo (`campaign.id`); datas `YYYY-MM-DD` com intervalo finito; sem curinga; na dúvida sobre um campo, `metadata_get_resource_metadata` com o parâmetro `resource_name` (não `resource`).
 
 | Superfície | resource | campos-chave |
 |---|---|---|
@@ -422,23 +458,25 @@ Regras de chamada: `customer_id` sem hífen; campos com nome completo (`campaign
 | Série diária | `customer` | `segments.date`, `metrics.cost_micros`, `metrics.clicks`, `metrics.conversions` |
 | Campanha, verba, leilão | `campaign` | `status`, `advertising_channel_type`, `bidding_strategy_type`, `campaign_budget.amount_micros`, `campaign_budget.explicitly_shared`, `metrics.search_impression_share`, `metrics.search_budget_lost_impression_share`, `metrics.search_rank_lost_impression_share` |
 | Configuração | `campaign` | `network_settings.*`, `geo_target_type_setting.positive_geo_target_type`, `ad_serving_optimization_status`, `final_url_suffix`, `maximize_conversions.target_cpa_micros` |
-| Limite ou saldo | `account_budget` | `approved_spending_limit_micros`, `approved_start_date_time`, `approved_end_date_time`, `amount_served_micros`, `total_adjustments_micros` |
+| Limite ou saldo | `account_budget` | `approved_spending_limit_micros`, `approved_spending_limit_type`, `approved_start_date_time`, `approved_end_date_time`, `amount_served_micros`, `total_adjustments_micros` |
+| Faturamento | `billing_setup` | status e conta de pagamentos |
 | Conversões | `conversion_action` | `status`, `type`, `category`, `origin`, `primary_for_goal`, `counting_type`, `click_through_lookback_window_days` |
 | Metas da campanha | `campaign_conversion_goal` | `category`, `origin`, `biddable` |
 | Geo, horário, dispositivo, negativas | `campaign_criterion` | `type`, `negative`, `bid_modifier`, `location.geo_target_constant`, `device.type`, `ad_schedule.*`, `keyword.text`, `keyword.match_type` |
 | Nome dos locais | `geo_target_constant` | `id`, `name`, `canonical_name`, `target_type` |
 | Onde o clique ocorreu | `geographic_view` | `location_type`, `segments.geo_target_region`, `segments.geo_target_city` |
 | Termos | `search_term_view` | `search_term`, `status`, `segments.keyword.info.text`, `segments.keyword.info.match_type` |
-| Keywords e IQ | `keyword_view` | `ad_group_criterion.keyword.*`, `.status`, `.system_serving_status`, `quality_info.*` |
+| Keywords e IQ | `keyword_view` | `ad_group_criterion.keyword.*`, `.status`, `.system_serving_status`, `quality_info.quality_score`, `.creative_quality_score`, `.post_click_quality_score`, `.search_predicted_ctr` |
 | Listas negativas | `shared_set`, `campaign_shared_set`, `shared_criterion` | `name`, `type`, `member_count`, `reference_count` |
-| Anúncios | `ad_group_ad` | `ad.id`, `status`, `ad_strength`, `policy_summary.approval_status`, `ad.final_urls`, `ad.responsive_search_ad.path1` |
+| Anúncios | `ad_group_ad` | `ad.id`, `status`, `ad_strength`, `policy_summary.approval_status`, `policy_summary.review_status`, `ad.final_urls`, `ad.responsive_search_ad.path1` |
 | Ativos de RSA | `ad_group_ad_asset_view` | `field_type`, `performance_label`, `pinned_field`, `asset.text_asset.text` |
 | Extensões | `customer_asset`, `campaign_asset`, `ad_group_asset` | `field_type`, `status`, `primary_status`, `asset.type`, `asset.final_urls` |
 | Renda e idade | `income_range_view`, `age_range_view` | `ad_group_criterion.*`, `metrics.cost_micros`, `metrics.conversions` |
-| Públicos | `user_list` | `name`, `type`, `size_for_search`, `eligible_for_search` |
+| Públicos | `user_list` | `name`, `type`, `size_for_search`, `eligible_for_search`, `membership_status` |
 | LP servida | `landing_page_view` | `unexpanded_final_url` + métricas |
 | Recomendações | `recommendation` | `type`, `dismissed`, `impact`, `campaign` |
 | Quem mexeu | `change_event` | `change_date_time`, `change_resource_type`, `resource_change_operation`, `changed_fields`, `user_email` |
+| Conversão offline | `offline_conversion_upload_conversion_action_summary` | taxas de sucesso e erro |
 
 Exemplo de consulta para decompor a impressão perdida:
 
@@ -457,8 +495,8 @@ WHERE campaign.status = 'ENABLED'
 ## Armadilhas de consulta
 
 - **Micros:** todo valor monetário vem multiplicado por 1.000.000. `cost_micros: 43410000` são R$ 43,41. Errar por mil já virou recomendação absurda.
-- `campaign.start_date` e `campaign.end_date` podem não estar disponíveis dependendo da versão da API.
-- `account_budget.approved_end_date_time` vazio pode ser limite vitalício ou conta pré-paga.
+- `campaign.start_date` e `campaign.end_date` não são campos válidos na versão atual da API; não insista.
+- `account_budget.approved_end_time` não existe: o campo é `approved_end_date_time`, e vazio pode ser limite vitalício (pós-pago) ou conta pré-paga (vem sempre vazio).
 - `recommendation.impact` só sai inteiro. Caminho aninhado dá erro. `{}` é normal em tipo sem projeção.
 - **Negativa é `campaign_criterion` do tipo `KEYWORD`.** Filtrar `type != 'KEYWORD'` para ver geo e horário esconde todas as negativas. São duas consultas.
 - `geographic_view` e `campaign_criterion` devolvem `geoTargetConstants/<id>`. Resolva o nome antes.
@@ -468,7 +506,7 @@ WHERE campaign.status = 'ENABLED'
 - Impressão perdida só existe em Search e vem como fração (0,558 = 55,8%).
 - Métricas de IQ não combinam com qualquer segmento. Separe em duas consultas.
 - `search_term_view` em janela longa pesa: filtre `metrics.clicks > 0` e ordene por custo.
-- `change_event` exige `LIMIT` e filtro de data (`DURING LAST_14_DAYS`). `changed_fields` vazio em UPDATE é comum.
+- `change_event` exige `LIMIT` ≤ 10.000 e filtro de data (`DURING LAST_14_DAYS`). `changed_fields` vazio em UPDATE é comum: não conclua do vazio.
 - Consulta com `LIMIT` baixo pode truncar exatamente o item novo (ativos novos nascem com ID alto). Para conferir edição recente, ordene por ID decrescente.
 
 ---
@@ -497,7 +535,8 @@ WHERE campaign.status = 'ENABLED'
 - Nunca projetar receita a partir de poucas vendas, nem tratar dia em curso como fechado.
 - Nunca inventar CPA-alvo nem régua de corte.
 - Nunca vincular Merchant Center com problema de política (deturpação, suspensão) a uma conta de Ads: o Google pode estender a suspensão. Resolva o Merchant antes.
-- Nunca criar tarefa para outra pessoa sem aval.
+- Nunca criar tarefa para outra pessoa sem aval. Nunca mexer em site ou LP nem em funil ou CRM: vira proposta para quem cuida.
+- Nunca publicar a rodada sem pedido explícito.
 - Varredura completa não é texto longo. É cobertura completa.
 
 ---
@@ -509,11 +548,13 @@ WHERE campaign.status = 'ENABLED'
 - [ ] Confirmei que cada produto dos grupos ativos é vendável hoje, e onde?
 - [ ] Nenhuma recomendação contradiz decisão de reunião sem o conflito declarado?
 - [ ] Histórico lido inteiro antes do primeiro número?
+- [ ] Lembretes datados conferidos? Teto registrado, ou ausência declarada?
+- [ ] Conversas do WhatsApp lidas, ou "não lidas" declarado com o motivo?
 
 **Verba**
 - [ ] Três controles lado a lado, com o tipo de cobrança declarado?
 - [ ] Saldo de teto e diário disponível calculados?
-- [ ] Em pré-pago: última recarga, próxima recarga, fator real medido, diário seguro e sobra esperada?
+- [ ] Em pré-pago: última recarga lida na tela, próxima recarga, fator real medido (nunca 2x suposto), diário seguro, sobra esperada e registro do teto atualizado?
 - [ ] Orçamento compartilhado conferido? Série diária varrida em busca de dia sem linha?
 
 **Rastreamento e UTM**
@@ -547,6 +588,10 @@ São evidência do porquê, não parâmetro para nenhuma conta.
 **Limite que era saldo.** Em conta pré-paga, o número aprovado da API foi lido como "limite vitalício" por várias rodadas, com instrução de "elevar o limite". O campo nem existia na tela. Era saldo, e o pedido certo ao cliente era recarregar.
 
 **Fator de entrega suposto.** O diário de uma pré-paga foi calculado supondo que o Google entregaria 2x. Depois de um corte de renda o fator real caiu para 1,33x, e a projeção mostrou centenas de reais parados no dia da recarga, num cliente cuja maior dor era falta de lead.
+
+**Janela curta inverte o sinal.** Cinco dias com 17 cliques derrubaram a segunda keyword que mais convertia no lifetime.
+
+**Otimizei o grupo que mais gastava para um produto que não estava sendo vendido.** A reunião dizia que a fábrica de uma das praças só começaria a produzir no mês seguinte. Dois leads foram para a praça que não entregava. Nada disso é legível por API.
 
 **Perda por classificação não se resolve com verba.** 18% de parcela de impressão, 26% perdido por orçamento e 56% por classificação. Na mesma conta, pós-clique `BELOW_AVERAGE` em bloco. Dinheiro a mais compraria o mesmo leilão perdido.
 

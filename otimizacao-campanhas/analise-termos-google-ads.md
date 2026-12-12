@@ -258,3 +258,11 @@ trabalhar
 - [ ] Visibilidade do relatório declarada em %?
 - [ ] Anotações inline no padrão `*(já excluído, manter)*` ou `← motivo`?
 - [ ] Arquivo salvo em `.md`?
+
+---
+
+# POSIÇÃO NA CADEIA DE OTIMIZAÇÃO
+
+`/rotina-google-ads` → `/pesquisa-google-ads` + busca web → **`/analise-termos-google-ads` + busca web (esta)** → `/plano-google-ads` → `/executora-ai-chrome` + agente no navegador.
+
+Na rodada de otimização, puxe os termos pela API (`search_term_view`, com filtro `metrics.impressions > 0`) em vez de pedir CSV, e use a busca web (Tavily ou similar) para tirar a dúvida de intenção de termo ambíguo (marca, modelo, concorrente, peça). Ao terminar, siga direto para a `/plano-google-ads`.

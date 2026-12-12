@@ -15,6 +15,7 @@ Esta skill transforma isso em processo. **A cor muda a cada projeto. As regras n
 |---|---|
 | `referencias/regras-fixas.md` | Sempre. São as regras que não mudam de projeto para projeto |
 | `referencias/anti-ia.md` | Antes de entregar qualquer coisa (visual e texto) |
+| `referencias/design-system-interno.md` | Peça interna (documento executivo, painel, página da operação) sem identidade definida. Tokens prontos em `codigo/tokens-interno.css` |
 | `referencias/futurista.md` | Quando o pedido pedir impacto, tecnologia ou "algo diferente", ou quando a direção escolhida tiver movimento forte |
 | `codigo/movimento-base.css` + `.js` | Base de movimento pronta (revelação por palavra, cascata, letreiro, brilho, fundo WebGL). Reaproveitar, trocando as cores |
 | `codigo/base-estrutura.css` | **Estrutura completa do Nível 1:** tokens, botões, nav, herói com prova, números, cards, comparação "o comum × nós", pilares, linha do tempo, fundador, formulário, FAQ, rodapé em bloco de cor. Trocar só o `:root`. Os nomes de classe estão listados no comentário do topo; o HTML você monta com eles. A fonte aponta para `/fonte.woff2`: coloque a fonte do projeto na raiz ou troque o caminho |

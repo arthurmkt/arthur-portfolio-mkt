@@ -1,0 +1,440 @@
+{
+  "item_name": "short_form_pacing_tiktok",
+  "summary": "This covers TikTok's official creative and technical guidance for short-form vertical video, as published on ads.tiktok.com: the Business Help Center ad specs, the Creative Best Practices article, the Creative Codes page and PDF, the 7 Top Tips PDF and the ad policy one-pager. All were checked on 2026-11-05. Unlike Meta's Ads Guide, TikTok does give timing numbers. It says to introduce the content proposition in the first 3 seconds, to prioritize the hook in the first 6 seconds (90% of ad recall impact is captured within 6 s, per 2020 TikTok data), to display 5-10 words per second of on-screen text, and to shoot 9:16 at 720p or higher. It calls sound a basic requirement. Audio is required for video ads, and TopView ads must not be completely silent. The recommended structure is hook -> body (USPs, product on screen) -> close (strong CTA). Production should be native, lo-fi or DIY rather than glossy, with fast scene changes, movement, text pop-ups and music as 'stimulation'. Recommended length is the main conflict: the 7 Top Tips PDF gives 21-34 s for In-Feed (2021 data), while its own QC checklist and the October 2026 TopView spec say 9-15 s. TikTok publishes no fixed pixel safe zone. The zone depends on dimension, caption length and add-ons, and is delivered as downloadable overlay files. For a professional editor this sets the opening-second budget, the cut and text density, the sound-on mix and the non-rejectable export (9:16, 540x960 minimum, bitrate floor, audio present, no plain-white or horizontal opening on TopView).",
+  "primary_sources": [
+    {
+      "title": "TikTok Ads Help - Creative best practices for performance ads",
+      "url": "https://ads.tiktok.com/help/article/creative-best-practices?lang=en",
+      "evidence_strength": "platform_official",
+      "date_or_version": "Page states 'Last updated June 2025'; opened 2026-11-05"
+    },
+    {
+      "title": "TikTok Ads Help - TikTok Auction In-Feed Ads (video ad specifications)",
+      "url": "https://ads.tiktok.com/help/article/tiktok-auction-in-feed-ads?lang=en",
+      "evidence_strength": "platform_official",
+      "date_or_version": "Page states 'Last updated June 2026'; opened 2026-11-05 (same content served at /help/article/video-ads-specifications?lang=en)"
+    },
+    {
+      "title": "TikTok Ads Help - TopView ad specifications",
+      "url": "https://ads.tiktok.com/help/article/tiktok-reservation-topview?lang=en",
+      "evidence_strength": "platform_official",
+      "date_or_version": "Page states 'Last updated October 2026'; opened 2026-11-05"
+    },
+    {
+      "title": "TikTok for Business - Creative Codes (web page)",
+      "url": "https://ads.tiktok.com/business/en/creative-codes",
+      "evidence_strength": "platform_official",
+      "date_or_version": "Undated page (footer (c) 2026); sound claim cites a Kantar study dated January 2021; opened 2026-11-05"
+    },
+    {
+      "title": "TikTok for Business - Creative Codes PDF ('Six secrets to help decode your brand's creative potential on TikTok')",
+      "url": "https://ads.tiktok.com/business/library/Creative_Codes_May_2023.pdf",
+      "evidence_strength": "platform_official",
+      "date_or_version": "May 2023; text extracted locally with pypdf on 2026-11-05"
+    },
+    {
+      "title": "TikTok for Business blog - Creative best practices / top-performing ads (Creative Codes with cited studies)",
+      "url": "https://ads.tiktok.com/business/en/blog/creative-best-practices-top-performing-ads",
+      "evidence_strength": "platform_official",
+      "date_or_version": "Undated (footer (c) 2026); cites TikTok Marketing Science studies 2020-2022; opened 2026-11-05"
+    },
+    {
+      "title": "TikTok for Business - 7 Top Tips for Making TikTok Videos (PDF, includes Creative Quality Control Checklist)",
+      "url": "https://ads.tiktok.com/business/library/7TopCreativeTips.pdf",
+      "evidence_strength": "platform_official",
+      "date_or_version": "Undated PDF; data footnote 'Ads Creative Performance Research, May-July 2021'; text extracted locally 2026-11-05"
+    },
+    {
+      "title": "TikTok - Quick tips on ad policy best practices (NA SMB Ad Policy One Pager V6)",
+      "url": "https://ads.tiktok.com/business/library/NA_SMB_Ad_Policy_One_Pager.pdf",
+      "evidence_strength": "platform_official",
+      "date_or_version": "PDF metadata created 2023-05-16; states 'valid at the point of distribution'"
+    },
+    {
+      "title": "TikTok Ads Help - Video play metrics (2-second / 6-second views, focused views, average play time)",
+      "url": "https://ads.tiktok.com/help/article/video-play?lang=en",
+      "evidence_strength": "platform_official",
+      "date_or_version": "Page states 'Last updated November 2025'; opened 2026-11-05"
+    },
+    {
+      "title": "TikTok Ads Help - Top Ads (Creative Center)",
+      "url": "https://ads.tiktok.com/help/article/top-ads?lang=en",
+      "evidence_strength": "platform_official",
+      "date_or_version": "Page states 'Last updated May 2025'; opened 2026-11-05"
+    },
+    {
+      "title": "TikTok Newsroom - Scroll-stopping tips from top TikTok creators",
+      "url": "https://newsroom.tiktok.com/scroll-stopping-tips-from-top-tiktok-creators?lang=en-GB",
+      "evidence_strength": "practitioner",
+      "date_or_version": "2025-10-22 (creator opinions published by TikTok, not a rule)"
+    },
+    {
+      "title": "Netflix Partner Help - English (USA) Timed Text Style Guide (used only as a reading-speed cross-check)",
+      "url": "https://partnerhelp.netflixstudios.com/hc/en-us/articles/217350977-English-USA-Timed-Text-Style-Guide",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "Live page, opened 2026-11-05"
+    }
+  ],
+  "applies_to_source_type": "This applies to every input delivered to TikTok as an ad or organic video: iPhone HLG (after the HDR-to-SDR conversion), iPhone SDR, Apple Log (after the transform), screen recordings, AI-generated video, stock and camera log. The rules govern the delivered master and its edit structure, not the camera input. 16:9 or 1:1 sources need a 9:16 reframe. TopView only accepts horizontal material if the first 3 s are vertical. For AI-generated video, TopView's quality clause is especially relevant: it asks for real people or high-quality animation with a storyline, bars still pictures as the main narrative, and keeps low-quality elements out of the first 3 s and under half the duration.",
+  "pipeline_stage_and_order": "1) Ingest/conform: lock the canvas first at 9:16, 1080x1920 recommended (official minimum 540x960). Use square pixels and constant frame rate. The safe-zone overlay and all text positions depend on the final canvas. 2) Edit/structure: build hook (0-3 s holds the content proposition; the hook resolves within 6 s) -> body (USPs, product visible on screen) -> close (CTA). Cut density and 'stimulation' (scene changes, movement, transitions) are decided here, before color, because they set the shot list. 3) Sound edit: sound is required and is designed during the edit, not added at the end. Lay music, VO or SFX early so cuts can land on rhythm ('use rhythm and volume to build energy'). Use music from the Commercial Music Library or original audio. Avoid harsh alarm or phone-ring sounds, especially in the first 3 s (TopView). 4) Color (input transform -> primaries -> secondaries -> look): unaffected, except TopView's 'avoid colors too dark or too bright', its ban on plain white in the first 3 s, and no flashing effects. 5) Graphics/text: text overlays at a pace of at most 5-10 words per second, placed inside the safe zone from TikTok's overlay files (In-Feed, or In-Feed with Anchor if anchors are used). 6) Captions: burned or native captions also go inside the safe zone and above the caption/CTA band. Captions come after graphics so they don't collide. 7) Output transform/encode: H.264 MP4/MOV, 9:16, bitrate >= 516 kbps (In-Feed) or >= 2,500 kbps (TopView), <= 500 MB, duration <= 10 min (In-Feed) or 5-60 s (TopView), audio stream present and not silent. Encoding comes last because these are container and stream properties checked on upload and in ad review.",
+  "rules": [
+    {
+      "rule": "Introduce the content proposition in the first 3 seconds.",
+      "numeric_values": "0-3 s",
+      "source_title": "TikTok Ads Help - Creative best practices for performance ads",
+      "source_url": "https://ads.tiktok.com/help/article/creative-best-practices?lang=en",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "\"Introduce your content proposition in the first 3 seconds\""
+    },
+    {
+      "rule": "Prioritize the hook in the first 6 seconds (suspense, surprise or emotion) to increase engagement and watch time.",
+      "numeric_values": "0-6 s",
+      "source_title": "TikTok Ads Help - Creative best practices for performance ads",
+      "source_url": "https://ads.tiktok.com/help/article/creative-best-practices?lang=en",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "\"Prioritize your hook in the first 6 seconds\""
+    },
+    {
+      "rule": "Most ad recall and awareness impact happens in the first 6 seconds, so land the value proposition early. Branding in the hook should be subtle and not compromise it.",
+      "numeric_values": "90% of ad recall impact and 80% of awareness impact captured within 6 s (TikTok 'Value of View' analysis, 2020)",
+      "source_title": "TikTok Creative Codes PDF, May 2023 (Code 2: Structure)",
+      "source_url": "https://ads.tiktok.com/business/library/Creative_Codes_May_2023.pdf",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "\"The Hook: The first six seconds are vital\""
+    },
+    {
+      "rule": "Structure every ad as hook -> body -> close. The body shows the product and USPs; the close has a strong CTA.",
+      "numeric_values": "3 sections; no durations given",
+      "source_title": "TikTok for Business - Creative Codes",
+      "source_url": "https://ads.tiktok.com/business/en/creative-codes",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "Paraphrase: hook (suspense/surprise/emotion), body (brand message), close (strong call to action)."
+    },
+    {
+      "rule": "On-screen text pacing: display 5-10 words per second when using text.",
+      "numeric_values": "5-10 words/s (about 25-55 characters/s in English; see conflicts)",
+      "source_title": "TikTok Ads Help - Creative best practices for performance ads",
+      "source_url": "https://ads.tiktok.com/help/article/creative-best-practices?lang=en",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "\"We recommend displaying 5-10 words per second when using text.\""
+    },
+    {
+      "rule": "Shoot or deliver vertical 9:16 at 720p or higher, and keep content inside the UI safe zone.",
+      "numeric_values": "9:16; >= 720p (i.e. >= 720x1280); 1080x1920 is common practice",
+      "source_title": "TikTok Ads Help - Creative best practices for performance ads",
+      "source_url": "https://ads.tiktok.com/help/article/creative-best-practices?lang=en",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "\"orienting vertically at 9:16, shooting at least 720P resolution\""
+    },
+    {
+      "rule": "Non-Spark In-Feed video hard specs: 9:16 recommended (>= 540x960), 16:9 (>= 960x540) or 1:1 (>= 640x640). Accepted formats .mp4/.mov/.mpeg/.3gp/.avi, file <= 500 MB, duration up to 10 min, bitrate >= 516 kbps.",
+      "numeric_values": ">= 540x960; <= 500 MB; <= 10 min; >= 516 kbps",
+      "source_title": "TikTok Ads Help - TikTok Auction In-Feed Ads",
+      "source_url": "https://ads.tiktok.com/help/article/tiktok-auction-in-feed-ads?lang=en",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "Paraphrase: Vertical 9:16 >= 540*960px; size <= 500 MB; bitrate >= 516 kbps."
+    },
+    {
+      "rule": "There is no fixed pixel safe zone. It depends on the dimension, ad caption length and add-ons; use TikTok's downloadable overlay files (In-Feed Standard LTR, In-Feed with Anchor, Arabic RTL variants).",
+      "numeric_values": "None published as pixels; profile photo key element within the central 66x66 px of 98x98",
+      "source_title": "TikTok Ads Help - TikTok Auction In-Feed Ads",
+      "source_url": "https://ads.tiktok.com/help/article/tiktok-auction-in-feed-ads?lang=en",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "\"The safe zone size is determined by the dimension\" (plus caption length, add-ons)"
+    },
+    {
+      "rule": "Audio is required for video ads: background music or sound that is clear and coherent.",
+      "numeric_values": "Audio stream present and audible",
+      "source_title": "TikTok - Quick tips on ad policy best practices (Ad Review Checklist)",
+      "source_url": "https://ads.tiktok.com/business/library/NA_SMB_Ad_Policy_One_Pager.pdf",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "\"Audio is required for video ads.\""
+    },
+    {
+      "rule": "TopView: audio must be clear and available, and the video must not be completely silent. Pure verbal broadcasting is not allowed, and a promotional sentence may not be repeated more than twice in a row. Avoid harsh noises such as alarms or phone rings, especially in the first 3 s.",
+      "numeric_values": "Not silent; repeated line <= 2x consecutive; first 3 s free of harsh sounds",
+      "source_title": "TikTok Ads Help - TopView ad specifications",
+      "source_url": "https://ads.tiktok.com/help/article/tiktok-reservation-topview?lang=en",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "\"video must not be completely silent\""
+    },
+    {
+      "rule": "TopView quality: use real people or high-quality animation with a storyline. Still pictures may not be the main narrative. Low-quality elements must be absent from the first 3 s and cover no more than half the duration.",
+      "numeric_values": "First 3 s: 0 low-quality elements; low-quality share <= 50% of duration",
+      "source_title": "TikTok Ads Help - TopView ad specifications",
+      "source_url": "https://ads.tiktok.com/help/article/tiktok-reservation-topview?lang=en",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "Paraphrase: low-quality elements allowed only outside the first 3 s and under half the video."
+    },
+    {
+      "rule": "TopView framing: no plain white in the first 3 s (TikTok logo visibility). Plain-color bars are allowed only if the main content stays clearly viewable. Horizontal trailers are allowed only if the first 3 s are vertical. Avoid colors that are too dark or too bright, and avoid flashing effects.",
+      "numeric_values": "0-3 s: vertical, not plain white",
+      "source_title": "TikTok Ads Help - TopView ad specifications",
+      "source_url": "https://ads.tiktok.com/help/article/tiktok-reservation-topview?lang=en",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "\"Plain white color cannot be allowed in the first 3 seconds\""
+    },
+    {
+      "rule": "TopView hard specs: 9:16 at >= 540x960, 5-60 s (9-15 s recommended), <= 500 MB, bitrate >= 2,500 kbps. Caption <= 100 characters / 4 lines. Logos must not overlap the TikTok logo, skip button or swipe-up link in the first 3 s.",
+      "numeric_values": "5-60 s; 9-15 s recommended; >= 2,500 kbps; <= 500 MB; caption <= 100 chars",
+      "source_title": "TikTok Ads Help - TopView ad specifications",
+      "source_url": "https://ads.tiktok.com/help/article/tiktok-reservation-topview?lang=en",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "Paraphrase: Duration 5-60s, 9-15s recommended; bitrate >= 2500 kbps."
+    },
+    {
+      "rule": "Length: shorter videos perform better. In-Feed may run 5-60 s, but 21-34 s is recommended; the QC checklist in the same PDF says to mind a 9-15 s recommended length.",
+      "numeric_values": "21-34 s (tips page) vs 9-15 s (checklist page); 5-60 s range (superseded by the 10-min In-Feed limit)",
+      "source_title": "TikTok for Business - 7 Top Tips for Making TikTok Videos (PDF)",
+      "source_url": "https://ads.tiktok.com/business/library/7TopCreativeTips.pdf",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "\"21-34 seconds is the recommended length for In-Feed advertising\""
+    },
+    {
+      "rule": "Native look: DIY or not overly polished, lo-fi but not low quality (720p+). Feature people (creators, employees, customers). Use trends, memes or challenges.",
+      "numeric_values": ">= 720p; TikTok-first ads claimed to drive 3.3x more actions (Marketcast 2022)",
+      "source_title": "TikTok Ads Help - Creative best practices; Creative Codes PDF (Code 1)",
+      "source_url": "https://ads.tiktok.com/help/article/creative-best-practices?lang=en",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "\"go for a DIY or not overly polished style\""
+    },
+    {
+      "rule": "Stimulation: use fast scene changes, movement, transitions, text pop-ups, emojis and faster-paced music to hold attention. To adapt existing assets, use 'quickfire stitches': simple, pacey, clean edits.",
+      "numeric_values": "No cut-rate number published (Neuro-Insight Global Information Density 2022)",
+      "source_title": "TikTok Creative Codes PDF, May 2023 (Code 3: Stimulation; Code 1 adapt tips)",
+      "source_url": "https://ads.tiktok.com/business/library/Creative_Codes_May_2023.pdf",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "\"Fast scene changes draw users in early\""
+    },
+    {
+      "rule": "Sound-first design: music sets the mood and rhythm, VO adds detail, SFX amplify actions. Keep spoken words audible over music; use Commercial Music Library or original sounds for ads.",
+      "numeric_values": "73% of users would 'stop and look' at a sound-on ad; 88-90% say sound is vital (Kantar 2021/2022)",
+      "source_title": "TikTok Creative Codes PDF (Code 4: Sound); 7 Top Tips PDF checklist",
+      "source_url": "https://ads.tiktok.com/business/library/Creative_Codes_May_2023.pdf",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "Paraphrase: if mixing music and VO, check levels so spoken words are audible."
+    },
+    {
+      "rule": "Close with a CTA card rather than interrupting the content, and keep the product visible on screen in the body.",
+      "numeric_values": "CTA cards: +45% recall, +19% likeability (2020); product on screen: +65% brand affinity, +25% recall (Lumen 2021)",
+      "source_title": "TikTok for Business blog - creative best practices top-performing ads",
+      "source_url": "https://ads.tiktok.com/business/en/blog/creative-best-practices-top-performing-ads",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "Paraphrase: use CTA cards; show the product on screen."
+    },
+    {
+      "rule": "Make the video accessible with closed captions, and deliver key messages by talking to camera, VO (spoken or text-to-speech) or concise text overlays.",
+      "numeric_values": "None",
+      "source_title": "TikTok for Business - 7 Top Tips PDF (Tip 5: Show & Tell)",
+      "source_url": "https://ads.tiktok.com/business/library/7TopCreativeTips.pdf",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "Paraphrase: address users on camera, add VO, concise text, closed captions."
+    },
+    {
+      "rule": "Avoid creative that tells users to do things the app does not support, such as 'swipe up to download' or a displayed mouse cursor. No symbols, misspellings or gimmicky spelling in the creative.",
+      "numeric_values": "None",
+      "source_title": "TikTok - Quick tips on ad policy best practices (Ad Review Checklist)",
+      "source_url": "https://ads.tiktok.com/business/library/NA_SMB_Ad_Policy_One_Pager.pdf",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "Paraphrase: no unsupported-action prompts like swipe-up or mouse cursor."
+    },
+    {
+      "rule": "Testing and refresh: run 3-5 different creatives per ad group and 3-5 diversified ad groups per campaign. Refresh when delivery shows a consistently declining trend.",
+      "numeric_values": "3-5 creatives/ad group; 3-5 ad groups/campaign",
+      "source_title": "TikTok Ads Help - Creative best practices for performance ads",
+      "source_url": "https://ads.tiktok.com/help/article/creative-best-practices?lang=en",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "\"between 3-5 different creatives per ad group\""
+    }
+  ],
+  "pass_fail_threshold": {
+    "hard_limits_platform_rejecting": [
+      {
+        "limit": "In-Feed non-Spark: aspect 9:16 (>= 540x960), 16:9 (>= 960x540) or 1:1 (>= 640x640); file <= 500 MB; duration <= 10 min; video bitrate >= 516 kbps; container .mp4/.mov/.mpeg/.3gp/.avi",
+        "source": "https://ads.tiktok.com/help/article/tiktok-auction-in-feed-ads?lang=en (June 2026)"
+      },
+      {
+        "limit": "TopView: 9:16 >= 540x960; 5-60 s; <= 500 MB; bitrate >= 2,500 kbps; caption <= 100 chars; not completely silent; no plain white in first 3 s; first 3 s vertical; logo not overlapping TikTok logo/skip/swipe-up in first 3 s; low-quality elements absent from first 3 s and <= 50% of duration",
+        "source": "https://ads.tiktok.com/help/article/tiktok-reservation-topview?lang=en (October 2026)"
+      },
+      {
+        "limit": "Audio required for video ads (ad review checklist item)",
+        "source": "https://ads.tiktok.com/business/library/NA_SMB_Ad_Policy_One_Pager.pdf (May 2023; 'valid at the point of distribution')"
+      },
+      {
+        "limit": "Ad review rejects unsupported-action prompts (swipe-up, mouse cursor), gimmicky spelling, and creative inconsistent with the landing page",
+        "source": "https://ads.tiktok.com/business/library/NA_SMB_Ad_Policy_One_Pager.pdf"
+      }
+    ],
+    "soft_targets_official_recommendations": [
+      {
+        "target": "Content proposition within 0-3 s; hook resolved within 0-6 s",
+        "source": "https://ads.tiktok.com/help/article/creative-best-practices?lang=en"
+      },
+      {
+        "target": "Text overlays at no more than 5-10 words per second",
+        "source": "https://ads.tiktok.com/help/article/creative-best-practices?lang=en"
+      },
+      {
+        "target": ">= 720p (official best practice); 1080x1920 is the practical master",
+        "source": "https://ads.tiktok.com/help/article/creative-best-practices?lang=en"
+      },
+      {
+        "target": "Length 21-34 s (In-Feed, 2021 data) or 9-15 s (QC checklist; TopView recommendation); TikTok's own documents disagree",
+        "source": "https://ads.tiktok.com/business/library/7TopCreativeTips.pdf; https://ads.tiktok.com/help/article/tiktok-reservation-topview?lang=en"
+      },
+      {
+        "target": "Hook -> body -> close structure with a CTA card at the close; product visible in the body",
+        "source": "https://ads.tiktok.com/business/en/creative-codes"
+      },
+      {
+        "target": "Key text, logos and captions inside TikTok's safe-zone overlay files; no pixel numbers published",
+        "source": "https://ads.tiktok.com/help/article/tiktok-auction-in-feed-ads?lang=en"
+      }
+    ]
+  },
+  "platform_variance": {
+    "date_checked": "2026-11-05",
+    "tiktok_in_feed_non_spark": "9:16 >= 540x960 (also 16:9, 1:1), <= 10 min, <= 500 MB, >= 516 kbps; ad text in a uniform white font with no links, @ or hashtags; nickname <= 20 chars (10 for CJK)",
+    "tiktok_spark_ads_pull": "Uses the organic post: .mp4/.mov, no duration restriction, caption taken from the organic caption (max 4 lines displayed)",
+    "tiktok_topview": "9:16 >= 540x960, 5-60 s (9-15 s recommended), >= 2,500 kbps, caption <= 100 chars / 4 lines. Two safe-zone stages: a 3 s open-screen takeover, then in-feed, with in-feed the more restrictive. First-3-second restrictions on white, horizontal footage, harsh sounds and logo overlap.",
+    "tiktok_organic": "[uncertain] No official organic upload spec page was opened in this pass. The creator tips in the October 2025 TikTok Newsroom post (hook from 'the very first second', captions for accessibility) are opinions, not rules.",
+    "comparison_note": "Meta's Ads Guide (see short_form_pacing_meta) gives a fixed 14/35/6% safe zone but no hook timing. TikTok gives hook timing (3 s/6 s) and text pace but no fixed safe-zone percentages. A master designed for both should take the stricter of each."
+  },
+  "measurement": {
+    "canvas_and_stream": "ffprobe: width/height ratio 0.5625 (9:16), height >= 960 (hard) and >= 1280 (720p best practice), SAR 1:1, CFR (r_frame_rate == avg_frame_rate). Video bit_rate >= 516000 (In-Feed) or >= 2500000 (TopView). Size <= 524288000 bytes. Duration <= 600 s (In-Feed) or 5-60 s (TopView).",
+    "audio_present_not_silent": "An audio stream must exist. silencedetect at -50 dB must not report a silence spanning the whole duration. Target zero silent runs longer than about 2 s inside the hook (0-3 s); that threshold is an editorial choice, not TikTok's. volumedetect max_volume should be well above -50 dB.",
+    "hook_window": "Mark timecodes manually or by script. The proposition (product, problem or promise) must be on screen or in VO by t <= 3.0 s, and the hook payoff by t <= 6.0 s. Tolerance: 0 s. This is a review check against the edit decision list, so no filter can prove it.",
+    "cut_cadence": "Use scdet to count scene changes in 0-6 s and across the full video. TikTok publishes no cut-rate target, so report the count as a descriptive metric (e.g. cuts in the first 6 s, median shot length), not pass/fail.",
+    "text_pace": "For every on-screen text or caption event: words / display duration <= 10 words/s (TikTok upper bound). As a readability cross-check, characters / duration <= 20 cps (Netflix adult subtitle limit). Flag any event above either value.",
+    "topview_first_3s": "For 0-3 s, signalstats must show no frame where YMIN is near YMAX near white (plain white frame). The frame must be vertical 9:16 with no horizontal letterbox that hides the content (cropdetect).",
+    "safe_zone": "Overlay TikTok's official In-Feed safe-zone PNG (from the zip on the In-Feed specs page) at the master resolution, render a contact sheet, and check that no text, logo, price or caption pixel crosses the unsafe area. Tolerance: none for text.",
+    "post_launch": "In Ads Manager, read 2-second views, 6-second views, average play time per video view, and views at 25/50/75/100%. Definitions are in the Video play help article (November 2025). Note that '6-second views' also counts full plays of shorter videos and views with an engagement in the first 6 s, so it is not a pure watch-time measure."
+  },
+  "verification_command": "1) Stream/container: ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,sample_aspect_ratio,r_frame_rate,avg_frame_rate,bit_rate -show_entries format=duration,size,bit_rate -of json out.mp4. Expected: width:height = 9:16 (e.g. 1080x1920), height >= 960, SAR 1:1, r_frame_rate == avg_frame_rate, stream bit_rate >= 516000 (TopView >= 2500000), size <= 524288000, duration <= 600 (TopView 5-60). 2) Audio present: ffprobe -v error -select_streams a -show_entries stream=codec_name,channels -of csv=p=0 out.mp4. Expected: at least one line (e.g. 'aac,2'). 3) Not silent: ffmpeg -hide_banner -i out.mp4 -af silencedetect=noise=-50dB:d=2 -vn -f null - 2>&1 | grep silence_. Expected: no silence_start/silence_end pair covering 0 to the full duration, and ideally none starting before 3 s. Also: ffmpeg -i out.mp4 -af volumedetect -vn -f null - 2>&1 | grep max_volume. Expected: max_volume well above -50 dB (e.g. around -1 dB). 4) Cut cadence in the hook: ffmpeg -hide_banner -t 6 -i out.mp4 -vf \"scdet=threshold=10,metadata=print:key=lavfi.scd.time\" -an -f null - 2>&1 | grep -c lavfi.scd.time. Output: the number of detected cuts in 0-6 s (descriptive; no official target). 5) TopView first 3 s not plain white: ffmpeg -hide_banner -t 3 -i out.mp4 -vf \"signalstats,metadata=print:key=lavfi.signalstats.YMIN\" -an -f null - 2>&1 | grep YMIN. Expected: no frame with YMIN >= 230 (in 8-bit limited range, plain white has YMIN close to 235). 6) Letterbox check: ffmpeg -hide_banner -i out.mp4 -vf cropdetect=limit=24:round=2:reset=0 -an -f null - 2>&1 | tail -3. Expected: crop=1080:1920:0:0 (no bars), or bars only where the main content stays fully viewable. 7) Text pace from an SRT (Python): for each cue, words/(end-start) <= 10 and chars/(end-start) <= 20; expected: zero cues flagged. 8) Safe-zone contact sheet: ffmpeg -i out.mp4 -i tiktok_infeed_safezone_1080x1920.png -filter_complex \"[0:v][1:v]overlay=0:0,fps=1,scale=270:-2,tile=6x5\" -frames:v 1 sheet.png. Expected: no key element in the unsafe areas on visual review. The PNG must come from TikTok's official zip; it was not downloaded in this pass.",
+  "perceptual_vs_measured_note": "Whether the first 3 s actually state the proposition, whether the hook creates suspense, surprise or emotion, and whether the ad 'feels native' cannot be measured by ffmpeg; they need a human watching on a phone, sound on and then sound off. scdet counts cuts but cannot tell motivated cuts from jumpy ones; TikTok asks for 'clean and satisfying' quickfire edits, not just many cuts. The 5-10 words/s text figure is a ceiling for flash text pop-ups. Sustained captions at 10 words/s (about 50 cps) are far above the 20 cps that subtitle standards treat as readable, so dense sentences need eye-testing at real speed. Loudness: TikTok publishes no LUFS target. -14 LUFS integrated is common practice only; check with ebur128 but do not treat it as a TikTok rule. Safe-zone files are not device-specific, and TikTok warns the preview can differ slightly from live, so check on a real handset with a long caption.",
+  "ffmpeg_implementation": {
+    "reframe_to_9x16": "Fill crop: scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1. Letterbox is allowed only if the content stays clearly viewable (and the first 3 s are vertical on TopView): scale=1080:-2,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1. Doc: https://ffmpeg.org/ffmpeg-filters.html#scale-1, #crop, #pad, #setsar_002C-setdar",
+    "constant_frame_rate": "-vf fps=30 (match the source cadence: 24/25/30/60) plus -fps_mode cfr. iPhone and screen recordings are often VFR. Doc: https://ffmpeg.org/ffmpeg-filters.html#fps, https://ffmpeg.org/ffmpeg.html#Advanced-options",
+    "encode_with_bitrate_floor": "-c:v libx264 -profile:v high -pix_fmt yuv420p -preset slow -crf 18 -maxrate 12M -bufsize 24M -movflags +faststart. CRF 18 at 1080x1920 normally lands far above 2,500 kbps, but static or AI-generated clips can fall below it. If the ffprobe bit_rate is under 2,500,000 (TopView) or 516,000 (In-Feed), re-encode with -b:v 6M -minrate 3M -maxrate 12M -bufsize 12M. Doc: https://trac.ffmpeg.org/wiki/Encode/H.264",
+    "audio_required": "-c:a aac -b:a 192k -ac 2 -ar 48000. Never deliver with -an. If the edit has no designed sound, add music or VO in the edit rather than muxing silence: a silent anullsrc track satisfies the stream check but fails 'must not be completely silent'. Doc: https://ffmpeg.org/ffmpeg-codecs.html#aac",
+    "loudness_common_practice": "loudnorm=I=-14:TP=-1:LRA=11 (two-pass for accuracy). This is common practice, not a TikTok rule. Doc: https://ffmpeg.org/ffmpeg-filters.html#loudnorm",
+    "voice_over_music_ducking": "Keep VO audible over music (official checklist): [music][vo]sidechaincompress=threshold=0.05:ratio=8:attack=20:release=300[ducked];[ducked][vo]amix=inputs=2:normalize=0. Doc: https://ffmpeg.org/ffmpeg-filters.html#sidechaincompress, #amix",
+    "captions_text_burn_in": "subtitles=captions.ass (libass) with MarginV and side margins set from TikTok's safe-zone overlay; drawtext for pop-up text with enable='between(t,a,b)' so each text event lasts at least words/10 s (TikTok ceiling) and preferably chars/20 s. Doc: https://ffmpeg.org/ffmpeg-filters.html#subtitles-1, #drawtext-1",
+    "cut_detection_review": "scdet=threshold=10 (ffmpeg >= 4.4) or select='gt(scene,0.3)',showinfo for listing cut timestamps. Doc: https://ffmpeg.org/ffmpeg-filters.html#scdet-1, #select_002C-aselect",
+    "first_3s_checks": "signalstats (YMIN/YMAX/YAVG) on -t 3 for the plain-white rule; cropdetect for bars. Doc: https://ffmpeg.org/ffmpeg-filters.html#signalstats-1, #cropdetect",
+    "build_notes": "All filters above are in the local ffmpeg 8.1.2 full build (libass for subtitles, libx264). scdet and -fps_mode need ffmpeg >= 4.4 and >= 5.1 respectively."
+  },
+  "failure_symptom_to_cause_map": [
+    {
+      "symptom": "Ad rejected or flagged for audio, or TopView rejected as silent",
+      "cause": "No audio stream, or a silent/near-silent track (e.g. anullsrc pad, muted AI clip)",
+      "fix": "Design sound in the edit (music from the Commercial Music Library, VO or SFX). Verify with silencedetect and volumedetect."
+    },
+    {
+      "symptom": "Upload refused or TopView asset bounced on bitrate",
+      "cause": "Low-motion or AI-generated footage encoded with CRF falls under 2,500 kbps (TopView) or 516 kbps",
+      "fix": "Re-encode with -b:v/-minrate floor; confirm with ffprobe bit_rate"
+    },
+    {
+      "symptom": "High 2-second views but a steep drop before 6-second views",
+      "cause": "No proposition in 0-3 s: a slow intro, logo sting or establishing shot opens the video",
+      "fix": "Move the product, problem or promise into the first 3 s; the hook resolves by 6 s; drop the logo intro"
+    },
+    {
+      "symptom": "Viewers can't finish reading on-screen text; replays spike; comments ask 'what did it say'",
+      "cause": "Text above 10 words/s, or sentence captions at more than 20 cps",
+      "fix": "Split into shorter events; extend duration to at least words/10 s (pop-ups) or chars/20 s (sentences)"
+    },
+    {
+      "symptom": "Headline or price covered by the caption, username or CTA button in preview",
+      "cause": "Text placed by guesswork instead of the official safe-zone file, or the ad caption is longer than when the layout was checked",
+      "fix": "Overlay the In-Feed (or With Anchor) safe-zone PNG at master resolution; recheck after the final ad caption is set"
+    },
+    {
+      "symptom": "Ad looks like a TV spot and underperforms native creatives",
+      "cause": "Glossy horizontal asset with letterbox, no people, no stimulation",
+      "fix": "Reframe to full 9:16, add people/creator delivery, quickfire stitches, text pop-ups, sound-on mix"
+    },
+    {
+      "symptom": "TopView rejected for its opening",
+      "cause": "Plain white frame, horizontal trailer or harsh alarm sound in the first 3 s, or a logo overlapping the skip button or TikTok logo",
+      "fix": "Open vertical with real footage, not plain white; move logos out of the open-screen UI; replace harsh SFX"
+    },
+    {
+      "symptom": "Ad review rejection for misleading creative",
+      "cause": "Fake play button, mouse cursor, 'swipe up' instruction, or gimmicky spelling",
+      "fix": "Remove the UI imitations; use the platform CTA button and CTA card"
+    }
+  ],
+  "common_errors": [
+    "Treating the 3-second and 6-second figures as the same rule. TikTok separates them: the proposition goes in by 3 s, and the hook works over the first 6 s. On a timeline, the first cut showing the product lands after 3 s.",
+    "Reading '5-10 words per second' as a caption reading speed for full sentences. It fits short pop-up text; sustained sentence captions at that rate (about 50 cps) are unreadable. On frames, a 12-word line stays on screen for 1.2 s.",
+    "Hard-coding third-party pixel safe zones (e.g. 160/440 or 240/660 px) instead of TikTok's overlay files. On a contact sheet with the official PNG, the text crosses the caption band once the ad caption runs to 3-4 lines.",
+    "Delivering a silent master and planning to add music in Ads Manager or the app. Ads with no audio fail review; ffprobe shows no audio stream.",
+    "Relying on CRF alone for AI-generated or static clips. ffprobe bit_rate comes in under 2,500 kbps and TopView rejects it.",
+    "Using a 16:9 master with letterbox bars. cropdetect reports crop=1080:608:0:656; TikTok's own tips say full 9:16 earns more impressions.",
+    "Opening with a brand logo animation. Retention drops at 1-2 s, and branding in the hook is supposed to be subtle.",
+    "Using commercially licensed tracks not cleared for ads instead of the Commercial Music Library or original audio. The ad can be muted or rejected on copyright."
+  ],
+  "common_practice_unsourced": [
+    "[uncertain] 'Hook in the first 1-2 seconds' / 'the 3-second rule' as a hard rule. It is repeated by third-party blogs (teleprompter.com, stackmatix.com, gofaceless.ai); the official numbers are 3 s for the proposition and 6 s for the hook.",
+    "[uncertain] Fixed pixel safe zones for 1080x1920. Seen: about 160 px top / 440 px bottom / 80 px sides (one guide, tied to one buying type) and 240 px top / 660 px bottom / 120 px sides (socialync.io, which says it measured the button column itself). Neither is printed by TikTok, which ships overlay files instead.",
+    "[uncertain] A '1.7 s swipe window' and '~15% sound-on share' (everything-pr.com). No primary source was found, and the latter contradicts TikTok's sound-on messaging.",
+    "[uncertain] '80% scroll without sound' and '40% higher watch time with captions' (non-TikTok blogs). Unverified.",
+    "[uncertain] A '280% conversion lift for 21-34 s ads' (mobilemarketingreads.com). A vendor-reported figure, not found in TikTok's own PDF.",
+    "[uncertain] -14 LUFS integrated loudness for TikTok uploads. Widely used, but TikTok publishes no loudness spec.",
+    "[uncertain] A cut every 1-2 s or a 'pattern interrupt every 3 s'. Common creator advice; TikTok only says 'fast scene changes' with no number.",
+    "[uncertain] Creative Center Top Ads keyframe metrics (second-by-second CTR/CVR/retention). Described by vendor blogs and scrapers; TikTok's help page only confirms a 'second-by-second, frame-by-frame graph' without naming the metrics."
+  ],
+  "conflicts": [
+    {
+      "topic": "Recommended length",
+      "side_a": "7 Top Tips PDF, tip 3: 'shorter videos perform better'. In-Feed 5-60 s, '21-34 seconds is the recommended length for In-Feed advertising' (data from May-July 2021).",
+      "side_b": "The same PDF's Creative Quality Control Checklist says 'Be mindful of recommended video length (9-15 seconds)'. The TopView specs (October 2026) also recommend 9-15 s within 5-60 s. The current In-Feed spec allows up to 10 min and gives no recommended length.",
+      "resolution": "[uncertain] There is no single current official number. A practical reading is 9-15 s for reach and awareness or TopView, and up to about 21-34 s for In-Feed performance creative that needs demonstration time. A/B test both; the 2021 data predates longer-video changes."
+    },
+    {
+      "topic": "Hook timing: 3 s vs 6 s",
+      "side_a": "Creative best practices (June 2025): 'Introduce your content proposition in the first 3 seconds'.",
+      "side_b": "Same page and Creative Codes: 'Prioritize your hook in the first 6 seconds'; '90% of ad recall impact is captured within 6 seconds' (2020 data).",
+      "resolution": "Not a contradiction. Both are official and nested: the proposition comes by 3 s, and the hook arc completes by 6 s. Third-party '1-2 s' claims are unsourced."
+    },
+    {
+      "topic": "Text pacing vs subtitle readability",
+      "side_a": "TikTok: 'displaying 5-10 words per second when using text' (about 25-55 cps in English).",
+      "side_b": "Netflix English Timed Text Style Guide: adult reading speed up to 20 characters per second (about 4 words/s).",
+      "resolution": "Treat TikTok's figure as a ceiling for short pop-up or kinetic text and the 20 cps limit as the target for sentence-length captions. [uncertain] TikTok may mean words revealed per second in animated text, not full sentences held on screen; the page doesn't define it."
+    },
+    {
+      "topic": "Minimum resolution",
+      "side_a": "In-Feed specs (June 2026): vertical >= 540x960 is the hard minimum.",
+      "side_b": "Creative best practices and Creative Codes: shoot >= 720p; '720p or higher' for top performers. Third-party guides cite 720x1280 for app-install campaigns.",
+      "resolution": "540x960 is the rejection floor and 720p the official quality floor. Deliver 1080x1920."
+    },
+    {
+      "topic": "Minimum bitrate",
+      "side_a": "In-Feed non-Spark: >= 516 kbps.",
+      "side_b": "TopView: >= 2,500 kbps.",
+      "resolution": "Encode every master at >= 2,500 kbps (in practice 6-12 Mbps at 1080x1920) so one file passes every placement."
+    },
+    {
+      "topic": "Maximum In-Feed duration",
+      "side_a": "7 Top Tips PDF (2021 era): In-Feed video ads 5-60 s.",
+      "side_b": "In-Feed specs (June 2026): up to 10 minutes.",
+      "resolution": "The PDF limit is superseded; the current help page governs."
+    },
+    {
+      "topic": "Audio requirement scope",
+      "side_a": "Ad policy one-pager (May 2023): 'Audio is required for video ads.'",
+      "side_b": "In-Feed specs page (June 2026) lists no audio requirement; TopView (October 2026) requires that the video 'must not be completely silent'.",
+      "resolution": "[uncertain] Whether silent In-Feed ads are still rejected in 2026 was not confirmed on a current policy page. Deliver with designed audio regardless; TikTok's creative guidance treats sound as a basic requirement."
+    }
+  ],
+  "source_currency": "Current as of 2026-11-05: In-Feed specs (updated June 2026), TopView specs (October 2026), Video play metrics (November 2025), Creative best practices (June 2025) and Top Ads (May 2025). Older but still published: Creative Codes PDF (May 2023, studies 2020-2022), ad policy one-pager (May 2023, 'valid at the point of distribution') and 7 Top Tips PDF (undated, 2021 data; its 5-60 s In-Feed limit is superseded by 10 min). The Creative Codes web page and blog are undated with a 2026 footer. The safe-zone overlay zips are listed on the In-Feed page but were not downloaded, because downloading files needs user approval, so no pixel values were verified.",
+  "uncertain": [
+    "platform_variance",
+    "common_practice_unsourced",
+    "conflicts"
+  ]
+}

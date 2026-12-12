@@ -1,0 +1,113 @@
+topic: Edicao de video profissional com ferramentas locais (ffmpeg) - base da skill /editar-video
+items:
+- name: color_correction_workflow
+  category: color
+  description: 'Order of operations in professional grading (normalize/balance -> shot match -> look), node/layer order, primaries before secondaries. Sources: The Colorist Guide to DaVinci Resolve (Blackmagic),
+    Van Hurkman Color Correction Handbook, Cullen Kelly, Mixing Light.'
+- name: video_scopes_reading
+  category: color
+  description: 'Waveform (luma/RGB parade), vectorscope, histogram: what each measures, graticule targets, judging black/white points and casts. Sources: Adobe Premiere Pro Lumetri Scopes docs, Resolve
+    manual, Van Hurkman.'
+- name: bt709_legal_levels
+  category: color
+  description: 'ITU-R BT.709-6 / BT.1886 code values (8-bit 16-235 luma, 16-240 chroma; 10-bit 64-940), EBU R103 tolerances, full vs limited range. Sources: ITU-R BT.709-6, BT.1886, EBU R103.'
+- name: hlg_bt2100_to_sdr
+  category: color
+  description: 'iPhone HLG 10-bit capture, BT.2100/BT.2390/BT.2408 HLG reference levels (75% HLG reference white), HDR->SDR conversion methods and ffmpeg zscale/tonemap/libplacebo options. Sources: ITU-R
+    BT.2100, BT.2408, BT.2390, Apple docs, ffmpeg docs.'
+- name: contrast_and_curves
+  category: color
+  description: 'Lift/gamma/gain, offset, contrast + pivot, custom curves, S-curve, protecting highlights/shadows. Sources: Resolve Colorist Guide, Adobe Lumetri docs, Van Hurkman.'
+- name: saturation_vibrance_gamut
+  category: color
+  description: 'Saturation vs vibrance, saturation vs luminance, chroma limits/gamut legality, oversaturation risks. Sources: Adobe Lumetri docs, Resolve, EBU R103, Van Hurkman.'
+- name: skin_tone
+  category: color
+  description: 'Vectorscope skin tone indicator line (~123 deg / I-line), skin hue/saturation ranges, keeping skin natural. Sources: Van Hurkman, Adobe Lumetri vectorscope docs, Resolve, Mixing Light, Cullen
+    Kelly.'
+- name: shot_matching
+  category: color
+  description: 'Matching exposure/contrast/balance across shots with scopes, reference stills, split screen. Sources: Resolve Colorist Guide, Mixing Light, Lowepost, Frame.io Insider.'
+- name: creative_look_and_luts
+  category: color
+  description: 'Building a look after correction, technical vs creative LUTs, .cube format (Adobe Cube LUT Specification 1.0), LUT placement, intensity/mix, ffmpeg lut3d. Sources: Adobe Cube LUT spec, Cullen
+    Kelly, Resolve, ffmpeg docs.'
+- name: cutting_principles_murch
+  category: editing
+  description: 'Walter Murch Rule of Six (emotion 51%, story, rhythm, eye-trace, 2D plane, 3D space), blink as cut point, cutting on action. Sources: In the Blink of an Eye confirmed via open sources (interviews,
+    articles, Frame.io Insider), Adobe Premiere docs.'
+- name: split_edits_jl_cuts
+  category: editing
+  description: 'J-cut, L-cut, audio leading picture, room tone, audio crossfades. Sources: Adobe Premiere Pro docs, Frame.io Insider, Lowepost.'
+- name: short_form_pacing_meta
+  category: platform
+  description: 'Meta official creative guidance for Reels and video ads (hook in first seconds, sound-off design, captions, 9:16, safe zones, length). Sources: Meta for Business, Meta Creative Hub, Meta
+    Blueprint, Facebook Ads Guide. Note conflicting safe-zone figures (14/35/6 vs 220/420 px).'
+- name: short_form_pacing_tiktok
+  category: platform
+  description: 'TikTok official creative best practices (TikTok Creative Center, TikTok for Business, Ads Help safe-zone files: hook in 3s, pacing, text, length, native feel).'
+- name: layers_compositing
+  category: compositing
+  description: 'Blend modes math, alpha/premultiplied, masks/mattes, track mattes, graphic overlays, ffmpeg overlay/blend/alphamerge/maskedmerge. Sources: Adobe After Effects docs, ffmpeg docs.'
+- name: text_over_video
+  category: compositing
+  description: 'Legibility of text on moving image (contrast, box/shadow, size, safe areas, reading time). Sources: Netflix Timed Text Style Guide, BBC Subtitle Guidelines, Meta/TikTok safe zones, WCAG
+    contrast.'
+- name: motion_keyframes_easing
+  category: motion
+  description: 'Keyframe interpolation (linear, bezier, easy ease, temporal vs spatial), speed graph, motion blur, zoom/pan on footage, ffmpeg zoompan/crop expressions, avoiding jitter. Sources: Adobe After
+    Effects keyframe docs, ffmpeg docs.'
+- name: ffmpeg_color_filters
+  category: tools
+  description: 'Exact behavior/parameters of eq, colorlevels, colorbalance, colortemperature, curves, lut3d, vibrance, huesaturation, colorchannelmixer, limiter, zscale, tonemap, signalstats, waveform,
+    vectorscope, histogram, scdet, xfade, colordetect (8.0). Source: ffmpeg-filters documentation.'
+- name: delivery_encoding_and_metrics
+  category: delivery
+  description: 'H.264/H.265 settings for social (yuv420p, BT.709 tags, range tv, +faststart, CRF/bitrate), Meta/TikTok upload specs, upload higher than final stream, objective metrics (libvmaf VMAF, SSIM,
+    PSNR). Sources: ffmpeg docs, Meta ads specs, TikTok specs, Netflix VMAF.'
+- name: color_metadata_and_tagging_pipeline
+  category: tools
+  description: 'How ffmpeg carries vs applies matrix/primaries/transfer/range: -colorspace/-color_primaries/-color_trc/-color_range, setparams vs real conversion, scale in_color_matrix/out_color_matrix,
+    zscale; 601/709 mismatch symptoms; tag != transform. Sources: ffmpeg docs, ffmpeg-devel.'
+- name: display_gamma_and_mobile_viewing
+  category: delivery
+  description: 'BT.1886 gamma 2.4 vs sRGB/2.2, QuickTime/ColorSync 1-1-1 rendering shift, 1-2-1 workaround, grading without calibrated monitor for phone OLED viewing. Sources: ITU-R BT.1886, Mixing Light,
+    Lowepost, Adobe community FAQ, Blackmagic forum.'
+- name: hdr_sdr_delivery_and_log_inputs
+  category: color
+  description: 'Whether to deliver HDR (HLG/PQ) or convert to SDR for Reels/TikTok (Meta Engineering HDR Reels 2023), Apple Log / Apple Log 2 input transforms and LUT placement. Sources: Meta Engineering,
+    Apple docs, platform help.'
+- name: conform_vfr_reframe_scaling
+  category: editing
+  description: 'iPhone variable frame rate and conforming to CFR (fps filter, -fps_mode), mixing frame rates, 16:9->9:16/4:5 reframing math, scaler choice (lanczos, zscale), chroma subsampling on red text.
+    Sources: ffmpeg docs, Apple, professional articles.'
+- name: finishing_banding_denoise_sharpen
+  category: finishing
+  description: 'Banding/dither/bit depth (deband, gradfun, Netflix Backlot banding, CAMBI), denoise before grade (hqdn3d, nlmeans), sharpen last (unsharp, cas), grain. Sources: ffmpeg docs, Netflix Backlot,
+    Resolve guide.'
+- name: stabilization_and_speed_ramps
+  category: motion
+  description: 'vidstabdetect/vidstabtransform, deshake, crop cost; speed ramps and retime (setpts, minterpolate, atempo), frame blending vs optical flow. Sources: ffmpeg docs, Adobe Premiere/After Effects
+    docs.'
+- name: transitions_vocabulary
+  category: editing
+  description: 'When to use hard cut vs dissolve vs match/whip cut, xfade transition types/durations, acrossfade. Sources: Murch, Adobe Premiere docs, Frame.io Insider, ffmpeg docs.'
+- name: audio_mix_and_loudness_short_form
+  category: audio
+  description: Dialogue-first mix, music ducking (sidechaincompress), EBU R128 / ITU-R BS.1770, social loudness targets (official vs unsourced -14/-16 LUFS), loudnorm two-pass, true peak, licensed music
+    libraries (Meta Sound Collection, TikTok Commercial Music Library).
+- name: captions_burn_in_and_asr
+  category: compositing
+  description: 'Burned-in vs platform captions, ASS/libass styling, reading speed (Netflix Timed Text Style Guide CPS, BBC timing), line length, position in safe zone, ffmpeg whisper filter, SRT->ASS. Sources:
+    Netflix, BBC, ffmpeg, libass.'
+- name: photosensitive_flash_and_qc_taxonomy
+  category: qc
+  description: ITU-R BT.1702-2 flash limits (20 cd/m2 pairs, red flash, spatial patterns), Harding/PSE testing, plus QC defect taxonomy (EBU Tech 3363 / EBU.IO QC items, Netflix Backlot QC glossary).
+- name: review_loop_and_performance
+  category: qc
+  description: 'Creative review loop (timecoded notes, frame grabs, contact sheets, before/after split, versioning, reproducible renders) and post-publish retention metrics (Meta 3-second plays, ThruPlay,
+    hold rate; TikTok 2s/6s view rate, average watch time). Sources: Frame.io Insider, Meta Ads Help, TikTok Ads Help.'
+execution:
+  batch_size: 6
+  items_per_agent: 1
+  output_dir: ./results

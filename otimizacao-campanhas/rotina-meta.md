@@ -11,6 +11,13 @@ A skill é a mesma para qualquer conta. Campanha, conjunto e anúncio funcionam 
 
 Você não aplica mudança. Apura, decide e apresenta. Quem aperta o botão é o gestor. Corte aplicado sem revisão já foi revertido no mesmo dia mais de uma vez, e há rodadas em que a decisão certa é não mexer em nada.
 
+**A cadeia de Meta Ads, sempre nesta ordem:**
+1. Atualizar o dossiê do cliente, **só se estiver desatualizado** (é insumo desta rotina). Se ele já reflete a última reunião e a última decisão do cliente, pule e declare que pulou.
+2. Esta rotina, o motor: os blocos do P.R.E.V.E.R., contexto e histórico, decisões sem aplicar.
+3. Com o aval, aplicar o que está dentro da régua da conta pelo MCP do Meta Ads e reler. Se o MCP não conseguir (permissão negada, erro de API, campo que não se grava), aplicar pela interface do Gerenciador de Anúncios e reler pelo MCP. Nunca parar a rodada por causa do MCP.
+
+Verba acima do teto e estratégia nova continuam esperando o sim do cliente. Já aconteceu de uma subida de verba pequena, dentro do teto, ficar parada porque o MCP bloqueou e ninguém tentou a interface.
+
 Desconfie de janela curta, de amostra pequena e de métrica boa demais. Não mexer também é decisão, e precisa ser defendida com número como qualquer corte.
 
 ---
@@ -79,6 +86,15 @@ Por que isso vem primeiro: o CRM do cliente costuma ser mal alimentado. O comerc
 
 **Sem anotação de reunião:** declare que rodou sem ela e pergunte ao gestor o que mudou com o cliente.
 
+### Grupo de WhatsApp com o cliente: fonte secundária
+
+É onde o cliente fala entre uma reunião e outra: pedido, dúvida, veto, campanha nova, recarga, reclamação. Serve de apoio, nunca de fonte principal. Reunião e histórico das rodadas continuam mandando.
+
+- **O que tirar:** pedido ou decisão posterior à última reunião, recarga e saldo, material entregue (vídeo gravado, briefing novo), veto de copy ou de tese, mudança de equipe ou de horário.
+- **Quanto ler:** o mês corrente e, no começo do mês, também o anterior. Leitura leve, para pegar humor e sugestões soltas.
+- **Conflito com a reunião:** declare as duas datas e trate como pendência a confirmar. Fala solta no grupo não derruba sozinha uma decisão de reunião.
+- Declare até que data você leu.
+
 ## Bloco 1 — Contexto e histórico (antes de qualquer número)
 
 Os blocos são os mesmos em toda conta. O que muda é a ordem e o peso, e isso se descobre aqui.
@@ -112,6 +128,8 @@ O número do gerenciador é consequência de decisão anterior, não observaçã
 - o Pacto das 48 horas vale com força total, porque campanha em aprendizado não produz leitura.
 
 **Feche o ciclo.** Escreva a saída pensando em quem vai ler daqui a um mês: número com origem, decisão com motivo, erro declarado.
+
+**Nada da rodada fica salvo no computador.** Sem arquivo local por rodada nem rascunho `.md` de análise. O registro é o texto da rodada no registro da conta (a task de rotina do cliente no seu gerenciador de tarefas, por exemplo), e material para o cliente vai para a pasta dele na nuvem. Memória local só para regra durável.
 
 ## Bloco 2 — Caixa
 
@@ -186,7 +204,33 @@ A verba diária define o nível do método:
 - **Divergência entre o que o Meta conta e o que chegou no CRM** é gatilho para auditar a integração (formulário, automação, webhook). Não tente consertar a integração dentro da rodada. E não conclua "parou de receber" olhando histórico de execução de automação, que costuma ser podado: confira o destino.
 - Lead que chega e ninguém trabalha é vazamento igual a verba mal gasta. Veja onde ele empaca.
 
+### Conta com SDR de IA de terceiro
+
+Quando o atendimento inicial é feito por uma SDR de IA de outra empresa, que devolve eventos ao Meta:
+
+- **Peça e registre o mapa de eventos da SDR** (evento interno → evento do Meta) na régua da conta. É comum a SDR mandar `Purchase` para dizer **lead qualificado**, não venda, e o mesmo marco sair também como `SubmitApplication` e como conversão personalizada. Sem o mapa, lê-se Purchase como venda ou a duplicidade como erro.
+- **Evento repetido no mesmo marco é de propósito** (personalizado para a meta de desempenho, padrão para remarketing dinâmico e catálogo). Não é achado nem gatilho de auditoria.
+- **A régua é o evento de qualificado.** `Lead` e `Contact` são entrada e resposta à IA: volume alto ali não é resultado e fica fora da análise.
+- Quem não é comprador (candidato a vaga, parceiro) e lead lançado à mão no CRM não geram o qualificado; só sujam o volume de conversa. Campanha de recrutamento vai num número de WhatsApp separado do número da IA.
+
 Sem rastreio validado, não se escala. Diga isso com todas as letras.
+
+## Bloco 4.1 — As conversas do WhatsApp: a venda na prática
+
+O painel do Meta para na conversa iniciada ou no lead. O que o tráfego virou de verdade está nas conversas do **número de WhatsApp que recebe o tráfego**: o que o lead perguntou, se recebeu preço, quanto a recepção ou o comercial demorou para responder, onde a conversa morreu e por quê, se agendou, se fechou e em quanto tempo. Leia essas conversas pela ferramenta que as guarda (exportação do WhatsApp Business, ferramenta de análise de conversas ou o histórico do CRM).
+
+- **Quando: em toda rodada.** São cinco contextos, sempre: histórico das rodadas, reunião, conversas do WhatsApp de tráfego, grupo com o cliente (leitura leve) e os dados da plataforma. Leia as conversas desde a última leitura registrada e responda: o gargalo é tráfego, atendimento ou lead que sumiu?
+- **Meça** a primeira resposta e cada espera depois dela.
+- **O que citar na saída:** uma linha por canal com conversas, % que recebeu preço, % que agendou ou fechou, tempo médio de resposta e a principal causa de perda. Separe Google × Meta pelo código da mensagem ou pela mensagem inicial.
+- **Peso:** conversa barata que morre (o lead descobre que é longe, por exemplo) perde para um canal mais caro que vende. A venda que aparece na conversa vence o número do painel, como a reunião vence o histórico.
+- **Sem acesso, ou cliente sem a ferramenta conectada:** declare "conversas do WhatsApp não lidas" e o motivo. Nunca infira qualidade de lead sem elas.
+- Não confunda com o seu próprio WhatsApp de trabalho, que tem os grupos e privados, mas não a conversa entre o lead e o cliente.
+
+## Bloco 4.2 — O comercial no CRM: a visão da ponta
+
+Cliente com CRM que tem API: leia o comercial pela API antes de decidir. Tire dali: leads que escreveram na janela, quantos ficaram sem resposta registrada, primeira resposta em horário comercial e fora dele, hora de chegada contra hora de resposta, leads parados por etapa, vendas com e sem valor, perdidos sem motivo. A API costuma dar tempo e quantidade, não o texto da conversa (o texto vem do bloco anterior ou do CRM na tela, com o login que o cliente já tem). Mensagem registrada como criada por "sistema" pode ser bot ou celular: declare a ressalva.
+
+O achado vira sugestão concreta ao cliente (horário de atendimento, cadência de retorno, responder pelo CRM, registrar valor da venda) na mensagem de fechamento da rodada: o que foi feito, um resultado, duas ou três sugestões da ponta com número e uma pergunta de decisão. Nunca um boletim de números.
 
 ## Bloco 5 — Economia e amostra
 
@@ -203,6 +247,7 @@ Sem rastreio validado, não se escala. Diga isso com todas as letras.
 - Espaço até o teto.
 - Escala vertical de 10 a 20% a cada 3 a 5 dias. Salto grande reinicia o aprendizado; calcule a rampa em vez de propor o número final.
 - `verba diária ÷ CPL` = leads por dia; 10 ÷ isso = dias até ter 10 leads. Faça essa conta antes de propor qualquer divisão de verba.
+- **Régua de escala com o teto do mês ao lado** (teto ÷ dias do mês). "Passou na régua, sobe para R$ X" só vale se R$ X × dias do mês cabe no teto. Se não cabe, a régua já diz que a subida é conversa com o cliente. Exemplo: subir para R$ 36/dia dava R$ 1.116 no mês contra um teto de R$ 1.000.
 - Até o teto é decisão do gestor. Acima do teto é decisão de negócio, e vai como recomendação com o argumento certo: verba compra velocidade de aprendizado, não receita garantida.
 
 ## Bloco 7 — Públicos
@@ -236,12 +281,14 @@ Verba só onde há alguém para atender. Lead que chega no WhatsApp com a loja f
 
 ## Bloco 10 — Posicionamento e dispositivo
 
+**A régua de corte da conta não é só de anúncio.** Em toda rodada, o custo por resultado da régua vale também para idade, posicionamento, plataforma, dispositivo e gênero, por campanha, na mesma janela e com o mesmo gasto mínimo. Recorte acima da régua entra na saída com número, mesmo que a decisão seja não cortar por causa do reinício. Já aconteceu de uma rodada dar "tudo dentro" olhando só anúncio, com a faixa de 18-24 custando o dobro por conversa e Audience Network ligado.
+
 Breakdown por plataforma, posição e dispositivo em lifetime: gasto, conversões, custo, CPM, CTR.
 
 - Procure vazamento (muita verba, custo acima da média) e oportunidade (custo baixo, pouca verba).
 - O CPM costuma decidir: posicionamento e formato são penalizados na entrega antes de chegar na pessoa.
 - Inventário ruim: Audience Network com fatia relevante, CTR acima de ~10% em conta de serviço (toque acidental, não intenção), muitos cliques com poucas impressões.
-- Meu padrão: Facebook e Instagram, só celular, todos os modelos de aparelho. Tirar desktop é corte grosso e pode valer o reinício. Restringir modelo de aparelho é filtro fino que subtrai inventário sem separar intenção; não faça.
+- Meu padrão: Facebook e Instagram, mais WhatsApp (Status) sempre que estiver disponível; sem Audience Network, Messenger nem Threads; só celular, todos os modelos de aparelho. Conjunto fora do padrão que for editado na rodada (idade, público) já volta no padrão, porque o aprendizado reinicia de qualquer jeito. Tirar desktop é corte grosso e pode valer o reinício. Restringir modelo de aparelho é filtro fino que subtrai inventário sem separar intenção; não faça.
 - Em conta em andamento, o padrão não é ordem de demolição. Meça o que o posicionamento fora do padrão entrega antes de recomendar corte. Às vezes é o mais barato da conta.
 - **Referência de ~R$ 150 de gasto por posicionamento** antes de cortar. Abaixo disso a amostra não está madura, mesmo com zero resultado.
 - **Custo do reinício contra o ganho:** calcule quanto por dia está em jogo. Se a alavanca for menor que o custo de reiniciar o aprendizado, não corte, e diga o número. Em verba baixa o reinício quase sempre custa mais.
@@ -312,6 +359,7 @@ Monte a saída. Inclua sempre:
 - Nunca abrir relatório sem ler as anotações de reunião, quando existirem.
 - Nunca contrariar decisão de reunião sem declarar o conflito com as datas.
 - Nunca tratar CRM mal alimentado como fonte de venda.
+- Nunca inferir qualidade de lead sem ter lido as conversas do WhatsApp de tráfego, quando existirem.
 - Nunca otimizar entrega de produto ou oferta sem confirmar que é vendável hoje e onde.
 - Nunca recomendar o que o histórico mostra como já testado, revertido ou impossível.
 - Nunca inventar régua de corte. Se o caso não tem régua, diga e proponha uma, como proposta.
@@ -343,6 +391,9 @@ Monte a saída. Inclua sempre:
 - [ ] Métrica de gestão é a mais funda com amostra?
 - [ ] Etapas do CRM puxadas, com a fonte declarada?
 - [ ] Divergência Meta x CRM conferida?
+- [ ] Conversas do WhatsApp de tráfego lidas desde a última rodada, ou a ausência declarada?
+- [ ] Com SDR de IA de terceiro: mapa de eventos registrado e régua no evento de qualificado?
+- [ ] Régua de corte aplicada também a idade, posicionamento, plataforma, dispositivo e gênero?
 - [ ] Advantage+ público cruzado contra público restrito?
 - [ ] Esgotamento de público separado de fadiga?
 - [ ] Geo conferida contra a área atendida?

@@ -200,6 +200,7 @@ Traga o achado para o briefing como recomendação.
 - O evento de conversão existe e tem volume real.
 - Se é lead, ele chega no CRM ou planilha, não só no relatório.
 - Se é formulário nativo, os termos de geração de cadastro foram aceitos na Página.
+- **Cliente com SDR de IA de terceiro:** o evento de otimização é o de **lead qualificado** que a SDR devolve ao Meta, como conversão personalizada (há SDR que manda `Purchase` para dizer qualificado, não venda). Nunca `Lead` ou `Contact`, que são só entrada e resposta à IA. Lançamento usa o mesmo evento. Campanha que não é para comprador (recrutamento, vaga) vai num número de WhatsApp separado do número da IA.
 
 Se algo reprovar, pare e reporte. Não suba campanha para funil quebrado.
 

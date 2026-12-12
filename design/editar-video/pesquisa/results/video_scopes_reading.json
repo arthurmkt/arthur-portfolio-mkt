@@ -1,0 +1,521 @@
+{
+  "item_name": "Reading video scopes: waveform (luma and RGB parade/overlay), vectorscope, histogram",
+  "summary": "Video scopes are objective plots of the signal leaving the grading pipeline. They are not plots of the source file. The waveform plots brightness (luma, or each R/G/B channel in parade/overlay) against horizontal frame position. The vectorscope plots chroma as polar hue (angle) and saturation (distance from centre), with no position information. The histogram counts pixels per tonal level, also with no position information. An editor uses them to set the black point and white point and to keep levels inside the delivery range (EBU R 103: 64-940 nominal 10-bit, 16-235 8-bit). They also detect colour casts: a neutral area shows equal R/G/B parade heights and a vectorscope trace centred on the origin. They check skin hue against the skin-tone (I-line) indicator and catch over-saturated chroma beyond the 75%/100% targets before encode. Scopes are a check on the monitor, not a replacement for it. Practitioners watch the picture most of the time and use scopes to counter eye adaptation, for shot matching and for final QC.",
+  "primary_sources": [
+    {
+      "title": "Working with Video Scopes (Premiere, Color mode Video Scopes panel; legacy Lumetri Scopes reachable via 'Show Legacy Scopes')",
+      "url": "https://helpx.adobe.com/premiere/desktop/correct-color/color-mode-fundamentals/working-with-video-scopes.html",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "Last updated Aug 18, 2026 (opened in browser 2026-11-05)"
+    },
+    {
+      "title": "EBU R 103 v3.0 - Video Signal Tolerance in Digital Television Systems (full PDF text read)",
+      "url": "https://tech.ebu.ch/docs/r/r103.pdf",
+      "evidence_strength": "official_standard",
+      "date_or_version": "v3.0, May 2020 (supersedes v2.0 2016 and v1.1 2000)"
+    },
+    {
+      "title": "EBU R 103 publication page (version table)",
+      "url": "https://tech.ebu.ch/publications/r103",
+      "evidence_strength": "official_standard",
+      "date_or_version": "page dated 23 May 2020"
+    },
+    {
+      "title": "Report ITU-R BT.2408-2 - Guidance for operational practices in HDR television production (Tables 1 and 2 read)",
+      "url": "https://www.itu.int/pub/R-REP-BT.2408",
+      "evidence_strength": "official_standard",
+      "date_or_version": "BT.2408-2 (04/2019) was the revision read. Later revisions exist; the reference levels are believed unchanged [uncertain]"
+    },
+    {
+      "title": "FFmpeg Filters Documentation - waveform, vectorscope, histogram, signalstats (sections read); cross-checked with local 'ffmpeg -h filter=...'",
+      "url": "https://ffmpeg.org/ffmpeg-filters.html",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "ffmpeg.org docs fetched 2026-11-05; local build ffmpeg 8.1.2-full_build (gyan.dev)"
+    },
+    {
+      "title": "Frame.io Video Post-Production Workflow Guide - Video Scopes",
+      "url": "https://workflow.frame.io/guide/video-scopes",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "(c) 2021 Adobe, no individual date"
+    },
+    {
+      "title": "Grading by Numbers. When to Use Color Scopes (and When Not To) - Charles Haine, Frame.io Insider",
+      "url": "https://blog.frame.io/2023/09/18/when-to-use-color-scopes-and-when-not-to/",
+      "evidence_strength": "practitioner",
+      "date_or_version": "2023-09-18, updated 2023-12-13"
+    },
+    {
+      "title": "DaVinci Resolve Scopes Explained - secondary digest of the DaVinci Resolve 21.1 Reference Manual (official manual PDF not opened)",
+      "url": "https://davinciresolveclub.com/davinci-resolve-scopes-explained.md",
+      "evidence_strength": "practitioner",
+      "date_or_version": "cites Resolve 21.1 manual; not verified against Blackmagic PDF"
+    },
+    {
+      "title": "The Secret to Setting Skin Colors Accurately - Larry Jordan (table attributed to Van Hurkman's Color Correction Handbook)",
+      "url": "https://larryjordan.com/articles/the-secret-to-setting-skin-colors-accurately/",
+      "evidence_strength": "practitioner",
+      "date_or_version": "2021-12-12"
+    },
+    {
+      "title": "Alexis Van Hurkman, Color Correction Handbook, 2nd ed. (Peachpit/Pearson) - catalogue page only; book text not accessible, content cited only via secondary sources",
+      "url": "https://www.pearson.com/en-us/subject-catalog/p/Van-Hurkman-Color-Correction-Handbook-Professional-Techniques-for-Video-and-Cinema-2nd-Edition/P200000000661/9780321929662",
+      "evidence_strength": "practitioner",
+      "date_or_version": "2nd edition 2013/2014 (ISBN 9780321929662)"
+    },
+    {
+      "title": "YouTube Help - Recommended upload encoding settings",
+      "url": "https://support.google.com/youtube/answer/1722171?hl=en",
+      "evidence_strength": "platform_official",
+      "date_or_version": "fetched 2026-11-05"
+    },
+    {
+      "title": "Adobe Premiere Pro how-to: Correct skin tones (helpx, Romanian locale). Only the search-result snippet was readable; the page redirected to an empty Adobe Learn shell",
+      "url": "https://helpx.adobe.com/ro/premiere-pro/how-to/correct-skin-tones.html",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "undated; snippet only [uncertain]"
+    }
+  ],
+  "applies_to_source_type": "All sources: iPhone SDR (Rec.709), iPhone HLG (BT.2100 HLG), Apple Log/camera log, screen recordings, stock and AI-generated video. Scopes must read the signal after the input transform. A log or HLG clip viewed raw on an SDR-scaled waveform shows lifted blacks and compressed highlights that are not errors. Screen recordings and AI-generated clips are often tagged full range (yuvj / color_range=pc). On these, 16-235 legal checks and ffmpeg BRNG give false failures unless the range is converted or interpreted first. HDR (HLG/PQ) deliverables use a nits scale and the BT.2408 reference white (75% HLG / 58% PQ = 203 cd/m2) rather than 100% white.",
+  "pipeline_stage_and_order": "Scopes are read at several points. (1) Ingest/conform: check range and colour tags so the scope scale is correct (full vs limited, 709 vs HLG). (2) After the input transform: confirm black and white land where expected before any grading. (3) Primaries: set the black point (waveform bottom), white point (waveform top) and neutral balance (parade heights equal on neutrals, vectorscope centred). Do this first because every later operation builds on these levels. (4) Secondaries: isolate skin and check its hue against the skin-tone indicator; check that memory colours are not over-saturated. (5) Look. (6) Graphics/captions: graphics white should sit at nominal white (100% SDR, 75% HLG). (7) Output transform, then a final QC pass on the exported signal (ffmpeg signalstats/BRNG), because legalisers and encoders change levels. EBU R 103 advises against legalising before all signal processing is done, so legalisation and the measured QC come last.",
+  "rules": [
+    {
+      "rule": "Keep R, G, B and Y within the nominal video range for graded (pre-produced) material. Treat the preferred range as the tolerance and the total range as the hard ceiling.",
+      "numeric_values": "8-bit: nominal 16-235, preferred 5-246, total 1-254. 10-bit: nominal 64-940, preferred 20-984, total 4-1019. 12-bit: 256-3760 / 80-3936 / 16-4079",
+      "source_title": "EBU R 103 v3.0 Table 1",
+      "source_url": "https://tech.ebu.ch/docs/r/r103.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "For graded material the nominal limits should be followed closely (paraphrase)"
+    },
+    {
+      "rule": "Y and R, G, B are held to the same limits. Values outside the preferred range count as a gamut error.",
+      "numeric_values": "same code-value table for Y and RGB",
+      "source_title": "EBU R 103 v3.0 Annex 1",
+      "source_url": "https://tech.ebu.ch/docs/r/r103.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "RGB components and the corresponding Luminance (Y) should not exceed Preferred Min/Max (paraphrase)"
+    },
+    {
+      "rule": "Flag out-of-gamut only when it covers more than 1% of the image. Exclude signals outside the active picture.",
+      "numeric_values": "> 1% of image area",
+      "source_title": "EBU R 103 v3.0 Annex 1",
+      "source_url": "https://tech.ebu.ch/docs/r/r103.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "indicate an Out-of-Gamut occurrence only after the error exceeds 1% of the image"
+    },
+    {
+      "rule": "Low-pass filter the measurement to ignore transient over/undershoots and noise.",
+      "numeric_values": "horizontal taps 1/16,2/16,3/16,4/16,3/16,2/16,1/16; vertical 1/4,1/2,1/4",
+      "source_title": "EBU R 103 v3.0 Annex 1",
+      "source_url": "https://tech.ebu.ch/docs/r/r103.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "quarter band filter horizontally, half band vertically (paraphrase)"
+    },
+    {
+      "rule": "Use gamut legalisers with caution and only after all other processing.",
+      "numeric_values": "n/a",
+      "source_title": "EBU R 103 v3.0 Annex 1",
+      "source_url": "https://tech.ebu.ch/docs/r/r103.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "not advisable to legalise before all signal processing is carried out (paraphrase)"
+    },
+    {
+      "rule": "Vectorscope: hue is the angle and saturation the distance from centre. Inner notch = 75% and outer notch = 100% saturation per colour target.",
+      "numeric_values": "75% (inner), 100% (outer)",
+      "source_title": "Adobe Premiere - Working with Video Scopes",
+      "source_url": "https://helpx.adobe.com/premiere/desktop/correct-color/color-mode-fundamentals/working-with-video-scopes.html",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Two notches indicate 75% (inner) and 100% (outer) saturation"
+    },
+    {
+      "rule": "A vectorscope trace centred on the origin means balanced colour temperature. An off-centre trace means a colour cast (tint) toward the offset direction.",
+      "numeric_values": "neutral = trace at centre",
+      "source_title": "Adobe Premiere - Working with Video Scopes",
+      "source_url": "https://helpx.adobe.com/premiere/desktop/correct-color/color-mode-fundamentals/working-with-video-scopes.html",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "An off-centered graph indicates a color cast (tint)"
+    },
+    {
+      "rule": "RGB parade: large height differences between channels at the top mean a highlight cast, at the bottom a shadow cast. Small differences mean neutral.",
+      "numeric_values": "neutral = equal channel heights in the tonal zone",
+      "source_title": "Adobe Premiere - Working with Video Scopes",
+      "source_url": "https://helpx.adobe.com/premiere/desktop/correct-color/color-mode-fundamentals/working-with-video-scopes.html",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Large differences between the heights of the three channels imply a color cast"
+    },
+    {
+      "rule": "Neutral whites, greys and blacks have equal R=G=B, so neutral areas show three waveforms of roughly equal height in the parade. Correct with per-channel level adjustments.",
+      "numeric_values": "R=G=B on neutrals",
+      "source_title": "FFmpeg Filters - waveform (display=parade)",
+      "source_url": "https://ffmpeg.org/ffmpeg-filters.html",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "neutral areas of the picture should display three waveforms of roughly equal width/height"
+    },
+    {
+      "rule": "Waveform percentage scale: 0 = black (MIN line), 100 = peak luminance set by colour management. Similar to IRE but not identical. Use the 10-bit code-value scale when a QC spec names code values.",
+      "numeric_values": "0-100%; 10-bit 0-1023 codes",
+      "source_title": "Adobe Premiere - Working with Video Scopes",
+      "source_url": "https://helpx.adobe.com/premiere/desktop/correct-color/color-mode-fundamentals/working-with-video-scopes.html",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "similar (but not identical) to IRE"
+    },
+    {
+      "rule": "HDR: graphics/reference white sits at the BT.2408 reference level, not at peak. Typical masters peak at 1000 nits; premium at 4000.",
+      "numeric_values": "Reference white 203 cd/m2 = 75% HLG = 58% PQ; 18% grey = 26 cd/m2 = 38% HLG/PQ; mastering peak 1000 (typical) / 4000 (premium) nits",
+      "source_title": "ITU-R BT.2408-2 Table 1; Adobe Working with Video Scopes",
+      "source_url": "https://www.itu.int/pub/R-REP-BT.2408",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "A 75% HLG or 58% PQ marker on a waveform monitor (BT.2408)"
+    },
+    {
+      "rule": "HDR skin-tone signal ranges, used as waveform targets for faces in HLG/PQ.",
+      "numeric_values": "Fitzpatrick 1-2: 65-110 cd/m2, 45-55% PQ, 55-65% HLG; 3-4: 40-85 cd/m2, 40-50% PQ, 45-60% HLG; 5-6: 10-40 cd/m2, 30-40% PQ, 25-45% HLG (preliminary). The PDF table layout was garbled in text extraction and these rows were reconstructed [uncertain]",
+      "source_title": "ITU-R BT.2408-2 Table 2",
+      "source_url": "https://www.itu.int/pub/R-REP-BT.2408",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "Preliminary signal levels for common objects (table title)"
+    },
+    {
+      "rule": "Skin of any complexion clusters along one line on the YUV vectorscope (the I axis). Isolating or cropping to skin makes the line easier to read.",
+      "numeric_values": "Skin line = I axis, about 123 deg counter-clockwise from +B-Y (NTSC I/Q convention) [uncertain: angle not stated in the opened sources]",
+      "source_title": "Adobe Premiere how-to Correct skin tones (snippet); Frame.io Video Scopes guide",
+      "source_url": "https://helpx.adobe.com/ro/premiere-pro/how-to/correct-skin-tones.html",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "skin tone line appears for all people regardless of skin color (Adobe, paraphrase)"
+    },
+    {
+      "rule": "Resolve's skin-tone indicator is a guide for average skin hue, not a target to hit exactly.",
+      "numeric_values": "n/a",
+      "source_title": "Resolve 21.1 manual via davinciresolveclub digest; Haine/Frame.io 2023",
+      "source_url": "https://davinciresolveclub.com/davinci-resolve-scopes-explained.md",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "a general guidepost for average skin-tone hue (Resolve manual, as quoted)"
+    },
+    {
+      "rule": "A scope low-pass filter understates peaks. Enable Extents to see true over- and undershoots.",
+      "numeric_values": "n/a",
+      "source_title": "Resolve manual (18.6 mirror snippet / 21.1 digest)",
+      "source_url": "https://davinciresolveclub.com/davinci-resolve-scopes-explained.md",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "LPF can make highlight/shadow peaks read short (paraphrase) [uncertain]"
+    },
+    {
+      "rule": "Skin-tone guide table (Van Hurkman, via secondary source): luma and saturation by complexion, hue about +/-2 deg around the skin line.",
+      "numeric_values": "Luma: light skin 45-70%, medium 30-60%, dark 15-35%; saturation 15-40% (scale undefined); hue within about 2 deg of the line [uncertain]",
+      "source_title": "Larry Jordan 2021 citing Van Hurkman Color Correction Handbook",
+      "source_url": "https://larryjordan.com/articles/the-secret-to-setting-skin-colors-accurately/",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "values are guidelines, not absolutes (paraphrase)"
+    },
+    {
+      "rule": "Deliver SDR to YouTube as BT.709. Full-range uploads are converted to limited range, so out-of-range full-range values are remapped, not preserved.",
+      "numeric_values": "BT.709 primaries/transfer/matrix; limited range after processing",
+      "source_title": "YouTube recommended upload encoding settings",
+      "source_url": "https://support.google.com/youtube/answer/1722171?hl=en",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "YouTube converts full color range to limited color range"
+    },
+    {
+      "rule": "The histogram shows the distribution of dark to bright pixels without frame position. Use it for clipping piles at the ends, not for locating problems.",
+      "numeric_values": "n/a",
+      "source_title": "Frame.io Video Scopes guide",
+      "source_url": "https://workflow.frame.io/guide/video-scopes",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "distribution of dark and bright pixels, not their position (paraphrase)"
+    }
+  ],
+  "pass_fail_threshold": {
+    "hard_limits": [
+      {
+        "limit": "No sample beyond the total video signal range: 8-bit 1-254, 10-bit 4-1019. Values beyond this clip in SDI/real-time chains.",
+        "source": "EBU R 103 v3.0 Table 1",
+        "url": "https://tech.ebu.ch/docs/r/r103.pdf"
+      },
+      {
+        "limit": "Broadcast/QC gamut error: R, G, B or Y outside preferred range (8-bit 5-246, 10-bit 20-984) over more than 1% of the image (after the R 103 low-pass filter).",
+        "source": "EBU R 103 v3.0 Annex 1",
+        "url": "https://tech.ebu.ch/docs/r/r103.pdf"
+      },
+      {
+        "limit": "Chroma outside the vectorscope 100% targets or the lines joining them is called illegal and should be desaturated (broadcast context).",
+        "source": "Frame.io Video Scopes guide",
+        "url": "https://workflow.frame.io/guide/video-scopes"
+      }
+    ],
+    "soft_targets": [
+      {
+        "target": "Graded SDR deliverable: black near 0% (8-bit 16 / 10-bit 64), white at or below 100% (235 / 940). Super-black and super-white excursions are permitted only inside the preferred range.",
+        "source": "EBU R 103 v3.0 (nominal limits for pre-produced material)",
+        "url": "https://tech.ebu.ch/docs/r/r103.pdf"
+      },
+      {
+        "target": "Neutral areas: R=G=B parade heights and a vectorscope trace centred on the origin.",
+        "source": "Adobe Working with Video Scopes; FFmpeg waveform docs",
+        "url": "https://helpx.adobe.com/premiere/desktop/correct-color/color-mode-fundamentals/working-with-video-scopes.html"
+      },
+      {
+        "target": "Skin hue on or near the skin-tone line. Practitioners accept small deviations.",
+        "source": "Adobe skin-tone how-to (snippet); Resolve manual via digest; Haine 2023",
+        "url": "https://blog.frame.io/2023/09/18/when-to-use-color-scopes-and-when-not-to/"
+      },
+      {
+        "target": "HDR graphics/diffuse white at 75% HLG / 58% PQ (203 nits); faces at the BT.2408 Table 2 ranges.",
+        "source": "ITU-R BT.2408-2",
+        "url": "https://www.itu.int/pub/R-REP-BT.2408"
+      },
+      {
+        "target": "Social/web SDR (non-broadcast): no platform publishes luma limits. Using the R 103 nominal range is the safest proxy [uncertain as a platform requirement].",
+        "source": "YouTube upload settings (no luma requirement stated)",
+        "url": "https://support.google.com/youtube/answer/1722171?hl=en"
+      }
+    ]
+  },
+  "platform_variance": "No platform checked publishes waveform or vectorscope limits. YouTube (checked 2026-11-05) recommends BT.709 for SDR, assumes BT.709 when the transfer is unspecified, converts full range to limited, and converts BT.2020 without an HDR transfer to BT.709 8-bit. Meta (Feed/Reels/Stories), TikTok and YouTube Shorts: no published level/gamut spec was found in this research [uncertain]. The practical consequence is that range tagging (limited vs full) matters more than the exact levels. A mis-tagged full-range file gets remapped and shows lifted blacks or clipped whites after upload.",
+  "measurement": {
+    "scopes_and_targets": [
+      {
+        "scope": "Luma waveform (Y)",
+        "measures": "Brightness per pixel column, keeping left-right position",
+        "target": "Black point: darkest true-black region touches 0% (8-bit 16 / 10-bit 64). White point: brightest diffuse white or specular at 90-100% (<= 235 / 940)",
+        "tolerance": "Excursions allowed to 5-246 (8-bit) / 20-984 (10-bit) if they cover <= 1% of the image (EBU R 103)"
+      },
+      {
+        "scope": "RGB parade / overlay",
+        "measures": "Each of R, G, B per column; reveals casts by tonal zone",
+        "target": "On known neutrals (white wall, grey card, black shadow) the three channels' tops and bottoms align",
+        "tolerance": "[uncertain] Practitioner tolerance about 2-3% channel spread on neutrals; no standard found"
+      },
+      {
+        "scope": "Vectorscope (YUV/YCbCr)",
+        "measures": "Hue (angle) and saturation (radius); no position",
+        "target": "Neutrals at centre. Skin cluster along the I/skin line (about 123 deg). Peaks inside the 75% targets for safety and never beyond 100%",
+        "tolerance": "Skin hue within a few degrees of the line (Van Hurkman via L. Jordan: about +/-2 deg) [uncertain]"
+      },
+      {
+        "scope": "Histogram",
+        "measures": "Pixel count per level; no position",
+        "target": "No tall spike piled at the extreme ends (clipping) unless intentional; data spread matches the intended contrast",
+        "tolerance": "Clipped pile <= 1% of pixels (same proxy as R 103) [uncertain as histogram rule]"
+      },
+      {
+        "scope": "HDR waveform (nits)",
+        "measures": "Absolute luminance (PQ) or relative (HLG)",
+        "target": "Graphics/diffuse white 203 nits (75% HLG / 58% PQ); 18% grey 38%; peaks <= mastering peak (1000 typical)",
+        "tolerance": "BT.2408 notes real white levels vary significantly around the mean"
+      }
+    ],
+    "objective_numbers_via_ffmpeg": "signalstats per frame: YMIN/YMAX = black and white point extremes. YLOW/YHIGH = 10th/90th percentile (use these to ignore isolated pixels). SATAVG/SATMAX = chroma magnitude (range 0 to ~181 for 8-bit). HUEMED/HUEAVG = 0-360 hue. BRNG = fraction of pixels outside 16-235 (8-bit), checked against R 103's 1%. Values are reported in the stream's native bit depth: a 10-bit white reads YMAX=940 (verified locally)."
+  },
+  "verification_command": [
+    {
+      "purpose": "Per-frame level and gamut stats (8- or 10-bit native codes)",
+      "command": "ffmpeg -hide_banner -i in.mp4 -vf \"signalstats=stat=brng,metadata=print:file=stats.txt\" -an -f null -",
+      "expected_output": "For limited-range 10-bit SDR: lavfi.signalstats.YMIN >= 64 (tolerance 20), YMAX <= 940 (tolerance 984). For 8-bit: YMIN >= 16 (5), YMAX <= 235 (246). lavfi.signalstats.BRNG <= 0.01 on every frame (R 103 1% rule). Verified: SMPTE HD bars give BRNG=0.016276 because they contain -2%/+ excursions."
+    },
+    {
+      "purpose": "Summarise worst frames (PowerShell/Bash post-process)",
+      "command": "grep -E 'YMIN|YMAX|BRNG' stats.txt | sort -t= -k2 -g | tail",
+      "expected_output": "Max BRNG <= 0.01; max YMAX <= 940 (10-bit) or 235 (8-bit); min YMIN >= 64 or 16"
+    },
+    {
+      "purpose": "Check range tag first (avoid false BRNG on full-range files)",
+      "command": "ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt,color_range,color_space,color_transfer,color_primaries -of default=nw=1 in.mp4",
+      "expected_output": "color_range=tv, color_space=bt709, color_transfer=bt709 (SDR) or arib-std-b67 (HLG). If color_range=pc or pix_fmt=yuvj420p, BRNG will flag nearly everything: a full-range white measured BRNG=1 locally. Convert with scale=in_range=pc:out_range=tv before judging"
+    },
+    {
+      "purpose": "Skin-hue numeric check on a cropped face region",
+      "command": "ffmpeg -ss 00:00:05 -i in.mp4 -frames:v 1 -vf \"crop=200:200:860:300,signalstats,metadata=print:file=-\" -f null - | grep -E 'HUEMED|SATAVG|YAVG'",
+      "expected_output": "In ffmpeg's convention (hue = atan2(U,V)+180, verified: pure red reads 167, yellow 95, neutral grey 180) the I/skin line at 123 deg maps to about HUEMED 147. Test skin swatches read 127-143. Expect HUEMED roughly 125-150 with SATAVG well above 0. HUEMED is meaningless when SATAVG is near 0 [derived; uncertain tolerance]"
+    },
+    {
+      "purpose": "Visual scope board for a frame (parade with IRE graticule + vectorscope with 75/100% targets)",
+      "command": "ffmpeg -ss 5 -i in.mp4 -frames:v 1 -filter_complex \"format=yuv444p,split=3[a][b][c];[a]waveform=d=parade:c=7:g=green:s=ire:fl=numbers:e=instant,scale=640:360,setsar=1[w];[b]vectorscope=m=color3:g=green:f=name+white+black:c=709:e=instant,scale=360:360,setsar=1[v];[c]scale=640:360,setsar=1[p];[p][w]vstack[l];[v]pad=360:720[vp];[l][vp]hstack\" board.png",
+      "expected_output": "A PNG with the picture, an RGB parade with legal-range graticule and the vectorscope with labelled R/Mg/B/Cy/G/Yl target boxes (tested locally on smptehdbars, ffmpeg 8.1.2)"
+    }
+  ],
+  "perceptual_vs_measured_note": "1) Eye adaptation: in long dark-room sessions a lifted-black look drifts upward (Haine's example: 10 IRE to 25 IRE over four hours). Scopes are the fixed reference against this. 2) Scopes measure the pipeline output, not what a phone screen shows. Display brightness, tone mapping (HDR to SDR on phones) and platform re-encoding change perceived contrast, so a phone preview check is still needed. 3) The skin-tone line indicates hue only. Correct hue can still look sallow or plastic through saturation, luma or texture, which needs human judgement; the line is a guide, not a target (Resolve manual, Haine). 4) The waveform cannot tell intentional crushed blacks or clipped specular highlights from errors. Stylised looks (e.g. Dune blacks around 10 IRE) are legitimate. 5) Low-pass filtered scopes hide brief peaks, while unfiltered stats (YMAX) over-report single noisy pixels. Use YLOW/YHIGH or the R 103 1% rule before calling a failure. 6) Moire and banding do not show reliably on scopes (Haine).",
+  "ffmpeg_implementation": {
+    "doc_url": "https://ffmpeg.org/ffmpeg-filters.html",
+    "build_notes": "All filters below are native libavfilter (no external libs). Verified on local ffmpeg 8.1.2-full_build. zscale (zimg) is used for range/matrix conversion.",
+    "filters": [
+      {
+        "filter": "waveform",
+        "use": "Luma waveform or RGB/YUV parade/overlay",
+        "params": "display=parade|overlay|stack; components=7 (all three) or 1 (luma); graticule=green|orange|invert (draws legal broadcast range lines); scale=digital|millivolts|ire; envelope=instant|peak|peak+instant (shows extremes, use 'peak' to hold over time); filter=lowpass (default, plain) | color | acolor | chroma; intensity default 0.04; mirror=1 puts high values at top"
+      },
+      {
+        "filter": "vectorscope",
+        "use": "Hue/saturation polar plot",
+        "params": "mode=color3 or color4 (shows real colours); x=1,y=2 (U/V, default); graticule=green|color|invert draws R/Mg/B/Cy/G/Yl target boxes at 75% and 100%; flags=white+black+name; colorspace=709 (set explicitly for HD; auto may pick 601); envelope=peak; lthreshold/hthreshold restrict to a luma band (e.g. l=0.3:h=0.8 for midtones, like Resolve's Low/Mid/High). No built-in skin-tone line: overlay a pre-drawn PNG or use the signalstats HUEMED check"
+      },
+      {
+        "filter": "histogram",
+        "use": "Per-level pixel counts",
+        "params": "display_mode=parade|overlay|stack; levels_mode=logarithmic (reveals small clipped piles); components=7"
+      },
+      {
+        "filter": "signalstats",
+        "use": "Numeric QC (YMIN/YLOW/YAVG/YHIGH/YMAX, U/V, SATMIN..SATMAX, HUEMED/HUEAVG, BRNG)",
+        "params": "stat=brng; out=brng with color=yellow to paint out-of-range pixels for visual location; combine with metadata=print:file=..."
+      },
+      {
+        "filter": "scale / zscale",
+        "use": "Normalise range before measuring",
+        "params": "scale=in_range=pc:out_range=tv or zscale=rangein=full:range=limited; setparams=range=tv:colorspace=bt709 to fix wrong tags without touching pixels"
+      }
+    ],
+    "example_overlay_bad_pixels": "ffmpeg -i in.mp4 -vf \"signalstats=out=brng:color=red\" -c:v libx264 -crf 18 brng_preview.mp4  # red pixels = outside 16-235"
+  },
+  "failure_symptom_to_cause_map": [
+    {
+      "symptom": "Waveform floor sits at 8-15% and nothing touches 0; the image looks milky or washed out",
+      "cause": "Log/HLG not transformed, or full-range file interpreted as limited (double range expansion missing)",
+      "fix": "Apply the correct input transform/LUT; fix the range tag; then set the black point with lift/offset"
+    },
+    {
+      "symptom": "Flat horizontal line pinned at 0% or 100% (histogram spike at the end)",
+      "cause": "Clipping: crushed blacks or blown highlights from exposure, gain or a limited-to-full mis-conversion",
+      "fix": "Lower gain/raise lift before the clip point; recover from source if it is camera-clipped; check range conversion"
+    },
+    {
+      "symptom": "Waveform exceeds 100% (235/940) on bright areas",
+      "cause": "Super-whites from camera or gain push",
+      "fix": "Soft-clip or roll off highlights; keep within 246/984 for <= 1% of the image; legalise last"
+    },
+    {
+      "symptom": "Parade: blue channel tallest at top, red lowest",
+      "cause": "Cool/blue highlight cast (white balance too high or mixed daylight)",
+      "fix": "Lower the blue gain or raise red gain until highlights align on a neutral"
+    },
+    {
+      "symptom": "Parade: channels align at top but red sits higher at the bottom",
+      "cause": "Warm shadow cast (lift imbalance, tungsten spill in shadows)",
+      "fix": "Adjust the lift/shadow balance only; leave highlights"
+    },
+    {
+      "symptom": "Vectorscope blob centre offset from origin toward yellow-red or blue-cyan",
+      "cause": "Global white-balance cast",
+      "fix": "Shift the white balance or offset opposite to the offset direction until neutrals centre"
+    },
+    {
+      "symptom": "Skin cluster rotated toward magenta (counter-clockwise past red) or toward yellow/green",
+      "cause": "Tint error (magenta/green) or excess warmth; mixed lighting; aggressive look LUT",
+      "fix": "Isolate skin with a secondary and rotate its hue onto the skin line; correct the global tint first"
+    },
+    {
+      "symptom": "Vectorscope trace extends past 100% targets (often red/orange)",
+      "cause": "Over-saturation from a look or a saturation boost; illegal chroma",
+      "fix": "Reduce saturation selectively (hue vs sat curve) and re-check the RGB gamut"
+    },
+    {
+      "symptom": "BRNG near 1.0 on every frame even though the picture looks fine",
+      "cause": "File is full range (yuvj/pc); signalstats compares against 16-235",
+      "fix": "Confirm color_range with ffprobe; measure after scale=in_range=pc:out_range=tv or interpret correctly"
+    },
+    {
+      "symptom": "Stats show YMIN=0/YMAX=255 but the scope looks legal",
+      "cause": "Isolated noise/sharpening pixels (single-pixel overshoots) not visible in a low-pass scope",
+      "fix": "Use YLOW/YHIGH or the R 103 1% area rule; reduce sharpening halos"
+    },
+    {
+      "symptom": "Gaps/combing in the histogram",
+      "cause": "8-bit processing with heavy level stretches (quantisation), the visible precursor of banding",
+      "fix": "Grade at 10-bit/float and dither on output"
+    }
+  ],
+  "common_errors": [
+    "Judging HLG or log footage on an SDR percent waveform before the input transform, then 'fixing' the lifted blacks twice.",
+    "Treating 100% (SDR) as the HDR white target: HDR graphics white should be 75% HLG / 58% PQ (203 nits). Placing text at 100% HLG makes it glaringly bright.",
+    "Leaving 'Clamp Signal' enabled in the legacy Lumetri scopes, which hides super-whites and super-blacks from view (practitioner reports; the Adobe docs page for legacy scopes was not available) [uncertain].",
+    "Forcing skin exactly onto the skin-tone line or using it to judge saturation/luma. The line is a hue guide only.",
+    "Judging balance from the vectorscope on a deliberately coloured scene (sunset, neon), where an off-centre trace is correct. Check neutrals instead.",
+    "Reading the histogram for location problems: it has no positional information, so use the waveform to find where.",
+    "Running BRNG/legal checks on full-range screen recordings or AI clips without converting the range, which gives false failures.",
+    "Letting the vectorscope 'auto' colorspace pick BT.601 for HD material, which shifts the target positions. Set c=709.",
+    "Legalising (broadcast-safe filter) mid-pipeline instead of at the end, against EBU R 103.",
+    "Relying only on the low-pass scope view and missing brief peaks: enable extents/envelope=peak."
+  ],
+  "common_practice_unsourced": [
+    "Placing the black point at 0-2% and diffuse white at 90-95% with speculars to 100% for web/social SDR (widespread tutorial advice; no standard specifies 90-95%).",
+    "Skin luma for typical light-skinned faces at 60-70% IRE on SDR (common rule of thumb; only the secondary Van Hurkman table found).",
+    "Midtone or face 'exposure' at roughly 40-70% IRE (zone-like advice, unsourced).",
+    "Using a 2-3% maximum channel spread on neutrals in the parade as a pass mark.",
+    "Grading with scopes about 5-10% of the time and the monitor 80-95% (Haine's estimate, opinion rather than a rule).",
+    "Using the HLS vectorscope in legacy Lumetri for pixel-density reading (practitioner opinion; some never use it)."
+  ],
+  "conflicts": [
+    {
+      "topic": "What Clamp Signal does in legacy Lumetri Scopes",
+      "side_a": "It constrains values below 0 and above 100 to the legal range (one tutorial)",
+      "side_b": "It only hides super-whites/blacks from the scope display, so leave it off (another tutorial)",
+      "sources": "makeuseof.com and premiumbeat.com (via search results); the official Adobe legacy-scope page was not reachable (404)"
+    },
+    {
+      "topic": "Legal range numbers",
+      "side_a": "EBU R 103 v1.1 (2000): Y -1% to 103%, RGB -5% to 105%",
+      "side_b": "EBU R 103 v2.0/v3.0 (2016/2020): code-value table, Y and RGB treated equally (8-bit 5-246 preferred)",
+      "sources": "https://tech.ebu.ch/publications/r103 (v3.0 current; v1.1 still quoted in older tutorials)"
+    },
+    {
+      "topic": "Percent scale vs IRE",
+      "side_a": "Many tutorials use 'IRE' and '%' interchangeably (0-100)",
+      "side_b": "Adobe states its percentage scale is similar but not identical to IRE; it scales to the colour-managed peak luminance",
+      "sources": "https://helpx.adobe.com/premiere/desktop/correct-color/color-mode-fundamentals/working-with-video-scopes.html"
+    },
+    {
+      "topic": "Resolve waveform default scale",
+      "side_a": "10-bit 0-1023 code scale is the default (Haine; Resolve digest)",
+      "side_b": "Premiere's default is Percentage, with 10-bit optional",
+      "sources": "https://blog.frame.io/2023/09/18/when-to-use-color-scopes-and-when-not-to/ ; https://helpx.adobe.com/premiere/desktop/correct-color/color-mode-fundamentals/working-with-video-scopes.html"
+    },
+    {
+      "topic": "Whether skin must sit on the line",
+      "side_a": "Secondary Van Hurkman table gives about +/-2 deg offsets by complexion",
+      "side_b": "Resolve manual/Haine: the line is only a general guide; skin need not sit exactly on it",
+      "sources": "https://larryjordan.com/articles/the-secret-to-setting-skin-colors-accurately/ ; https://blog.frame.io/2023/09/18/when-to-use-color-scopes-and-when-not-to/"
+    }
+  ],
+  "source_currency": [
+    {
+      "source": "Adobe Working with Video Scopes",
+      "status": "current; last updated Aug 18, 2026. Describes the new Color-mode scopes; legacy Lumetri Scopes are still available but have no separate current doc page"
+    },
+    {
+      "source": "EBU R 103 v3.0",
+      "status": "current (May 2020); supersedes v2.0 (2016) and v1.1 (2000)"
+    },
+    {
+      "source": "ITU-R BT.2408-2",
+      "status": "superseded revision (04/2019). Newer BT.2408 revisions exist; Table 1 reference levels are believed unchanged [uncertain]"
+    },
+    {
+      "source": "FFmpeg filters docs",
+      "status": "current at fetch 2026-11-05; matches local 8.1.2 option list"
+    },
+    {
+      "source": "DaVinci Resolve Reference Manual",
+      "status": "Resolve 21.1 content only via a secondary digest; official PDF not opened [uncertain]"
+    },
+    {
+      "source": "Van Hurkman Color Correction Handbook 2nd ed.",
+      "status": "2013/2014; values only via a 2021 secondary article [uncertain]"
+    },
+    {
+      "source": "Frame.io guides",
+      "status": "2021 (workflow guide) and 2023 (Haine): practitioner, current"
+    },
+    {
+      "source": "YouTube upload settings",
+      "status": "checked 2026-11-05"
+    }
+  ],
+  "uncertain": [
+    "primary_sources",
+    "rules",
+    "pass_fail_threshold",
+    "platform_variance",
+    "measurement",
+    "verification_command",
+    "common_errors",
+    "source_currency"
+  ]
+}

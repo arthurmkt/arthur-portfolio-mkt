@@ -1,0 +1,485 @@
+{
+  "item_name": "creative_look_and_luts",
+  "summary": "A creative look is the shared, scene- or show-wide aesthetic transform (color bias, split-tone, density, print-film character) applied once on top of shots that have already been normalized and balanced; it is distinct from per-shot correction and from technical transforms (log/HLG to Rec.709, gamut/OOTF mapping). LUTs are the usual carrier: a technical LUT performs an accurate, non-subjective color-space conversion, a creative LUT changes appearance while keeping input and output in the same space, and most camera/vendor LUTs are hybrids that bake both. Every LUT only works when its input condition (transfer function, gamut, range, exposure) matches what it was built for, which is why placement in the chain matters as much as the LUT itself. The Adobe Cube LUT Specification 1.0 (2013) defines the .cube text format that ffmpeg's lut3d reads, but ffmpeg's parser deviates from the spec in ways an automated pipeline must guard against (DOMAIN keywords, LUT_3D_INPUT_RANGE). For an ffmpeg-only pipeline the practical consequences are: apply the look after primaries and before graphics/captions and the output encode, run lut3d in a high-precision RGB format (gbrp16le or gbrpf32le) to avoid banding, control intensity with an explicit blend/mix against the pre-look image, and verify with identity/known-patch tests plus signalstats rather than by eye alone.",
+  "primary_sources": [
+    {
+      "title": "Cube LUT Specification Version 1.0 (Adobe Systems, originally IRIDAS format)",
+      "url": "https://kono.phpage.fr/images/a/a1/Adobe-cube-lut-specification-1.0.pdf",
+      "evidence_strength": "official_standard",
+      "date_or_version": "Version 1.0, published September 2013; full PDF text extracted and read (mirror of Adobe's original wwwimages.adobe.com PDF)"
+    },
+    {
+      "title": "FFmpeg Filters Documentation - lut3d (11.156), lut1d (11.155), haldclut (11.118), blend, mix, libplacebo lut/lut_type",
+      "url": "https://ffmpeg.org/ffmpeg-filters.html#lut3d-1",
+      "evidence_strength": "official_doc",
+      "date_or_version": "Fetched 2026-11-05 (master docs); options cross-checked with local ffmpeg 8.1.2 'ffmpeg -h filter=lut3d' and 'ffmpeg -h filter=libplacebo'"
+    },
+    {
+      "title": "FFmpeg source libavfilter/vf_lut3d.c and lut3d.h (parse_cube, MAX_LEVEL 256, supported pixel formats)",
+      "url": "https://github.com/FFmpeg/FFmpeg/blob/master/libavfilter/vf_lut3d.c",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "master branch fetched 2026-11-05; behavior confirmed by local tests on ffmpeg 8.1.2-full_build (gyan.dev)"
+    },
+    {
+      "title": "The Colorist Guide to DaVinci Resolve 20 (Blackmagic Design) - Lesson 1 note on workflow order, Lesson 5 qualifier vs look node order, Lesson 6 Key Output Gain and shared Look node, Lesson 7 'Working with Lookup Tables', 'Developing a Monitoring LUT', 'Using the Timeline Level', 'Applying an Emulation LUT'",
+      "url": "https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-20-Colorist-Guide.pdf",
+      "evidence_strength": "vendor_doc",
+      "date_or_version": "Resolve 20 edition (2025); full PDF text extracted, pages 36, 222-223, 238-242, 293-294, 321-335 read"
+    },
+    {
+      "title": "Building Your Own LUTs: How and Why (Cullen Kelly, Frame.io Insider)",
+      "url": "https://blog.frame.io/2020/07/27/building-your-own-luts-how-and-why/",
+      "evidence_strength": "practitioner",
+      "date_or_version": "2020-07-27, updated 2023-12-18"
+    },
+    {
+      "title": "LUTs and CDLs (Frame.io Video Post-Production Workflow Guide)",
+      "url": "https://workflow.frame.io/guide/luts-cdls",
+      "evidence_strength": "platform_official",
+      "date_or_version": "(c) 2021 Adobe; no author/date on page; fetched 2026-11-05"
+    },
+    {
+      "title": "What Is A LUT? Why One LUT Does Not Fit All Shots (Patrick Inhofer, Mixing Light)",
+      "url": "https://www.mixinglight.com/understanding-luts",
+      "evidence_strength": "practitioner",
+      "date_or_version": "2013-03-13, updated 2016-08-02 and 2021-01-17"
+    },
+    {
+      "title": "Cullen Kelly: Exposure & Contrast Not Allowed In Look Development (Daejeon Chronicles, transcript excerpt of ResolveCon 2024 talk)",
+      "url": "https://daejeonchronicles.com/2024/09/08/exposure-contrast-not-allowed-in-look-development/",
+      "evidence_strength": "forum_anecdote",
+      "date_or_version": "2024-09-08; secondhand report, no video of the talk linked"
+    },
+    {
+      "title": "How To Work With Cullen Kelly's LUTs in DaVinci Resolve Studio 19 (Daejeon Chronicles)",
+      "url": "https://daejeonchronicles.com/2024/06/24/how-to-work-with-cullen-kellys-luts-in-davinci-resolve-studio-19/",
+      "evidence_strength": "forum_anecdote",
+      "date_or_version": "2024-06-24"
+    },
+    {
+      "title": "ACES Look Transforms (Academy ACES documentation) and Look Transform use cases",
+      "url": "https://docs.acescentral.com/system-components/look-transforms/",
+      "evidence_strength": "official_standard",
+      "date_or_version": "Page dated 2025-09-10"
+    },
+    {
+      "title": "OpenColorIO - Authoring Looks (process_space)",
+      "url": "https://opencolorio.readthedocs.io/en/main/guides/authoring/looks.html",
+      "evidence_strength": "official_doc",
+      "date_or_version": "OCIO main docs, fetched 2026-11-05"
+    }
+  ],
+  "applies_to_source_type": "All inputs, but the LUT must match the signal it receives: (1) iPhone SDR / screen recording / stock / AI-generated video already in BT.709 SDR: a Rec709-in/Rec709-out creative LUT can be applied directly after primaries. (2) iPhone HLG (BT.2100 HLG) and Apple Log / camera log: never feed a Rec709-input creative LUT with the HLG or log signal; either tone-map/convert to BT.709 first and use a 709->709 look, or use a log-in look LUT (e.g. 'LogToLog' / 'DWGtoDWG' style) placed before the output transform. Hybrid camera LUTs (e.g. Apple Log to Rec.709) are technical+creative and replace the output transform rather than stacking with it. (3) Graphics, text and captions are not sources for the look and should be composited after it.",
+  "pipeline_stage_and_order": "ingest/conform -> input transform (normalize log/HLG into the working space) -> denoise -> primaries (exposure, contrast, balance, shot matching) -> secondaries (skin, sky keys) -> LOOK (creative LUT or look operations, one shared instance per scene/show, with intensity mix) -> output transform (if the look lives in a log/wide working space) -> graphics/text -> captions -> encode. Reasons: (a) the look is meant to be identical across shots, so shots must be matched before it, otherwise one look on mismatched shots preserves their differences (Resolve Colorist Guide 20, Lesson 1; Frame.io workflow guide: a LUT does not replace balancing). (b) Qualifiers/keys must sit upstream of the look: Resolve Guide Lesson 5 shows a skin qualifier placed after a 'Blue look' node working on 'overbearingly cool and desaturated values' and moves it before the look. (c) The look precedes the output/display transform when working scene-referred: ACES 'A Look Transform precedes the selected ACES Output Transform'; Cullen Kelly places creative work upstream of the technical transform, which should be the last adjustment; Resolve Guide places the LOOK node 'before the OUTPUT CST' and says LUTs retained in the final grade belong in the working color space section or before a single output CST. (d) Graphics/captions come after the look so brand colors and text are not tinted. Exception documented by Resolve: emulation LUTs and any LUT retained in the final grade are 'usually applied before primary passes' so primaries are judged through the look (still downstream of the input transform in signal order; it is the grading order that changes).",
+  "rules": [
+    {
+      "rule": "A .cube file has extension .cube, is plain text with lines no longer than 250 bytes, separated by LF (0x0A); CR line separators make the file invalid per spec.",
+      "numeric_values": "max 250 bytes per line; newline = 0x0A",
+      "source_title": "Cube LUT Specification 1.0, sections 5.2-5.3",
+      "source_url": "https://kono.phpage.fr/images/a/a1/Adobe-cube-lut-specification-1.0.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "\"A line of text shall not be longer than 250 bytes.\""
+    },
+    {
+      "rule": "All keywords (TITLE, DOMAIN_MIN, DOMAIN_MAX, LUT_1D_SIZE / LUT_3D_SIZE) must appear before table data, at most once each, in any order; comments are lines starting with '#' with no leading whitespace.",
+      "numeric_values": "each keyword at most once",
+      "source_title": "Cube LUT Specification 1.0, sections 5.5, 5.8",
+      "source_url": "https://kono.phpage.fr/images/a/a1/Adobe-cube-lut-specification-1.0.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "\"All keywords shall appear before any table data\""
+    },
+    {
+      "rule": "Default input domain is 0..1 per channel when DOMAIN_MIN/DOMAIN_MAX are omitted; lower bound must be less than upper bound; table output values are unconstrained and may be non-monotonic.",
+      "numeric_values": "DOMAIN_MIN default 0 0 0; DOMAIN_MAX default 1 1 1; numbers within +/-1e+37",
+      "source_title": "Cube LUT Specification 1.0, sections 5.4, 5.6, 5.7",
+      "source_url": "https://kono.phpage.fr/images/a/a1/Adobe-cube-lut-specification-1.0.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "Paraphrase: omitted DOMAIN_MIN means 0 0 0, omitted DOMAIN_MAX means 1 1 1."
+    },
+    {
+      "rule": "3D table: LUT_3D_SIZE N with N in [2, 256]; exactly N^3 data lines; red index changes fastest, blue slowest (C index r + N*g + N*N*b).",
+      "numeric_values": "N = 2..256; N^3 rows (17 -> 4913, 33 -> 35937, 65 -> 274625)",
+      "source_title": "Cube LUT Specification 1.0, sections 7.1-7.2",
+      "source_url": "https://kono.phpage.fr/images/a/a1/Adobe-cube-lut-specification-1.0.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "\"with the first component index (Red) changing most rapidly\""
+    },
+    {
+      "rule": "1D table: LUT_1D_SIZE N with N in [2, 65536]; three independent per-channel tables stored in parallel.",
+      "numeric_values": "N = 2..65536",
+      "source_title": "Cube LUT Specification 1.0, sections 6.1-6.2",
+      "source_url": "https://kono.phpage.fr/images/a/a1/Adobe-cube-lut-specification-1.0.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "Paraphrase: N shall be an integer in the range 2 to 65536."
+    },
+    {
+      "rule": "Readers should use tetrahedral interpolation for 3D tables and linear for 1D tables; 3D table values are authored assuming tetrahedral interpolation.",
+      "numeric_values": "none",
+      "source_title": "Cube LUT Specification 1.0, sections 7.1 and 8",
+      "source_url": "https://kono.phpage.fr/images/a/a1/Adobe-cube-lut-specification-1.0.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "\"tetrahedral interpolation for three-dimensional tables\""
+    },
+    {
+      "rule": "Integer-encoded images are scaled to 0.0-1.0 before lookup and scaled back after (e.g. 10-bit 0..1023 -> 0..1 -> 0..1023); full code range, not legal range, is what the spec scales.",
+      "numeric_values": "10-bit: 0..1023 <-> 0.0..1.0",
+      "source_title": "Cube LUT Specification 1.0, section 8 Application Requirements",
+      "source_url": "https://kono.phpage.fr/images/a/a1/Adobe-cube-lut-specification-1.0.pdf",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "Paraphrase: scale integer encoding range to 0.0-1.0, and the output back to integer range."
+    },
+    {
+      "rule": "Use 33-point (or 65-point) 3D LUTs for grading/looks; 17-point is for monitoring and calibration.",
+      "numeric_values": "17 monitoring; 33 or 65 grading",
+      "source_title": "The Colorist Guide to DaVinci Resolve 20, Lesson 7 'Working with Lookup Tables'",
+      "source_url": "https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-20-Colorist-Guide.pdf",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase: 17-point cubes for monitoring/calibration; 33 and 65 are more appropriate for grading."
+    },
+    {
+      "rule": "Default to a 33-point cube when exporting a look; 65-point mostly adds file size and device-compatibility risk.",
+      "numeric_values": "33 default; 65 optional",
+      "source_title": "Building Your Own LUTs: How and Why (Cullen Kelly)",
+      "source_url": "https://blog.frame.io/2020/07/27/building-your-own-luts-how-and-why/",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "Paraphrase: 33-point is the recommended default; 65-point mainly increases size and compatibility issues."
+    },
+    {
+      "rule": "Set 3D LUT interpolation to tetrahedral to reduce banding when a LUT is applied to high-bit-depth media.",
+      "numeric_values": "interp = tetrahedral",
+      "source_title": "The Colorist Guide to DaVinci Resolve 20, Lesson 7",
+      "source_url": "https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-20-Colorist-Guide.pdf",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase: low-bit LUT on high-bit media can posterize; tetrahedral interpolation reduces it."
+    },
+    {
+      "rule": "A LUT only works when its input and output conditions are met; read them from the LUT header text or filename (e.g. 'DWGtoDWG', 'Rec709', 'Cineon log' input).",
+      "numeric_values": "none",
+      "source_title": "The Colorist Guide to DaVinci Resolve 20, Lesson 7",
+      "source_url": "https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-20-Colorist-Guide.pdf",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "\"LUTs only work correctly when their specific input and output conditions are met.\""
+    },
+    {
+      "rule": "Technical LUT = accurate, non-subjective transform between color spaces; creative (look) LUT = aesthetic change with identical input and output space; hybrid = both baked (most camera manufacturer LUTs).",
+      "numeric_values": "none",
+      "source_title": "Building Your Own LUTs: How and Why (Cullen Kelly)",
+      "source_url": "https://blog.frame.io/2020/07/27/building-your-own-luts-how-and-why/",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "\"A technical LUT is designed to produce an accurate, non-subjective transformation.\""
+    },
+    {
+      "rule": "Do creative work upstream of the technical/output transform; keep the transform node free of other adjustments.",
+      "numeric_values": "none",
+      "source_title": "Building Your Own LUTs: How and Why (Cullen Kelly)",
+      "source_url": "https://blog.frame.io/2020/07/27/building-your-own-luts-how-and-why/",
+      "evidence_strength": "practitioner",
+      "quote_or_paraphrase": "Paraphrase: the transform should be the last adjustment in the image pipeline."
+    },
+    {
+      "rule": "A look/creative LUT is placed as a serial node before the output color space transform, at group or timeline level so every shot gets the same instance.",
+      "numeric_values": "none",
+      "source_title": "The Colorist Guide to DaVinci Resolve 20, Lesson 7 (LOOK node before OUTPUT CST; Timeline level for show looks)",
+      "source_url": "https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-20-Colorist-Guide.pdf",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase: create a serial node before the OUTPUT CST and label it LOOK."
+    },
+    {
+      "rule": "A Look Transform modifies appearance in the working space and precedes the Output Transform.",
+      "numeric_values": "none",
+      "source_title": "ACES Look Transforms",
+      "source_url": "https://docs.acescentral.com/system-components/look-transforms/",
+      "evidence_strength": "official_standard",
+      "quote_or_paraphrase": "\"A Look Transform precedes the selected ACES Output Transform.\""
+    },
+    {
+      "rule": "A look is defined with a process space; the image is converted to that space, the look applied, then converted to the output space.",
+      "numeric_values": "none",
+      "source_title": "OpenColorIO - Authoring Looks",
+      "source_url": "https://opencolorio.readthedocs.io/en/main/guides/authoring/looks.html",
+      "evidence_strength": "official_doc",
+      "quote_or_paraphrase": "Paraphrase: process_space is the colorspace in which the grade is performed."
+    },
+    {
+      "rule": "Keys/qualifiers (e.g. skin) must be pulled upstream of the look node, not after it.",
+      "numeric_values": "none",
+      "source_title": "The Colorist Guide to DaVinci Resolve 20, Lesson 5",
+      "source_url": "https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-20-Colorist-Guide.pdf",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "\"This is not an ideal point in the node tree for keying\""
+    },
+    {
+      "rule": "A LUT does not replace balancing: two clips with the same LUT can still differ and need matching first.",
+      "numeric_values": "none",
+      "source_title": "LUTs and CDLs (Frame.io Workflow Guide)",
+      "source_url": "https://workflow.frame.io/guide/luts-cdls",
+      "evidence_strength": "platform_official",
+      "quote_or_paraphrase": "Paraphrase: same LUT on two clips may still differ in exposure and need matching."
+    },
+    {
+      "rule": "A LUT is all-or-nothing; reducing its strength requires mixing on a separate layer/node with lowered opacity (Resolve: Key Output Gain on the LUT node, 1.0 = full, e.g. 0.6 'nearly halved').",
+      "numeric_values": "Key Output Gain 0.0-1.0; example values 0.6 and 0.3 used in the guide",
+      "source_title": "LUTs and CDLs (Frame.io Workflow Guide); The Colorist Guide to DaVinci Resolve 20, Lessons 5-6 (Key Output Gain affects node opacity)",
+      "source_url": "https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-20-Colorist-Guide.pdf",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "\"Key Output Gain affects the opacity of a selected node.\""
+    },
+    {
+      "rule": "Only global, per-pixel color operations survive in a LUT; secondaries, windows, vignettes, blur, grain, keyframes and other spatial/textural tools are dropped when a look is exported to LUT.",
+      "numeric_values": "none",
+      "source_title": "The Colorist Guide to DaVinci Resolve 20, Lesson 7 'Developing a Monitoring LUT'; Building Your Own LUTs (Cullen Kelly)",
+      "source_url": "https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-20-Colorist-Guide.pdf",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase: secondary and keyframed grades are ignored during LUT generation."
+    },
+    {
+      "rule": "If a LUT was generated with input/output CSTs active, those transforms are baked in; applying it between the same CSTs double-maps the signal. Disable the CSTs when using such a LUT.",
+      "numeric_values": "none",
+      "source_title": "The Colorist Guide to DaVinci Resolve 20, Lesson 7 'Developing a Monitoring LUT'",
+      "source_url": "https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-20-Colorist-Guide.pdf",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase: applying a CST-baked LUT between the CSTs results in double-mapping."
+    },
+    {
+      "rule": "Film print emulation LUTs (e.g. Resolve 'Rec709 Kodak 2383 D65') expect Cineon Film Log input; convert to Cineon log with a CST before the LUT.",
+      "numeric_values": "none",
+      "source_title": "The Colorist Guide to DaVinci Resolve 20, Lesson 7 'Applying an Emulation LUT'",
+      "source_url": "https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-20-Colorist-Guide.pdf",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase: these LUTs anticipate Cineon Film Log as the input transfer function."
+    },
+    {
+      "rule": "Exposure and contrast belong to per-shot grading, not to look development (a look should not bias middle exposure). [uncertain: secondhand transcript, not verified against the talk]",
+      "numeric_values": "none",
+      "source_title": "Cullen Kelly: Exposure & Contrast Not Allowed In Look Development (Daejeon Chronicles report of ResolveCon 2024)",
+      "source_url": "https://daejeonchronicles.com/2024/09/08/exposure-contrast-not-allowed-in-look-development/",
+      "evidence_strength": "forum_anecdote",
+      "quote_or_paraphrase": "\"Exposure and contrast are not allowed in look development.\""
+    },
+    {
+      "rule": "ffmpeg lut3d reads .3dl, .cube, .dat, .m3d, .csp; interp = nearest | trilinear | tetrahedral (default) | pyramid | prism; lut1d reads .cube and .csp (1D tables must go to lut1d, not lut3d).",
+      "numeric_values": "lut3d interp default tetrahedral; MAX_LEVEL 256",
+      "source_title": "FFmpeg Filters Documentation, lut3d / lut1d; local 'ffmpeg -h filter=lut3d' (8.1.2)",
+      "source_url": "https://ffmpeg.org/ffmpeg-filters.html#lut3d-1",
+      "evidence_strength": "official_doc",
+      "quote_or_paraphrase": "Paraphrase: lut3d applies a 3D LUT; supported formats 3dl, cube, dat, m3d, csp."
+    },
+    {
+      "rule": "ffmpeg lut3d accepts only RGB pixel formats (rgb24/48, gbrp 8-16 bit, gbrpf32); a YUV input is auto-converted by an auto-inserted scale filter, which in 8.1.2 follows the frame's colorspace tags.",
+      "numeric_values": "pix_fmts: RGB24..RGBA64, GBRP/GBRP9/10/12/14/16, GBRPF32 (+alpha variants)",
+      "source_title": "FFmpeg source vf_lut3d.c pix_fmts[]; local verbose log of auto_scale_0 (yuv420p bt709 tv -> rgb24 gbr pc)",
+      "source_url": "https://github.com/FFmpeg/FFmpeg/blob/master/libavfilter/vf_lut3d.c",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase: pix_fmts list contains only RGB/GBR formats."
+    },
+    {
+      "rule": "ffmpeg's .cube parser only honors DOMAIN_MIN/DOMAIN_MAX when they appear AFTER LUT_3D_SIZE, ignores DOMAIN_MIN's offset (uses only 1/(max-min) as scale, clamped to <=1), and fails on LUT_3D_INPUT_RANGE placed after LUT_3D_SIZE; files with non-default domains must be resampled to 0..1 before use.",
+      "numeric_values": "Local test: DOMAIN_MAX 2 before size -> ignored (gray 128 -> 64); after size -> honored (128 -> 16); DOMAIN_MIN -1 after size -> 16 instead of spec-correct ~144",
+      "source_title": "FFmpeg source vf_lut3d.c parse_cube(); local tests ffmpeg 8.1.2",
+      "source_url": "https://github.com/FFmpeg/FFmpeg/blob/master/libavfilter/vf_lut3d.c",
+      "evidence_strength": "vendor_doc",
+      "quote_or_paraphrase": "Paraphrase: parse_cube reads DOMAIN_ lines only inside the table loop after LUT_3D_SIZE."
+    },
+    {
+      "rule": "libplacebo can apply an Adobe .cube LUT as part of its color conversion via lut= and lut_type (auto | native = non-linear native RGB before output conversion | normalized = linear light | conversion = replaces the whole conversion, overriding tone mapping).",
+      "numeric_values": "lut_type 0..3, default auto",
+      "source_title": "FFmpeg Filters Documentation, libplacebo options lut / lut_type",
+      "source_url": "https://ffmpeg.org/ffmpeg-filters.html#libplacebo",
+      "evidence_strength": "official_doc",
+      "quote_or_paraphrase": "Paraphrase: 'conversion' fully replaces the conversion and overrides tone mapping options."
+    }
+  ],
+  "pass_fail_threshold": {
+    "hard_limits": [
+      {
+        "limit": "Malformed .cube = FAIL before render: wrong number of data rows (must be N^3 for LUT_3D_SIZE N, N in 2..256), keyword after table data, duplicate keyword, line > 250 bytes. ffmpeg aborts with 'Invalid data found when processing input' on short tables.",
+        "source": "Cube LUT Specification 1.0 sections 5.3, 5.5, 7.2; ffmpeg vf_lut3d.c NEXT_LINE 'Unexpected EOF'"
+      },
+      {
+        "limit": "Non-default DOMAIN_MIN/DOMAIN_MAX or LUT_3D_INPUT_RANGE in a .cube used with ffmpeg lut3d = FAIL unless the LUT is resampled to the 0..1 domain (ffmpeg silently misapplies or rejects it).",
+        "source": "vf_lut3d.c parse_cube(); local tests on ffmpeg 8.1.2"
+      },
+      {
+        "limit": "LUT input-space mismatch = FAIL (e.g. Rec709-input creative LUT fed HLG or log; log-to-709 hybrid LUT stacked on top of a separate tone map; CST-baked LUT applied between the same CSTs).",
+        "source": "Resolve Colorist Guide 20, Lesson 7 (input/output conditions; double-mapping)"
+      },
+      {
+        "limit": "Output after the look must still meet delivery legal levels and tags (BT.709 limited range 16-235 luma / 16-240 chroma in 8-bit, correct color tags); these limits belong to the bt709_legal_levels item and are re-checked after the look because creative LUTs can push values to the edges.",
+        "source": "See bt709_legal_levels.json in this research set; Cube spec 5.7 notes table values are unconstrained"
+      }
+    ],
+    "soft_targets": [
+      {
+        "target": "Look intensity typically below 100%: mix 0.3-1.0 of the LUT result over the pre-look image; Resolve's own examples use Key Output Gain 0.6 and 0.3. [uncertain: no source gives a recommended default strength for creative LUTs]",
+        "source": "Resolve Colorist Guide 20 Lessons 5-6 (example gain values); Frame.io workflow guide (lower opacity to reduce effect)"
+      },
+      {
+        "target": "Look should not shift middle exposure: a neutral mid-gray patch should exit the look with similar luma. [uncertain: tolerance not sourced; principle from secondhand Cullen Kelly report]",
+        "source": "Daejeon Chronicles report of Cullen Kelly at ResolveCon 2024"
+      },
+      {
+        "target": "No visible banding introduced by the look in smooth gradients (sky, walls): use 33-point LUT, tetrahedral interpolation, and >=16-bit RGB processing.",
+        "source": "Resolve Colorist Guide 20 Lesson 7; Cube spec section 8; local test (rgb24 path lost levels vs gbrp16le)"
+      },
+      {
+        "target": "The same look instance on every shot of a scene; skin tones after the look still read as natural on the vectorscope skin line unless the look is deliberately stylized.",
+        "source": "Resolve Colorist Guide 20 Lessons 1, 5, 7 (shared/group/timeline look; skin keyed before look)"
+      }
+    ]
+  },
+  "platform_variance": "Not applicable: Meta (Feed/Reels/Stories), TikTok and YouTube Shorts do not apply or read LUTs, and no platform publishes a rule about creative looks (checked 2026-11-05). Platform-relevant effects are indirect: platforms re-encode to 8-bit 4:2:0 BT.709, which exaggerates banding from aggressive looks in gradients, and HDR uploads get the platform's own tone mapping, so a look should be baked into a correctly tagged BT.709 SDR master. Per-platform delivery values belong to the delivery/encoding items.",
+  "measurement": {
+    "scope": "Four checks: (1) file validity of the .cube (structure per Cube spec 1.0 plus ffmpeg parser constraints); (2) pipeline neutrality: an identity LUT through the same filter chain must produce the same result as the chain without the LUT (proves color matrix/range handling around lut3d is correct); (3) known-patch behavior: solid colors/gray ramp through the LUT produce the expected values (proves channel order, domain and intensity mix); (4) result on real footage: signalstats YMIN/YMAX/YAVG/UAVG/VAVG/SATAVG before vs after the look, plus BRNG for out-of-range pixels.",
+    "file_validity_target": "Row count == N^3 exactly; N in 2..256; no line > 250 bytes; no CR; all keywords before data; DOMAIN default 0..1 (or resampled); no LUT_3D_INPUT_RANGE after LUT_3D_SIZE.",
+    "identity_target": "Chain-with-identity-LUT vs the same chain without the LUT: average PSNR >= 80 dB (local test: 102.9 dB with gbrp16le, 88.0 dB with rgb24). Against the untouched source, both chains score the same within 0.01 dB (35.857604 vs 35.857674 dB on testsrc2 BT.709 4:2:0, where the loss comes from the 4:2:0 to RGB round trip, not from the LUT).",
+    "intensity_target": "With blend all_mode=normal, output = opacity*TOP + (1-opacity)*BOTTOM per channel; at 50% a gray 128 into an x^2 LUT gives 96 (local test). Tolerance +/-1 code value in 8-bit.",
+    "footage_target": "After look: no new clipping vs pre-look (YMIN/YMAX and BRNG% not worse than pre-look, unless intentionally crushed); YAVG change on a neutral mid-gray reference within a few code values if the look is meant to be exposure-neutral. [uncertain: numeric tolerance for exposure neutrality not sourced]",
+    "tolerance": "Structural and identity checks are exact; perceptual look checks have no sourced numeric tolerance and require a human review on a calibrated display."
+  },
+  "verification_command": "1) Structure check (Python, no third-party deps): python -c \"import sys;L=open(sys.argv[1],'rb').read();assert b'\\r' not in L,'CR found';ls=[l for l in L.decode('ascii').split('\\n')];assert max(len(l) for l in ls)<=250;n=[int(l.split()[1]) for l in ls if l.startswith('LUT_3D_SIZE')][0];d=[l for l in ls if l.strip() and l.strip()[0] in '-+.0123456789'];assert len(d)==n**3,(len(d),n**3);assert not any(l.startswith(('DOMAIN_','LUT_3D_INPUT_RANGE')) for l in ls),'non-default domain: resample';print('OK',n)\" look.cube  -> expected 'OK 33'.\n2) Identity neutrality: ffmpeg -i in.mp4 -i in.mp4 -filter_complex \"[0:v]format=gbrp16le,lut3d=identity33.cube,format=yuv420p[a];[1:v]format=gbrp16le,format=yuv420p[b];[a][b]psnr\" -f null -  -> expected average PSNR >= 80 dB (local ffmpeg 8.1.2 test with a 33-point identity: 102.9 dB in the gbrp16le chain, 88.0 dB in the 8-bit rgb24 chain); a value in the 30-50 dB range means the LUT is not identity or the matrix/range around lut3d is wrong.\n3) Channel order/known patch: ffmpeg -v error -f lavfi -i color=c=0xFF0000:s=16x16:d=0.04,format=rgb24 -vf lut3d=look.cube -frames:v 1 -f rawvideo -pix_fmt rgb24 - | xxd | head -1  -> first 3 bytes must equal the LUT's documented output for pure red (e.g. a R<->B swap test LUT returns 00 00 ff).\n4) Footage before/after stats: ffmpeg -i in.mp4 -vf \"signalstats=stat=brng,metadata=print:file=pre.txt\" -f null - ; ffmpeg -i in.mp4 -vf \"format=gbrp16le,lut3d=look.cube,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,signalstats=stat=brng,metadata=print:file=post.txt\" -f null -  -> compare lavfi.signalstats.YMIN/YMAX/YAVG/UAVG/VAVG/SATAVG/BRNG; expected: post YMIN>=16, YMAX<=235 (8-bit) and BRNG not higher than pre unless intended.\n5) Banding probe on a ramp: ffmpeg -f lavfi -i gradients=s=1920x1080:c0=0x000000:c1=0x404040:x0=0:y0=0:x1=1919:y1=0:d=0.04 -vf \"format=gbrp16le,lut3d=look.cube,format=yuv420p10le\" -frames:v 1 -f rawvideo out.yuv  -> count unique Y codes in one row; the gbrp16le path should keep at least as many levels as the rgb24 path (local test with a gamma-lift LUT: 65 vs 55 unique levels, max step 27 vs 45 10-bit codes).",
+  "perceptual_vs_measured_note": "Scopes can prove a LUT was applied correctly (identity, patch values, no new clipping) but cannot judge whether the look is right: a creative look is by definition a deliberate departure from neutral, so UAVG/VAVG and SATAVG shifts are expected and not errors. Human check needed for: skin tones after the look (vectorscope skin line is a guide, the eye decides), whether the look reads the same across shots with different exposure (Mixing Light shows the same LUT gives different results at different exposures), banding in skies after platform re-encode, and how the look interacts with brand colors in graphics composited afterward. A 50% opacity blend is not the same image as 'half the look built in the grade': Resolve notes the layer-mixer composite differs in contrast from the equivalent parallel version, so judge the mixed result visually rather than assuming linear perceptual scaling.",
+  "ffmpeg_implementation": {
+    "doc_urls": [
+      "https://ffmpeg.org/ffmpeg-filters.html#lut3d-1",
+      "https://ffmpeg.org/ffmpeg-filters.html#lut1d",
+      "https://ffmpeg.org/ffmpeg-filters.html#haldclut-1",
+      "https://ffmpeg.org/ffmpeg-filters.html#blend-1",
+      "https://ffmpeg.org/ffmpeg-filters.html#mix",
+      "https://ffmpeg.org/ffmpeg-filters.html#libplacebo"
+    ],
+    "build_requirements": "lut3d, lut1d, haldclut, blend, mix are core libavfilter filters (present in any build, confirmed in local ffmpeg 8.1.2-full_build). libplacebo lut= needs a libplacebo/Vulkan-enabled build and a GPU; it is present in the local build but a quick local test returned implausible values, so treat it as unverified for look application.",
+    "full_strength_sdr": "-vf \"format=gbrp16le,lut3d=file=look_709.cube:interp=tetrahedral,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p\"  (explicit 16-bit RGB avoids the auto-inserted 8-bit rgb24 conversion; explicit output matrix/range keeps BT.709 limited range)",
+    "intensity_mix_blend": "-filter_complex \"[0:v]format=gbrp16le,split[orig][tolut];[tolut]lut3d=file=look_709.cube:interp=tetrahedral[look];[look][orig]blend=all_mode=normal:all_opacity=0.6,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v]\"  -> 60% look. Note: in blend the FIRST input is the top layer and all_opacity weights the top, so put the LUT branch first (locally verified: [orig][look] with opacity 0.7 gave 70% ORIGINAL).",
+    "intensity_mix_mix_filter": "-filter_complex \"[0:v]format=gbrp16le,split[o][t];[t]lut3d=look_709.cube[l];[o][l]mix=inputs=2:weights='4 6'[v]\"  -> 60% look (weights follow input order; locally verified 3:7 gives 70% of second input).",
+    "log_or_hlg_source": "Apply the look in the space the LUT expects. For a 709-in creative LUT on iPhone HLG: tone map to BT.709 first (see hlg_bt2100_to_sdr item, e.g. zscale/tonemap or libplacebo), then lut3d. For a log-in look LUT (e.g. Apple Log or Cineon input): lut3d=look_log.cube on the log signal, then the technical log->709 LUT or transform: format=gbrp16le,lut3d=look_applelog_to_applelog.cube,lut3d=applelog_to_rec709.cube. Never stack a hybrid log->709 LUT after a separate tone map.",
+    "film_print_emulation": "Resolve-style 'Rec709 Kodak 2383' LUTs expect Cineon log input and output Rec709: the signal must be converted to Cineon log first (no built-in ffmpeg Cineon transform; requires a separate 709->Cineon technical .cube or lut1d). [uncertain: no ffmpeg-native Cineon encode verified]",
+    "1d_luts": "-vf lut1d=file=curve.cube:interp=linear  (a LUT_1D_SIZE file passed to lut3d fails with 'Invalid data'; locally verified)",
+    "hald_clut": "Create identity: ffmpeg -f lavfi -i haldclutsrc=8 -frames:v 1 hald_identity.png ; grade the PNG in any image editor; apply: -filter_complex \"[0:v][1:v]haldclut=interp=tetrahedral\" with -i graded_hald.png as second input (shares lut3d internals; use lossless PNG).",
+    "timeline_control": "lut3d supports the timeline 'enable' option, e.g. lut3d=look.cube:enable='between(t,0,12.5)' to limit a look to a scene; for per-scene intensity, use blend all_expr or separate segments.",
+    "cube_sanitizing": "Before ffmpeg: convert CRLF to LF (ffmpeg tolerates CR but the spec forbids it), move or resample away non-default DOMAIN_MIN/MAX, delete LUT_3D_INPUT_RANGE lines (or place them before LUT_3D_SIZE only if they equal 0 1), verify N^3 rows."
+  },
+  "failure_symptom_to_cause_map": [
+    {
+      "symptom": "Image extremely contrasty, crushed blacks and blown/oversaturated colors after the LUT",
+      "cause": "Rec709-input LUT (or hybrid log->709 LUT) applied on top of a signal already converted to 709, i.e. double transform; or a 709 creative LUT used in a log/wide-gamut working space",
+      "fix": "Identify the LUT's input space from header/filename; remove the duplicate transform; place 709->709 looks after the tone map, log looks before it"
+    },
+    {
+      "symptom": "Image washed out, flat, low saturation after the LUT",
+      "cause": "Log-input LUT fed a display (709/HLG) signal, or a log->log look applied with no subsequent output transform",
+      "fix": "Feed the LUT the log signal it expects, or add the technical log->709 transform after it"
+    },
+    {
+      "symptom": "Colors look channel-swapped or hues rotated (reds go blue)",
+      "cause": ".cube data written with blue changing fastest (in-memory order) instead of red fastest as the spec requires",
+      "fix": "Regenerate the table with red as innermost loop (index r + N*g + N*N*b); verify with a pure-red patch"
+    },
+    {
+      "symptom": "LUT seems to act on only part of the range, or brightness wrong versus the same LUT in Resolve",
+      "cause": "File uses DOMAIN_MIN/DOMAIN_MAX or LUT_3D_INPUT_RANGE that ffmpeg ignores (keyword before LUT_3D_SIZE) or misapplies (DOMAIN_MIN offset dropped)",
+      "fix": "Resample the LUT to the default 0..1 domain; check with a gray patch against the expected value"
+    },
+    {
+      "symptom": "ffmpeg error 'Invalid data found when processing input' when opening the LUT",
+      "cause": "1D LUT given to lut3d; row count not N^3; LUT_3D_INPUT_RANGE after LUT_3D_SIZE; non-numeric line inside the table",
+      "fix": "Use lut1d for 1D files; validate row count; strip unsupported keywords"
+    },
+    {
+      "symptom": "Banding/posterization in skies and gradients after the look",
+      "cause": "lut3d running on the auto-inserted 8-bit rgb24 conversion; 17-point LUT; nearest/trilinear interpolation; strong contrast in the LUT",
+      "fix": "format=gbrp16le (or gbrpf32le) before lut3d, interp=tetrahedral, 33/65-point LUT, encode 10-bit intermediate if possible"
+    },
+    {
+      "symptom": "Slight overall color/brightness shift even with a neutral (identity) LUT",
+      "cause": "Untagged or mis-tagged input so the auto YUV->RGB conversion around lut3d uses the wrong matrix/range, or output scale not set to bt709/tv",
+      "fix": "Tag input (setparams colorspace/primaries/trc/range) and set scale out_color_matrix=bt709:out_range=tv after lut3d; run the identity PSNR test"
+    },
+    {
+      "symptom": "Look strength wrong in the opposite direction (asked 70% look, got 30%)",
+      "cause": "blend inputs reversed: all_opacity weights the FIRST (top) input",
+      "fix": "Put the LUT branch as the first blend input, or use mix with explicit weights"
+    },
+    {
+      "symptom": "Look differs strongly from shot to shot in the same scene",
+      "cause": "Look applied before shots were balanced/matched, or exposure differs between shots (LUT response depends on exposure)",
+      "fix": "Match primaries per shot first; apply one identical look downstream"
+    },
+    {
+      "symptom": "Skin key/qualifier unreliable or skin looks wrong after correction",
+      "cause": "Secondary keyed after the look, working on look-tinted values",
+      "fix": "Move secondaries upstream of the look"
+    },
+    {
+      "symptom": "Brand colors, text and captions tinted by the look",
+      "cause": "Graphics composited before the look",
+      "fix": "Overlay graphics/captions after the look in the filter graph"
+    },
+    {
+      "symptom": "Vignette, grain or window from the graded reference missing in ffmpeg render",
+      "cause": "Spatial/textural/secondary operations cannot be stored in a LUT and were dropped at export",
+      "fix": "Recreate them as separate ffmpeg filters (vignette, noise) after the LUT"
+    }
+  ],
+  "common_errors": [
+    "Treating a camera/vendor hybrid LUT (e.g. Apple Log to Rec.709) as a creative look and stacking it after a tone map: waveform shows highlights slammed to the top and blacks pinned at the floor, vectorscope trace far beyond normal saturation.",
+    "Applying a creative LUT before balancing/matching: per-shot vectorscope traces stay offset from each other after the look; RGB parade shows the same cast in every channel ratio as the source.",
+    "Using a 709 creative LUT on HLG pixels: picture looks grey/flat or garish depending on the LUT; ffprobe still shows color_transfer=arib-std-b67 at the LUT stage.",
+    "Leaving lut3d to the auto-inserted rgb24 conversion: gradients show stepped bands; a row-profile of a ramp has fewer unique code values and larger steps.",
+    "Writing .cube tables with blue fastest: pure red patch returns blue; vectorscope hues rotate.",
+    "Relying on DOMAIN_MIN/DOMAIN_MAX or LUT_3D_INPUT_RANGE with ffmpeg: gray patch output differs from the value the same LUT gives in Resolve.",
+    "Reversing blend inputs so opacity weights the original: look visibly weaker or stronger than intended; measured mid-gray lands on the wrong side of the interpolation.",
+    "Exporting a look from a grade that includes windows/qualifiers and expecting them in the LUT: the rendered frame lacks local corrections.",
+    "Pushing look intensity to 100% by default on every shot: skin drifts off the skin line, BRNG and YMAX show new clipping after the look.",
+    "Assuming a LUT is exposure-agnostic: over/under-exposed shots through the same LUT give different contrast and color (Mixing Light grayscale tests)."
+  ],
+  "common_practice_unsourced": [
+    "Default look strength of roughly 50-80% for creative LUTs downloaded from packs (widely repeated in tutorials; no primary source found).",
+    "Building the look in a log working space (e.g. DaVinci Wide Gamut/Intermediate, ACEScct) so the same look works across cameras; strongly implied by ACES/OCIO process-space concepts and Cullen Kelly LUT-pack workflows, but no single opened primary source states it as a rule for SDR social video.",
+    "Mixing the look in log/working space rather than in display-referred Y'CbCr gives a different, often more natural blend; an ffmpeg blend after the LUT mixes gamma-encoded values (unsourced, follows from nonlinearity).",
+    "Keeping the look node as the last node before output and adding grain/vignette after it.",
+    "Reducing saturation slightly before a strong creative LUT to avoid gamut clipping.",
+    "Pre-checking a look on a reference still set (skin, sky, foliage, neutral gray) before batch rendering.",
+    "Stacking the same LUT twice with partial gain to exceed 100% strength (reported in tutorials, e.g. lutify.me, not in vendor docs)."
+  ],
+  "conflicts": [
+    {
+      "topic": "Grading order: look first or correction first",
+      "side_a": "Balance and match first, then apply the creative look (Resolve Colorist Guide 20, Lesson 1; Frame.io workflow guide: a LUT does not replace balancing).",
+      "side_b": "Emulation LUTs and any LUT kept in the final grade are 'usually applied before primary passes' so primaries are judged through the look; Lesson 1 itself notes some workflows start with a show LUT (Resolve Colorist Guide 20, Lesson 7 and Lesson 1 note). Mixing Light places corrections on both sides of the LUT.",
+      "resolution": "Not a contradiction in signal order: the look still sits downstream of per-shot correction in the node chain; what changes is the human working order (look loaded early for viewing). For an automated ffmpeg chain, use signal order correction -> look."
+    },
+    {
+      "topic": "Does contrast belong in the look?",
+      "side_a": "Exposure and contrast are not allowed in look development (Cullen Kelly at ResolveCon 2024, per Daejeon Chronicles transcript).",
+      "side_b": "Resolve Colorist Guide 20 builds an s-curve contrast around middle gray inside the look/monitoring LUT exercise; a commenter notes Kelly's commercial LUTs carry notable contrast.",
+      "resolution": "[uncertain] Plausibly reconciled by distinguishing look development (neutral to exposure) from a show/monitoring LUT that packages contrast plus output transform; Kelly's statement is secondhand."
+    },
+    {
+      "topic": "Cube spec vs ffmpeg implementation",
+      "side_a": "Spec: keywords in any order before the table; DOMAIN_MIN offsets the input domain; CR line endings make the file invalid.",
+      "side_b": "ffmpeg 8.1.2 lut3d: DOMAIN_ honored only after LUT_3D_SIZE, DOMAIN_MIN offset ignored, CRLF accepted, LUT_3D_INPUT_RANGE after size rejected (source + local tests).",
+      "resolution": "Normalize every LUT to LF, default 0..1 domain, no domain keywords, before use with ffmpeg."
+    },
+    {
+      "topic": "Recommended LUT size",
+      "side_a": "Resolve guide: 17-point for monitoring/calibration, 33 or 65 for grading.",
+      "side_b": "Cullen Kelly: 33 default, 65 mostly adds size and device-compatibility risk; Cube spec: use at most twice the rows needed for accuracy and notes N=256 may exceed reader memory.",
+      "resolution": "33-point is the safe default for looks in ffmpeg; 65 if banding appears and size is not a concern."
+    },
+    {
+      "topic": "Intensity mixing equivalence",
+      "side_a": "Lowering Key Output Gain/opacity reduces the effect of a LUT (Frame.io workflow guide; Resolve guide Lesson 6: gain 0.6 'nearly halved').",
+      "side_b": "Resolve guide Lesson 5: an opacity-reduced layer composite is not identical to the parallel-mixer version (less contrast).",
+      "resolution": "Opacity mix is the accepted way to weaken a LUT, but it is a linear blend in whatever encoding the signal is in, not a proportional weakening of each operation inside the look; verify visually."
+    }
+  ],
+  "source_currency": "Cube LUT Specification 1.0 (Sept 2013): current, no newer Adobe version found; the ASC/ACES Common LUT Format (CLF) is the modern alternative but ffmpeg does not read CLF. FFmpeg filter docs and vf_lut3d.c: master as of 2026-11-05, behavior verified on local 8.1.2. Resolve Colorist Guide 20: current edition (2025). Cullen Kelly Frame.io article: 2020, updated 2023-12, current. Frame.io workflow guide: 2021, current. Mixing Light LUT article: 2013, updated 2021, partly dated (ARRI LUT tooling). ACES look transforms page: dated 2025-09-10, current. Daejeon Chronicles pieces (2024): secondhand, unverified.",
+  "uncertain": [
+    "rules[Exposure and contrast belong to per-shot grading, not to look development]",
+    "pass_fail_threshold.soft_targets[Look intensity typically below 100%]",
+    "pass_fail_threshold.soft_targets[Look should not shift middle exposure]",
+    "measurement.footage_target",
+    "ffmpeg_implementation.film_print_emulation",
+    "conflicts[Does contrast belong in the look?].resolution"
+  ]
+}

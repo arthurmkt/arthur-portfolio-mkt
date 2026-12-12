@@ -237,3 +237,11 @@ quem deve fazer / qual a validade / modelo / pdf
 **Gatilho:** o fornecedor atual atrasou, entregou incompleto ou sumiu
 **Jornada:** Google → anúncio técnico → WhatsApp → cotação em até 15 minutos → fechamento
 **Regra crítica:** não responder em 15 minutos é perder o lead para o concorrente
+
+---
+
+# POSIÇÃO NA CADEIA DE OTIMIZAÇÃO
+
+`/rotina-google-ads` → **`/pesquisa-google-ads` + busca web (esta)** → `/analise-termos-google-ads` + busca web → `/plano-google-ads` → `/executora-ai-chrome` + agente no navegador.
+
+Na rodada de otimização esta skill roda logo depois da rotina, com as hipóteses que ela levantou, e usa a busca web (Tavily ou similar) para o lado externo: concorrente, oferta, preço, sazonalidade. Sem a ferramenta de busca, use a busca web normal e declare isso. Ao terminar, siga direto para a `/analise-termos-google-ads`.
